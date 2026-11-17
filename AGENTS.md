@@ -30,10 +30,8 @@ Every user-visible text goes through `tr()` / `tr_args()`. After adding or chang
 ## Version
 
 The version is **not committed**: `Cargo.toml` keeps the placeholder `0.0.0-dev` and nobody bumps it.
-The CI sets the real version in its own checkout, from git:
-
-- `master` builds the development version, `dev`: package `<last tag>+dev<pipeline>`.
-- a tag `vX.Y.Z` builds release `X.Y.Z`: the tag name is the version.
+The CI sets the real version in its own checkout, from the tag: a tag `vX.Y.Z` builds release
+`X.Y.Z`. Nothing is built on `master`, only on tags.
 
 Choose the number of a release from the commits since the last tag:
 
@@ -43,10 +41,9 @@ Choose the number of a release from the commits since the last tag:
 
 ## CI and releases
 
-`.gitlab-ci.yml` runs clippy and `make check` on merge requests, `master` and tags.
+`.gitlab-ci.yml` runs clippy and `make check` on merge requests and tags. A push to `master` starts no
+pipeline: packages are only built for tags.
 
-- `master` also builds a development package, `gcm_<X.Y.Z>~dev<pipeline>_amd64.deb`
-  (job artifact, kept 30 days).
 - A tag `vX.Y.Z` builds the release package `gcm_<X.Y.Z>_amd64.deb`; the tag is the version
   (the job rewrites `Cargo.toml` itself). A release makes **no commit**: the tag is a flag on a
   commit of `master` (the pipeline fails for a tag that is not on master), pushed with

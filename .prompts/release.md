@@ -9,8 +9,8 @@ CI). Work on `master`, in the devcontainer for builds and tests.
    (`git fetch origin --tags`, then compare). Otherwise stop and say why.
 2. `cargo clippy --all-targets -- -D warnings` and `cargo test` must pass. Otherwise stop and
    report the failure.
-3. The latest pipeline of `master` must be green (`glab ci status`). If it is red or still
-   running, stop and say so.
+3. `master` has no pipeline of its own: the checks of step 2 are the gate (the tag pipeline
+   runs them again).
 
 ## 2. Find what changed
 
