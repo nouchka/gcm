@@ -64,7 +64,7 @@ deb:
 		'Recommends: openssh-client' \
 		"Installed-Size: $$(du -sk $(DEB_STAGE) | cut -f1)" \
 		'Homepage: https://github.com/kuthulux/gnome-connection-manager' \
-		'Description: GNOME connection manager (Rust port)' \
+		'Description: Gnome Connexion Manager Reboot (Rust port)' \
 		' Manage SSH and telnet connections in tabs, with saved hosts, groups,' \
 		' cluster input, tunnels, session logs and auto-login.' \
 		> $(DEB_STAGE)/DEBIAN/control

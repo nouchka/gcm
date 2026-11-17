@@ -292,7 +292,7 @@ dependencies = [
 
 [[package]]
 name = "gcm"
-version = "2.1.1-dev"
+version = "2.1.2-dev"
 dependencies = [
  "base64",
  "chrono",

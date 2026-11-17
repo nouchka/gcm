@@ -1,4 +1,4 @@
-# GNOME Connection Manager (Rust)
+# Gnome Connexion Manager Reboot
 
 GCM is a tabbed SSH and Telnet connection manager for GNOME. This is a Rust
 rewrite of the Python 3 / GTK 3 application in

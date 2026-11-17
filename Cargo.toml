@@ -1,9 +1,9 @@
 [package]
 name = "gcm"
-version = "2.1.1-dev"
+version = "2.1.2-dev"
 edition = "2021"
 license = "GPL-3.0-or-later"
-description = "GNOME Connection Manager: tabbed SSH/Telnet connection manager"
+description = "Gnome Connexion Manager Reboot: tabbed SSH/Telnet connection manager"
 repository = "https://github.com/kuthulux/gnome-connection-manager"
 rust-version = "1.80"
 

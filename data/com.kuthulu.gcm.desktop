@@ -1,6 +1,6 @@
 [Desktop Entry]
 Type=Application
-Name=Gnome Connection Manager
+Name=Gnome Connexion Manager Reboot
 GenericName=Connection Manager
 Comment=A tabbed SSH and Telnet connection manager
 Exec=gcm

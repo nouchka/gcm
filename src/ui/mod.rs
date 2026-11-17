@@ -45,7 +45,7 @@ fn build_main_window(app: &adw::Application) {
 
     let window = adw::ApplicationWindow::builder()
         .application(app)
-        .title("GNOME Connection Manager")
+        .title("Gnome Connexion Manager Reboot")
         .default_width(900)
         .default_height(600)
         .build();
