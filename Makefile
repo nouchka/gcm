@@ -42,9 +42,10 @@ install: build translations
 	done
 
 # Debian package: build/gcm_<version>_<arch>.deb, installed under /usr.
-# Cargo's "2.0.0-dev" becomes the Debian version "2.0.0~dev".
+# Cargo's "2.0.0-dev" becomes the Debian version "2.0.0~dev"; the CI overrides
+# it with DEB_VERSION=<version>.
 VERSION = $(shell sed -n 's/^version = "\(.*\)"/\1/p' Cargo.toml | head -n1)
-DEB_VERSION = $(subst -,~,$(VERSION))
+DEB_VERSION ?= $(subst -,~,$(VERSION))
 DEB_ARCH ?= $(shell dpkg --print-architecture)
 DEB_STAGE = build/deb
 DEB_FILE = build/gcm_$(DEB_VERSION)_$(DEB_ARCH).deb

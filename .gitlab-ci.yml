@@ -1,0 +1,125 @@
+# Pipeline of Gnome Connexion Manager Reboot.
+#
+#   every pipeline   test      clippy, unit tests, desktop entry and catalogues
+#   master           deb-dev   build/gcm_<X.Y.Z>~dev<pipeline>_amd64.deb (30 days)
+#   tag vX.Y.Z       deb-release  build/gcm_<X.Y.Z>_amd64.deb, version taken from the tag
+#                    release      GitLab release whose notes list the commit titles
+#                                 since the previous tag
+#
+# Release: git tag v2.2.0 && git push origin v2.2.0
+# The tag sets the version of the binary and of the package; Cargo.toml is
+# rewritten inside the job only.
+
+stages:
+  - test
+  - package
+
+default:
+  image: rust:1-trixie
+  interruptible: true
+
+variables:
+  CARGO_HOME: $CI_PROJECT_DIR/.cargo
+  DEBIAN_FRONTEND: noninteractive
+
+# Dependencies of the GTK 4 / libadwaita / VTE build, as in .devcontainer/Dockerfile.
+.build-env:
+  cache:
+    key: cargo-$CI_COMMIT_REF_SLUG
+    paths:
+      - .cargo/registry
+      - .cargo/git
+      - target
+  before_script:
+    - apt-get update -qq
+    - >
+      apt-get install -y -qq --no-install-recommends
+      pkg-config libgtk-4-dev libadwaita-1-dev libvte-2.91-gtk4-dev
+      gettext python3 desktop-file-utils
+    - rustc --version
+
+test:
+  extends: .build-env
+  stage: test
+  script:
+    - rustup component add clippy
+    - cargo clippy --all-targets -- -D warnings
+    - make check
+  rules:
+    - if: $CI_PIPELINE_SOURCE == "merge_request_event"
+    - if: $CI_COMMIT_BRANCH == $CI_DEFAULT_BRANCH
+    - if: $CI_COMMIT_TAG
+
+# Development build of the default branch. "~" sorts it before the release of
+# the same version, and the pipeline number orders successive builds.
+deb-dev:
+  extends: .build-env
+  stage: package
+  needs: [test]
+  script:
+    - VERSION=$(sed -n 's/^version = "\(.*\)"/\1/p' Cargo.toml | head -n1)
+    - rm -f build/*.deb
+    - make deb DEB_VERSION="${VERSION%%-*}~dev${CI_PIPELINE_IID}"
+  artifacts:
+    name: gcm-dev-$CI_PIPELINE_IID
+    paths:
+      - build/*.deb
+    expire_in: 30 days
+  rules:
+    - if: $CI_COMMIT_BRANCH == $CI_DEFAULT_BRANCH
+
+# Release build: the tag (v2.2.0 or 2.2.0) is the version.
+deb-release:
+  extends: .build-env
+  stage: package
+  needs: [test]
+  interruptible: false
+  variables:
+    GIT_DEPTH: 0
+  script:
+    - VERSION="${CI_COMMIT_TAG#v}"
+    - sed -i "0,/^version = .*/s//version = \"${VERSION}\"/" Cargo.toml
+    - rm -f build/*.deb
+    - make deb
+    - ls -l build/*.deb
+    # Release notes: the title of every commit since the previous tag.
+    - git fetch --tags --quiet
+    - PREVIOUS=$(git describe --tags --abbrev=0 "${CI_COMMIT_TAG}^" 2>/dev/null || true)
+    - RANGE="${PREVIOUS:+$PREVIOUS..}${CI_COMMIT_TAG}"
+    - |
+      {
+        echo "## ${CI_COMMIT_TAG}"
+        echo
+        if [ -n "$PREVIOUS" ]; then echo "Changes since ${PREVIOUS}:"; else echo "Changes:"; fi
+        echo
+        git log --no-merges --pretty='- %s' "$RANGE"
+      } > release-notes.md
+    - cat release-notes.md
+  artifacts:
+    name: gcm-$CI_COMMIT_TAG
+    paths:
+      - build/*.deb
+      - release-notes.md
+    expire_in: never
+  rules:
+    - if: $CI_COMMIT_TAG =~ /^v?[0-9]+\.[0-9]+\.[0-9]+$/
+
+# GitLab release for the tag, with the notes above and a link to the package.
+release:
+  stage: .post
+  image: registry.gitlab.com/gitlab-org/release-cli:latest
+  needs: [deb-release]
+  interruptible: false
+  script:
+    - echo "Releasing ${CI_COMMIT_TAG}"
+  release:
+    tag_name: $CI_COMMIT_TAG
+    name: $CI_COMMIT_TAG
+    description: release-notes.md
+    assets:
+      links:
+        - name: Debian package (amd64)
+          url: $CI_PROJECT_URL/-/jobs/artifacts/$CI_COMMIT_TAG/browse/build?job=deb-release
+          link_type: package
+  rules:
+    - if: $CI_COMMIT_TAG =~ /^v?[0-9]+\.[0-9]+\.[0-9]+$/

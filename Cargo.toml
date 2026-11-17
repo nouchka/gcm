@@ -1,6 +1,6 @@
 [package]
 name = "gcm"
-version = "2.1.2-dev"
+version = "2.1.3-dev"
 edition = "2021"
 license = "GPL-3.0-or-later"
 description = "Gnome Connexion Manager Reboot: tabbed SSH/Telnet connection manager"

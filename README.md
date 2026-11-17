@@ -88,6 +88,7 @@ HOME=$(mktemp -d) cargo run
 make build
 sudo make install PREFIX=/usr/local   # also installs the translations
 make deb                              # build/gcm_<version>_<arch>.deb
+                                      # (DEB_VERSION=<v> overrides the version)
 ```
 
 ## Compatibility notes
@@ -100,3 +101,10 @@ make deb                              # build/gcm_<version>_<arch>.deb
 ## License
 
 GPL-3.0-or-later, see [LICENSE](LICENSE).
+
+## Continuous integration
+
+GitLab CI (`.gitlab-ci.yml`) tests every merge request and every push to `master`. `master`
+also publishes a development package (`<X.Y.Z>~dev<pipeline>`) as a job artifact; pushing a
+tag `vX.Y.Z` publishes the release package, whose version is the tag, and a GitLab release whose notes
+list the commit titles since the previous tag.

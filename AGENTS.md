@@ -40,3 +40,16 @@ dedicated "Bump version to X.Y.Z-dev" commit right after it:
 - breaking change of `gcm.conf` compatibility → major
 
 Several changes delivered together share a single increment.
+
+## CI and releases
+
+`.gitlab-ci.yml` runs clippy and `make check` on merge requests, `master` and tags.
+
+- `master` also builds a development package, `gcm_<X.Y.Z>~dev<pipeline>_amd64.deb`
+  (job artifact, kept 30 days).
+- A tag `vX.Y.Z` builds the release package `gcm_<X.Y.Z>_amd64.deb`; the tag is the version
+  (the job rewrites `Cargo.toml` itself). Release with `git tag vX.Y.Z && git push origin vX.Y.Z`,
+  after bumping `Cargo.toml` to the same number for the next `-dev` cycle.
+- The tag pipeline also creates a GitLab release; its notes are the titles of the commits since
+  the previous tag, so write meaningful commit titles.
+- Locally, `make deb DEB_VERSION=<version>` overrides the package version.
