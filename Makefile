@@ -15,8 +15,10 @@ BUILD_LOCALE = build/locale
 all: build translations
 
 # The binary looks for its catalogues in $(PREFIX)/share/locale.
+# DESTDIR (also passed through MAKEFLAGS) must not reach cargo: the gettext-sys build script runs "make install"
+# of the gettext it builds, which would then install into the package staging area.
 build:
-	GCM_LOCALEDIR=$(LOCALEDIR) $(CARGO) build --release
+	env -u DESTDIR -u MAKEFLAGS -u MFLAGS -u MAKELEVEL GCM_LOCALEDIR=$(LOCALEDIR) $(CARGO) build --release
 
 # po/<lang>.po -> build/locale/<lang>/LC_MESSAGES/gcm.mo
 translations:
