@@ -1,0 +1,311 @@
+# 한국어 translation of GCM.
+msgid ""
+msgstr ""
+"Project-Id-Version: gcm\n"
+"Language: ko\n"
+"Last-Translator: GCM contributors\n"
+"Language-Team: 한국어\n"
+"PO-Revision-Date: 2026-11-13 00:00+0100\n"
+"MIME-Version: 1.0\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"Content-Transfer-Encoding: 8bit\n"
+
+msgid "Text color"
+msgstr "글자색"
+
+msgid "Background color"
+msgstr "배경색"
+
+msgid "No open connections"
+msgstr "열린 연결이 없습니다"
+
+msgid "Cluster"
+msgstr "클러스터"
+
+msgid "All"
+msgstr "모두"
+
+msgid "None"
+msgstr "없음"
+
+msgid "Invert"
+msgstr "반전"
+
+msgid "Type a command, Enter sends it to the ticked sessions"
+msgstr "명령을 입력하세요. Enter를 누르면 선택한 세션으로 보냅니다"
+
+msgid "The password protects the file; it is not stored."
+msgstr "비밀번호는 파일을 보호하며 저장되지 않습니다."
+
+msgid "Cancel"
+msgstr "취소"
+
+msgid "Export connections"
+msgstr "연결 내보내기"
+
+msgid "Export"
+msgstr "내보내기"
+
+msgid "A password is required"
+msgstr "비밀번호가 필요합니다"
+
+msgid "Connections exported"
+msgstr "연결을 내보냈습니다"
+
+msgid "Export failed: {error}"
+msgstr "내보내기 실패: {error}"
+
+msgid "Import connections"
+msgstr "연결 가져오기"
+
+msgid "Cannot read the file"
+msgstr "파일을 읽을 수 없습니다"
+
+msgid "Import"
+msgstr "가져오기"
+
+msgid "Wrong password for this file"
+msgstr "이 파일의 비밀번호가 올바르지 않습니다"
+
+msgid "Replace the connection list?"
+msgstr "연결 목록을 바꿀까요?"
+
+msgid "The {count} imported connection(s) will replace the current list."
+msgstr "가져온 연결 {count}개로 현재 목록을 대체합니다."
+
+msgid "Replace"
+msgstr "바꾸기"
+
+msgid "Connections imported"
+msgstr "연결을 가져왔습니다"
+
+msgid "Could not save: {error}"
+msgstr "저장할 수 없습니다: {error}"
+
+msgid "Edit connection"
+msgstr "연결 편집"
+
+msgid "New connection"
+msgstr "새 연결"
+
+msgid "Group"
+msgstr "그룹"
+
+msgid "Name"
+msgstr "이름"
+
+msgid "Description"
+msgstr "설명"
+
+msgid "Host"
+msgstr "호스트"
+
+msgid "Port"
+msgstr "포트"
+
+msgid "Type"
+msgstr "유형"
+
+msgid "User"
+msgstr "사용자"
+
+msgid "Password"
+msgstr "비밀번호"
+
+msgid "Private key file"
+msgstr "개인 키 파일"
+
+msgid "Tunnels (comma separated)"
+msgstr "터널 (쉼표로 구분)"
+
+msgid "Keep-alive (seconds)"
+msgstr "Keep-alive (초)"
+
+msgid "X11 forwarding"
+msgstr "X11 전달"
+
+msgid "Agent forwarding"
+msgstr "에이전트 전달"
+
+msgid "Compression"
+msgstr "압축"
+
+msgid "Log session to file"
+msgstr "세션을 파일에 기록"
+
+msgid "Connection"
+msgstr "연결"
+
+msgid "Server"
+msgstr "서버"
+
+msgid "Authentication"
+msgstr "인증"
+
+msgid "Options"
+msgstr "옵션"
+
+msgid "Custom colors for this connection"
+msgstr "이 연결에 사용자 지정 색상 사용"
+
+msgid "Colors"
+msgstr "색상"
+
+msgid "Commands after login"
+msgstr "로그인 후 명령"
+
+msgid "Sent one batch at a time, 3 seconds after connecting. ##D=<ms> pauses."
+msgstr "연결 3초 후 한 번에 한 묶음씩 보냅니다. ##D=<ms>는 일시 정지합니다."
+
+msgid "Save"
+msgstr "저장"
+
+msgid "Connection updated"
+msgstr "연결을 수정했습니다"
+
+msgid "Connection added"
+msgstr "연결을 추가했습니다"
+
+msgid "Could not save the configuration: {error}"
+msgstr "설정을 저장할 수 없습니다: {error}"
+
+msgid "No connections yet"
+msgstr "아직 연결이 없습니다"
+
+msgid "Use the + button to add a connection."
+msgstr "+ 버튼을 눌러 연결을 추가하세요."
+
+msgid "Connect"
+msgstr "연결"
+
+msgid "Reconnect the selected tab (Ctrl+N)"
+msgstr "선택한 탭 다시 연결 (Ctrl+N)"
+
+msgid "Duplicate connection"
+msgstr "연결 복제"
+
+msgid "Delete connection"
+msgstr "연결 삭제"
+
+msgid "Preferences"
+msgstr "환경설정"
+
+msgid "Cluster: send input to several sessions"
+msgstr "클러스터: 여러 세션에 입력 보내기"
+
+msgid "Split side by side"
+msgstr "좌우로 나누기"
+
+msgid "Split top and bottom"
+msgstr "상하로 나누기"
+
+msgid "Merge panes"
+msgstr "창 합치기"
+
+msgid "Split the terminal area"
+msgstr "터미널 영역 나누기"
+
+msgid "Connection moved"
+msgstr "연결을 옮겼습니다"
+
+msgid "Group moved"
+msgstr "그룹을 옮겼습니다"
+
+msgid "A group cannot be moved into itself"
+msgstr "그룹을 자기 자신 안으로 옮길 수 없습니다"
+
+msgid "Reconnecting…"
+msgstr "다시 연결 중…"
+
+msgid "Connecting…"
+msgstr "연결 중…"
+
+msgid "Connection duplicated"
+msgstr "연결을 복제했습니다"
+
+msgid "Delete connection?"
+msgstr "연결을 삭제할까요?"
+
+msgid "“{name}” will be removed from the configuration."
+msgstr "“{name}”이(가) 설정에서 제거됩니다."
+
+msgid "Delete"
+msgstr "삭제"
+
+msgid "{count} saved password(s) could not be decrypted and were kept unchanged."
+msgstr "저장된 비밀번호 {count}개를 복호화할 수 없어 그대로 보존했습니다."
+
+msgid "A new version is available at {url}"
+msgstr "새 버전을 {url}에서 사용할 수 있습니다"
+
+msgid "Current version: {current}"
+msgstr "현재 버전: {current}"
+
+msgid "New version: {new}"
+msgstr "새 버전: {new}"
+
+msgid "Update available"
+msgstr "업데이트 있음"
+
+msgid "Close"
+msgstr "닫기"
+
+msgid "Font"
+msgstr "글꼴"
+
+msgid "Scrollback lines"
+msgstr "스크롤백 줄 수"
+
+msgid "Terminal type (TERM)"
+msgstr "터미널 유형 (TERM)"
+
+msgid "Terminal"
+msgstr "터미널"
+
+msgid "Custom colors"
+msgstr "사용자 지정 색상"
+
+msgid "Used by connections that have no colors of their own. Apply to new tabs."
+msgstr "자체 색상이 없는 연결에 사용됩니다. 새 탭에 적용됩니다."
+
+msgid "Log folder (empty for the default)"
+msgstr "로그 폴더 (비워 두면 기본값)"
+
+msgid "Logs"
+msgstr "로그"
+
+msgid "Check for updates at startup"
+msgstr "시작 시 업데이트 확인"
+
+msgid "Updates"
+msgstr "업데이트"
+
+msgid "(closed)"
+msgstr "(닫힘)"
+
+msgid "This tab has no connection to reopen"
+msgstr "이 탭에는 다시 열 연결이 없습니다"
+
+msgid "The session is still running"
+msgstr "세션이 아직 실행 중입니다"
+
+msgid "{title} (failed: {error})"
+msgstr "{title} (실패: {error})"
+
+msgid "Open at least two sessions to split the view"
+msgstr "화면을 나누려면 세션을 두 개 이상 여세요"
+
+msgid "This tab is already closed"
+msgstr "이 탭은 이미 닫혔습니다"
+
+msgid "Rename"
+msgstr "이름 바꾸기"
+
+msgid "Move to the right"
+msgstr "오른쪽으로 옮기기"
+
+msgid "Move below"
+msgstr "아래로 옮기기"
+
+msgid "Rename the tab"
+msgstr "탭 이름 바꾸기"

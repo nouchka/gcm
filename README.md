@@ -1,0 +1,102 @@
+# GNOME Connection Manager (Rust)
+
+GCM is a tabbed SSH and Telnet connection manager for GNOME. This is a Rust
+rewrite of the Python 3 / GTK 3 application in
+[kuthulux/gnome-connection-manager](https://github.com/kuthulux/gnome-connection-manager),
+whose `gcm.conf` format it reads and writes.
+
+It uses GTK 4, libadwaita and VTE (GTK 4 flavour).
+
+## Features
+
+- Connections in a foldable tree: groups nest with `/` in their name
+  (`prod/web`). Which groups are folded is remembered between runs
+  (`collapsed-folders` in `[window]`). Click selects; double-click or Enter
+  connects, or folds a group; Left and Right fold and unfold.
+- Drag a connection or a whole group onto a group to move it there (onto the empty
+  part of the pane for the top level). A group cannot go into itself. Groups exist
+  through their connections: one left without any disappears.
+- New / edit / duplicate / delete editor, with optional text and background colors per
+  connection. The preferences hold the colors of the connections that have none.
+- Tabbed terminals for `ssh` and `telnet`, opened by double-click or the Connect button.
+- The terminal area splits in two panes, side by side (Ctrl+Shift+E) or top and bottom
+  (Ctrl+Shift+O), once two sessions are open; drag tabs between the panes, Ctrl+Shift+M
+  (or the header menu) merges them back. New sessions open in the pane last used.
+  A tab's right-click menu moves it to the right or below (splitting if needed); dragging
+  a tab onto the terminal area does the same on desktops that deliver such drops.
+- Tabs are renamed with F2 or the tab's right-click menu. Connections take one line in the list
+  (the details are in the tooltip).
+- Automatic answer to the host-key, login and password prompts, once each. A wrong
+  password is never retried automatically.
+- SSH tunnels (`-L` and dynamic `-D`), commands sent after login (with `##D=<ms>` pauses).
+- Session logging to `~/.gcm/logs` (or the `log-path` option), one file per session.
+- Reconnection of a finished session in the same tab (Ctrl+N).
+- Cluster mode: one typed line sent to several open sessions.
+- Password-protected export and import of the connection list.
+- Preferences (font, scrollback, TERM, colors, log folder, update check) and the
+  update check. Tab shortcuts: Ctrl+W, Ctrl+Tab, Alt+1..9, Ctrl+Shift+K.
+- Translations (gettext domain `gcm`): English source; fr, de, it, ko, pl, pt_BR, ru.
+- Configuration in `~/.gcm/gcm.conf`, read and written in the original format.
+  Existing files keep working, and the original Python code can read files
+  written by this version.
+
+## Not yet ported
+
+- Some shortcuts of the original (clone a tab, local console, the ALT+ console ones).
+- Empty groups, and ordering connections inside a group by hand.
+- Other languages of the original. Add a language by translating `po/gcm.pot`
+  into `po/<lang>.po`.
+
+## Translations
+
+The messages are in English in the source. Catalogues live in `po/`:
+
+```bash
+python3 tools/extract_messages.py   # refresh po/gcm.pot after changing messages
+python3 tools/make_po.py             # all catalogues (edit the table there)
+make translations                   # compile po/*.po to build/locale
+```
+
+## Development
+
+The development environment is a dev container (`.devcontainer/`): Rust, GTK 4,
+libadwaita, VTE, ssh and telnet clients, and Xvfb for headless UI tests.
+
+Open the folder in VS Code (or any dev container client) and reopen it in the
+container, then:
+
+```bash
+cargo test                       # unit tests
+xvfb-run cargo test -- --ignored # end-to-end tests (terminal, fake telnet server)
+cargo run                        # start the application
+
+# French translation check (needs the fr_FR.UTF-8 locale):
+make translations
+GCM_TEST_FRENCH=1 GCM_LOCALEDIR=$PWD/build/locale LANG=fr_FR.UTF-8 cargo test french
+```
+
+The configuration used by the application is `~/.gcm/`. To test without touching
+your own, run it with a temporary home:
+
+```bash
+HOME=$(mktemp -d) cargo run
+```
+
+## Installation
+
+```bash
+make build
+sudo make install PREFIX=/usr/local   # also installs the translations
+make deb                              # build/gcm_<version>_<arch>.deb
+```
+
+## Compatibility notes
+
+- Host passwords are encrypted with the original scheme (AES-256 in OFB mode with
+  a key derived from the user name and `~/.gcm/.gcm.key`). This scheme is
+  weak; it only keeps passwords out of plain text, as before. The cipher is a
+  bit-compatible port of the original `pyAES.py`, which is not standard AES.
+
+## License
+
+GPL-3.0-or-later, see [LICENSE](LICENSE).

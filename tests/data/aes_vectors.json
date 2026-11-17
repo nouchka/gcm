@@ -1,0 +1,37 @@
+[
+ {
+  "key": "alicedeadbeef1234",
+  "plaintext": "",
+  "ciphertext": "shsxzkplT0ykEDbCbZ7R1xndJdKXOIIuGLmg0cyeafM="
+ },
+ {
+  "key": "alicedeadbeef1234",
+  "plaintext": "a",
+  "ciphertext": "Hp1TSOv4YhWMmvwvXCOvGC52FKdpwb52oyxMksBJSAs="
+ },
+ {
+  "key": "alicedeadbeef1234",
+  "plaintext": "secret-password",
+  "ciphertext": "2Acek8Kp1YCGmREmNyRH/c5nI3Ksk8amV0ENhDz3T3A="
+ },
+ {
+  "key": "alicedeadbeef1234",
+  "plaintext": "xxxxxxxxxxxxxxxx",
+  "ciphertext": "7Cto/pMbWn+5QzNE4/iG4K7+XsHqmF9Eyvw/9YIsT/uFuPok/r9r0RbbzMBm2enq"
+ },
+ {
+  "key": "alicedeadbeef1234",
+  "plaintext": "xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx",
+  "ciphertext": "6f/WWXobThWOJvizvXCbW2R7rQNFqRVBG8qNPVs6NtFOmCmCFEEiyWAPiLMvTOpN"
+ },
+ {
+  "key": "alicedeadbeef1234",
+  "plaintext": "héllo ✓ ünïcode",
+  "ciphertext": "mnWdfxPOrZ2276abchjBhGMlGzADH4e5RKV/E58s0h+bUoSylvlwVRTGE7nWfi/Y"
+ },
+ {
+  "key": "alicedeadbeef1234",
+  "plaintext": "p@ss w0rd!#",
+  "ciphertext": "RR0DevQT3rbmUpwnVtn+D0sHvwn9kOhmu6pevfhI/kU="
+ }
+]

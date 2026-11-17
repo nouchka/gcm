@@ -1,0 +1,311 @@
+# Français translation of GCM.
+msgid ""
+msgstr ""
+"Project-Id-Version: gcm\n"
+"Language: fr\n"
+"Last-Translator: GCM contributors\n"
+"Language-Team: Français\n"
+"PO-Revision-Date: 2026-11-13 00:00+0100\n"
+"MIME-Version: 1.0\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"Content-Transfer-Encoding: 8bit\n"
+
+msgid "Text color"
+msgstr "Couleur du texte"
+
+msgid "Background color"
+msgstr "Couleur de fond"
+
+msgid "No open connections"
+msgstr "Aucune connexion ouverte"
+
+msgid "Cluster"
+msgstr "Cluster"
+
+msgid "All"
+msgstr "Tout"
+
+msgid "None"
+msgstr "Aucun"
+
+msgid "Invert"
+msgstr "Inverser"
+
+msgid "Type a command, Enter sends it to the ticked sessions"
+msgstr "Saisissez une commande : Entrée l'envoie aux sessions cochées"
+
+msgid "The password protects the file; it is not stored."
+msgstr "Le mot de passe protège le fichier ; il n'est pas enregistré."
+
+msgid "Cancel"
+msgstr "Annuler"
+
+msgid "Export connections"
+msgstr "Exporter les connexions"
+
+msgid "Export"
+msgstr "Exporter"
+
+msgid "A password is required"
+msgstr "Un mot de passe est requis"
+
+msgid "Connections exported"
+msgstr "Connexions exportées"
+
+msgid "Export failed: {error}"
+msgstr "Échec de l'export : {error}"
+
+msgid "Import connections"
+msgstr "Importer les connexions"
+
+msgid "Cannot read the file"
+msgstr "Impossible de lire le fichier"
+
+msgid "Import"
+msgstr "Importer"
+
+msgid "Wrong password for this file"
+msgstr "Mot de passe incorrect pour ce fichier"
+
+msgid "Replace the connection list?"
+msgstr "Remplacer la liste des connexions ?"
+
+msgid "The {count} imported connection(s) will replace the current list."
+msgstr "Les {count} connexion(s) importée(s) remplaceront la liste actuelle."
+
+msgid "Replace"
+msgstr "Remplacer"
+
+msgid "Connections imported"
+msgstr "Connexions importées"
+
+msgid "Could not save: {error}"
+msgstr "Enregistrement impossible : {error}"
+
+msgid "Edit connection"
+msgstr "Modifier la connexion"
+
+msgid "New connection"
+msgstr "Nouvelle connexion"
+
+msgid "Group"
+msgstr "Groupe"
+
+msgid "Name"
+msgstr "Nom"
+
+msgid "Description"
+msgstr "Description"
+
+msgid "Host"
+msgstr "Hôte"
+
+msgid "Port"
+msgstr "Port"
+
+msgid "Type"
+msgstr "Type"
+
+msgid "User"
+msgstr "Utilisateur"
+
+msgid "Password"
+msgstr "Mot de passe"
+
+msgid "Private key file"
+msgstr "Fichier de clé privée"
+
+msgid "Tunnels (comma separated)"
+msgstr "Tunnels (séparés par des virgules)"
+
+msgid "Keep-alive (seconds)"
+msgstr "Keep-alive (secondes)"
+
+msgid "X11 forwarding"
+msgstr "Redirection X11"
+
+msgid "Agent forwarding"
+msgstr "Redirection d'agent"
+
+msgid "Compression"
+msgstr "Compression"
+
+msgid "Log session to file"
+msgstr "Journaliser la session dans un fichier"
+
+msgid "Connection"
+msgstr "Connexion"
+
+msgid "Server"
+msgstr "Serveur"
+
+msgid "Authentication"
+msgstr "Authentification"
+
+msgid "Options"
+msgstr "Options"
+
+msgid "Custom colors for this connection"
+msgstr "Couleurs personnalisées pour cette connexion"
+
+msgid "Colors"
+msgstr "Couleurs"
+
+msgid "Commands after login"
+msgstr "Commandes après connexion"
+
+msgid "Sent one batch at a time, 3 seconds after connecting. ##D=<ms> pauses."
+msgstr "Envoyées par lots, 3 secondes après la connexion. ##D=<ms> marque une pause."
+
+msgid "Save"
+msgstr "Enregistrer"
+
+msgid "Connection updated"
+msgstr "Connexion modifiée"
+
+msgid "Connection added"
+msgstr "Connexion ajoutée"
+
+msgid "Could not save the configuration: {error}"
+msgstr "Enregistrement de la configuration impossible : {error}"
+
+msgid "No connections yet"
+msgstr "Aucune connexion pour l'instant"
+
+msgid "Use the + button to add a connection."
+msgstr "Utilisez le bouton + pour ajouter une connexion."
+
+msgid "Connect"
+msgstr "Se connecter"
+
+msgid "Reconnect the selected tab (Ctrl+N)"
+msgstr "Reconnecter l'onglet sélectionné (Ctrl+N)"
+
+msgid "Duplicate connection"
+msgstr "Dupliquer la connexion"
+
+msgid "Delete connection"
+msgstr "Supprimer la connexion"
+
+msgid "Preferences"
+msgstr "Préférences"
+
+msgid "Cluster: send input to several sessions"
+msgstr "Cluster : envoyer la saisie à plusieurs sessions"
+
+msgid "Split side by side"
+msgstr "Scinder côte à côte"
+
+msgid "Split top and bottom"
+msgstr "Scinder haut et bas"
+
+msgid "Merge panes"
+msgstr "Fusionner les panneaux"
+
+msgid "Split the terminal area"
+msgstr "Scinder la zone des terminaux"
+
+msgid "Connection moved"
+msgstr "Connexion déplacée"
+
+msgid "Group moved"
+msgstr "Groupe déplacé"
+
+msgid "A group cannot be moved into itself"
+msgstr "Un groupe ne peut pas être déplacé dans lui-même"
+
+msgid "Reconnecting…"
+msgstr "Reconnexion…"
+
+msgid "Connecting…"
+msgstr "Connexion…"
+
+msgid "Connection duplicated"
+msgstr "Connexion dupliquée"
+
+msgid "Delete connection?"
+msgstr "Supprimer la connexion ?"
+
+msgid "“{name}” will be removed from the configuration."
+msgstr "« {name} » sera retirée de la configuration."
+
+msgid "Delete"
+msgstr "Supprimer"
+
+msgid "{count} saved password(s) could not be decrypted and were kept unchanged."
+msgstr "{count} mot(s) de passe enregistré(s) n'ont pas pu être déchiffrés ; ils sont conservés tels quels."
+
+msgid "A new version is available at {url}"
+msgstr "Une nouvelle version est disponible sur {url}"
+
+msgid "Current version: {current}"
+msgstr "Version actuelle : {current}"
+
+msgid "New version: {new}"
+msgstr "Nouvelle version : {new}"
+
+msgid "Update available"
+msgstr "Mise à jour disponible"
+
+msgid "Close"
+msgstr "Fermer"
+
+msgid "Font"
+msgstr "Police"
+
+msgid "Scrollback lines"
+msgstr "Lignes de défilement"
+
+msgid "Terminal type (TERM)"
+msgstr "Type de terminal (TERM)"
+
+msgid "Terminal"
+msgstr "Terminal"
+
+msgid "Custom colors"
+msgstr "Couleurs personnalisées"
+
+msgid "Used by connections that have no colors of their own. Apply to new tabs."
+msgstr "Utilisées par les connexions sans couleurs propres. S'appliquent aux nouveaux onglets."
+
+msgid "Log folder (empty for the default)"
+msgstr "Dossier des journaux (vide pour le défaut)"
+
+msgid "Logs"
+msgstr "Journaux"
+
+msgid "Check for updates at startup"
+msgstr "Rechercher les mises à jour au démarrage"
+
+msgid "Updates"
+msgstr "Mises à jour"
+
+msgid "(closed)"
+msgstr "(fermée)"
+
+msgid "This tab has no connection to reopen"
+msgstr "Cet onglet n'a aucune connexion à rouvrir"
+
+msgid "The session is still running"
+msgstr "La session est encore active"
+
+msgid "{title} (failed: {error})"
+msgstr "{title} (échec : {error})"
+
+msgid "Open at least two sessions to split the view"
+msgstr "Ouvrez au moins deux sessions pour scinder la vue"
+
+msgid "This tab is already closed"
+msgstr "Cet onglet est déjà fermé"
+
+msgid "Rename"
+msgstr "Renommer"
+
+msgid "Move to the right"
+msgstr "Déplacer à droite"
+
+msgid "Move below"
+msgstr "Déplacer en dessous"
+
+msgid "Rename the tab"
+msgstr "Renommer l'onglet"

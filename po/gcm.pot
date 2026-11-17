@@ -1,0 +1,408 @@
+# English messages of GCM (Rust).
+msgid ""
+msgstr ""
+"Project-Id-Version: gcm\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"Content-Transfer-Encoding: 8bit\n"
+"Language: \n"
+
+#: src/ui/colors.rs:42
+msgid "Text color"
+msgstr ""
+
+#: src/ui/colors.rs:43
+msgid "Background color"
+msgstr ""
+
+#: src/ui/dialogs.rs:21
+msgid "No open connections"
+msgstr ""
+
+#: src/ui/dialogs.rs:27
+msgid "Cluster"
+msgstr ""
+
+#: src/ui/dialogs.rs:48
+msgid "All"
+msgstr ""
+
+#: src/ui/dialogs.rs:49
+msgid "None"
+msgstr ""
+
+#: src/ui/dialogs.rs:50
+msgid "Invert"
+msgstr ""
+
+#: src/ui/dialogs.rs:80
+msgid "Type a command, Enter sends it to the ticked sessions"
+msgstr ""
+
+#: src/ui/dialogs.rs:122
+msgid "The password protects the file; it is not stored."
+msgstr ""
+
+#: src/ui/dialogs.rs:124 src/ui/dialogs.rs:221 src/ui/host_editor.rs:126 src/ui/mod.rs:467 src/ui/workspace.rs:384
+msgid "Cancel"
+msgstr ""
+
+#: src/ui/dialogs.rs:142 src/ui/dialogs.rs:148 src/ui/mod.rs:98
+msgid "Export connections"
+msgstr ""
+
+#: src/ui/dialogs.rs:142
+msgid "Export"
+msgstr ""
+
+#: src/ui/dialogs.rs:144
+msgid "A password is required"
+msgstr ""
+
+#: src/ui/dialogs.rs:166
+msgid "Connections exported"
+msgstr ""
+
+#: src/ui/dialogs.rs:167
+msgid "Export failed: {error}"
+msgstr ""
+
+#: src/ui/dialogs.rs:182 src/ui/dialogs.rs:194 src/ui/mod.rs:99
+msgid "Import connections"
+msgstr ""
+
+#: src/ui/dialogs.rs:189
+msgid "Cannot read the file"
+msgstr ""
+
+#: src/ui/dialogs.rs:194
+msgid "Import"
+msgstr ""
+
+#: src/ui/dialogs.rs:201
+msgid "Wrong password for this file"
+msgstr ""
+
+#: src/ui/dialogs.rs:218
+msgid "Replace the connection list?"
+msgstr ""
+
+#: src/ui/dialogs.rs:219
+msgid "The {count} imported connection(s) will replace the current list."
+msgstr ""
+
+#: src/ui/dialogs.rs:222
+msgid "Replace"
+msgstr ""
+
+#: src/ui/dialogs.rs:234
+msgid "Connections imported"
+msgstr ""
+
+#: src/ui/dialogs.rs:235 src/ui/mod.rs:140 src/ui/mod.rs:173 src/ui/mod.rs:444 src/ui/mod.rs:485 src/ui/preferences.rs:92
+msgid "Could not save: {error}"
+msgstr ""
+
+#: src/ui/host_editor.rs:32 src/ui/mod.rs:86
+msgid "Edit connection"
+msgstr ""
+
+#: src/ui/host_editor.rs:32 src/ui/mod.rs:85
+msgid "New connection"
+msgstr ""
+
+#: src/ui/host_editor.rs:37
+msgid "Group"
+msgstr ""
+
+#: src/ui/host_editor.rs:38
+msgid "Name"
+msgstr ""
+
+#: src/ui/host_editor.rs:39
+msgid "Description"
+msgstr ""
+
+#: src/ui/host_editor.rs:41
+msgid "Host"
+msgstr ""
+
+#: src/ui/host_editor.rs:42
+msgid "Port"
+msgstr ""
+
+#: src/ui/host_editor.rs:44
+msgid "Type"
+msgstr ""
+
+#: src/ui/host_editor.rs:49
+msgid "User"
+msgstr ""
+
+#: src/ui/host_editor.rs:50
+msgid "Password"
+msgstr ""
+
+#: src/ui/host_editor.rs:52
+msgid "Private key file"
+msgstr ""
+
+#: src/ui/host_editor.rs:54
+msgid "Tunnels (comma separated)"
+msgstr ""
+
+#: src/ui/host_editor.rs:55
+msgid "Keep-alive (seconds)"
+msgstr ""
+
+#: src/ui/host_editor.rs:56
+msgid "X11 forwarding"
+msgstr ""
+
+#: src/ui/host_editor.rs:57
+msgid "Agent forwarding"
+msgstr ""
+
+#: src/ui/host_editor.rs:58
+msgid "Compression"
+msgstr ""
+
+#: src/ui/host_editor.rs:59
+msgid "Log session to file"
+msgstr ""
+
+#: src/ui/host_editor.rs:61
+msgid "Connection"
+msgstr ""
+
+#: src/ui/host_editor.rs:66
+msgid "Server"
+msgstr ""
+
+#: src/ui/host_editor.rs:72
+msgid "Authentication"
+msgstr ""
+
+#: src/ui/host_editor.rs:77
+msgid "Options"
+msgstr ""
+
+#: src/ui/host_editor.rs:90
+msgid "Custom colors for this connection"
+msgstr ""
+
+#: src/ui/host_editor.rs:91 src/ui/preferences.rs:50
+msgid "Colors"
+msgstr ""
+
+#: src/ui/host_editor.rs:110
+msgid "Commands after login"
+msgstr ""
+
+#: src/ui/host_editor.rs:111
+msgid "Sent one batch at a time, 3 seconds after connecting. ##D=<ms> pauses."
+msgstr ""
+
+#: src/ui/host_editor.rs:127
+msgid "Save"
+msgstr ""
+
+#: src/ui/host_editor.rs:184
+msgid "Connection updated"
+msgstr ""
+
+#: src/ui/host_editor.rs:185
+msgid "Connection added"
+msgstr ""
+
+#: src/ui/host_editor.rs:197
+msgid "Could not save the configuration: {error}"
+msgstr ""
+
+#: src/ui/mod.rs:60
+msgid "No connections yet"
+msgstr ""
+
+#: src/ui/mod.rs:61
+msgid "Use the + button to add a connection."
+msgstr ""
+
+#: src/ui/mod.rs:83
+msgid "Connect"
+msgstr ""
+
+#: src/ui/mod.rs:84
+msgid "Reconnect the selected tab (Ctrl+N)"
+msgstr ""
+
+#: src/ui/mod.rs:87
+msgid "Duplicate connection"
+msgstr ""
+
+#: src/ui/mod.rs:88
+msgid "Delete connection"
+msgstr ""
+
+#: src/ui/mod.rs:89 src/ui/preferences.rs:29
+msgid "Preferences"
+msgstr ""
+
+#: src/ui/mod.rs:97
+msgid "Cluster: send input to several sessions"
+msgstr ""
+
+#: src/ui/mod.rs:107
+msgid "Split side by side"
+msgstr ""
+
+#: src/ui/mod.rs:108
+msgid "Split top and bottom"
+msgstr ""
+
+#: src/ui/mod.rs:109
+msgid "Merge panes"
+msgstr ""
+
+#: src/ui/mod.rs:112
+msgid "Split the terminal area"
+msgstr ""
+
+#: src/ui/mod.rs:155
+msgid "Connection moved"
+msgstr ""
+
+#: src/ui/mod.rs:156
+msgid "Group moved"
+msgstr ""
+
+#: src/ui/mod.rs:162
+msgid "A group cannot be moved into itself"
+msgstr ""
+
+#: src/ui/mod.rs:356
+msgid "Reconnecting…"
+msgstr ""
+
+#: src/ui/mod.rs:385
+msgid "Connecting…"
+msgstr ""
+
+#: src/ui/mod.rs:447
+msgid "Connection duplicated"
+msgstr ""
+
+#: src/ui/mod.rs:464
+msgid "Delete connection?"
+msgstr ""
+
+#: src/ui/mod.rs:465
+msgid "“{name}” will be removed from the configuration."
+msgstr ""
+
+#: src/ui/mod.rs:468
+msgid "Delete"
+msgstr ""
+
+#: src/ui/mod.rs:498
+msgid "{count} saved password(s) could not be decrypted and were kept unchanged."
+msgstr ""
+
+#: src/ui/mod.rs:536
+msgid "A new version is available at {url}"
+msgstr ""
+
+#: src/ui/mod.rs:537
+msgid "Current version: {current}"
+msgstr ""
+
+#: src/ui/mod.rs:538
+msgid "New version: {new}"
+msgstr ""
+
+#: src/ui/mod.rs:541
+msgid "Update available"
+msgstr ""
+
+#: src/ui/mod.rs:544
+msgid "Close"
+msgstr ""
+
+#: src/ui/preferences.rs:33
+msgid "Font"
+msgstr ""
+
+#: src/ui/preferences.rs:36
+msgid "Scrollback lines"
+msgstr ""
+
+#: src/ui/preferences.rs:39
+msgid "Terminal type (TERM)"
+msgstr ""
+
+#: src/ui/preferences.rs:42
+msgid "Terminal"
+msgstr ""
+
+#: src/ui/preferences.rs:48
+msgid "Custom colors"
+msgstr ""
+
+#: src/ui/preferences.rs:51
+msgid "Used by connections that have no colors of their own. Apply to new tabs."
+msgstr ""
+
+#: src/ui/preferences.rs:56
+msgid "Log folder (empty for the default)"
+msgstr ""
+
+#: src/ui/preferences.rs:59
+msgid "Logs"
+msgstr ""
+
+#: src/ui/preferences.rs:63
+msgid "Check for updates at startup"
+msgstr ""
+
+#: src/ui/preferences.rs:66
+msgid "Updates"
+msgstr ""
+
+#: src/ui/terminal_tab.rs:119
+msgid "(closed)"
+msgstr ""
+
+#: src/ui/terminal_tab.rs:152
+msgid "This tab has no connection to reopen"
+msgstr ""
+
+#: src/ui/terminal_tab.rs:154
+msgid "The session is still running"
+msgstr ""
+
+#: src/ui/terminal_tab.rs:202
+msgid "{title} (failed: {error})"
+msgstr ""
+
+#: src/ui/workspace.rs:122 src/ui/workspace.rs:182
+msgid "Open at least two sessions to split the view"
+msgstr ""
+
+#: src/ui/workspace.rs:175
+msgid "This tab is already closed"
+msgstr ""
+
+#: src/ui/workspace.rs:319 src/ui/workspace.rs:385
+msgid "Rename"
+msgstr ""
+
+#: src/ui/workspace.rs:320
+msgid "Move to the right"
+msgstr ""
+
+#: src/ui/workspace.rs:321
+msgid "Move below"
+msgstr ""
+
+#: src/ui/workspace.rs:382
+msgid "Rename the tab"
+msgstr ""
+

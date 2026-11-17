@@ -1,0 +1,12 @@
+[Desktop Entry]
+Type=Application
+Name=Gnome Connection Manager
+GenericName=Connection Manager
+Comment=A tabbed SSH and Telnet connection manager
+Exec=gcm
+Icon=com.kuthulu.gcm
+Terminal=false
+Categories=GNOME;GTK;Network;RemoteAccess;
+Keywords=ssh;telnet;terminal;connection;
+StartupNotify=true
+StartupWMClass=com.kuthulu.gcm

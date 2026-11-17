@@ -1,0 +1,311 @@
+# Polski translation of GCM.
+msgid ""
+msgstr ""
+"Project-Id-Version: gcm\n"
+"Language: pl\n"
+"Last-Translator: GCM contributors\n"
+"Language-Team: Polski\n"
+"PO-Revision-Date: 2026-11-13 00:00+0100\n"
+"MIME-Version: 1.0\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"Content-Transfer-Encoding: 8bit\n"
+
+msgid "Text color"
+msgstr "Kolor tekstu"
+
+msgid "Background color"
+msgstr "Kolor tła"
+
+msgid "No open connections"
+msgstr "Brak otwartych połączeń"
+
+msgid "Cluster"
+msgstr "Klaster"
+
+msgid "All"
+msgstr "Wszystkie"
+
+msgid "None"
+msgstr "Żadne"
+
+msgid "Invert"
+msgstr "Odwróć"
+
+msgid "Type a command, Enter sends it to the ticked sessions"
+msgstr "Wpisz polecenie, Enter wyśle je do zaznaczonych sesji"
+
+msgid "The password protects the file; it is not stored."
+msgstr "Hasło chroni plik; nie jest zapisywane."
+
+msgid "Cancel"
+msgstr "Anuluj"
+
+msgid "Export connections"
+msgstr "Eksportuj połączenia"
+
+msgid "Export"
+msgstr "Eksportuj"
+
+msgid "A password is required"
+msgstr "Wymagane jest hasło"
+
+msgid "Connections exported"
+msgstr "Połączenia wyeksportowano"
+
+msgid "Export failed: {error}"
+msgstr "Eksport nie powiódł się: {error}"
+
+msgid "Import connections"
+msgstr "Importuj połączenia"
+
+msgid "Cannot read the file"
+msgstr "Nie można odczytać pliku"
+
+msgid "Import"
+msgstr "Importuj"
+
+msgid "Wrong password for this file"
+msgstr "Nieprawidłowe hasło do tego pliku"
+
+msgid "Replace the connection list?"
+msgstr "Zastąpić listę połączeń?"
+
+msgid "The {count} imported connection(s) will replace the current list."
+msgstr "{count} zaimportowane połączenia zastąpią obecną listę."
+
+msgid "Replace"
+msgstr "Zastąp"
+
+msgid "Connections imported"
+msgstr "Połączenia zaimportowano"
+
+msgid "Could not save: {error}"
+msgstr "Nie można zapisać: {error}"
+
+msgid "Edit connection"
+msgstr "Edytuj połączenie"
+
+msgid "New connection"
+msgstr "Nowe połączenie"
+
+msgid "Group"
+msgstr "Grupa"
+
+msgid "Name"
+msgstr "Nazwa"
+
+msgid "Description"
+msgstr "Opis"
+
+msgid "Host"
+msgstr "Host"
+
+msgid "Port"
+msgstr "Port"
+
+msgid "Type"
+msgstr "Typ"
+
+msgid "User"
+msgstr "Użytkownik"
+
+msgid "Password"
+msgstr "Hasło"
+
+msgid "Private key file"
+msgstr "Plik klucza prywatnego"
+
+msgid "Tunnels (comma separated)"
+msgstr "Tunele (oddzielone przecinkami)"
+
+msgid "Keep-alive (seconds)"
+msgstr "Keep-alive (sekundy)"
+
+msgid "X11 forwarding"
+msgstr "Przekazywanie X11"
+
+msgid "Agent forwarding"
+msgstr "Przekazywanie agenta"
+
+msgid "Compression"
+msgstr "Kompresja"
+
+msgid "Log session to file"
+msgstr "Zapisuj sesję do pliku"
+
+msgid "Connection"
+msgstr "Połączenie"
+
+msgid "Server"
+msgstr "Serwer"
+
+msgid "Authentication"
+msgstr "Uwierzytelnianie"
+
+msgid "Options"
+msgstr "Opcje"
+
+msgid "Custom colors for this connection"
+msgstr "Własne kolory dla tego połączenia"
+
+msgid "Colors"
+msgstr "Kolory"
+
+msgid "Commands after login"
+msgstr "Polecenia po zalogowaniu"
+
+msgid "Sent one batch at a time, 3 seconds after connecting. ##D=<ms> pauses."
+msgstr "Wysyłane partiami, 3 sekundy po połączeniu. ##D=<ms> wstrzymuje."
+
+msgid "Save"
+msgstr "Zapisz"
+
+msgid "Connection updated"
+msgstr "Połączenie zaktualizowane"
+
+msgid "Connection added"
+msgstr "Połączenie dodane"
+
+msgid "Could not save the configuration: {error}"
+msgstr "Nie można zapisać konfiguracji: {error}"
+
+msgid "No connections yet"
+msgstr "Brak połączeń"
+
+msgid "Use the + button to add a connection."
+msgstr "Użyj przycisku +, aby dodać połączenie."
+
+msgid "Connect"
+msgstr "Połącz"
+
+msgid "Reconnect the selected tab (Ctrl+N)"
+msgstr "Połącz ponownie wybraną kartę (Ctrl+N)"
+
+msgid "Duplicate connection"
+msgstr "Duplikuj połączenie"
+
+msgid "Delete connection"
+msgstr "Usuń połączenie"
+
+msgid "Preferences"
+msgstr "Preferencje"
+
+msgid "Cluster: send input to several sessions"
+msgstr "Klaster: wysyłaj dane do wielu sesji"
+
+msgid "Split side by side"
+msgstr "Podziel obok siebie"
+
+msgid "Split top and bottom"
+msgstr "Podziel góra i dół"
+
+msgid "Merge panes"
+msgstr "Scal panele"
+
+msgid "Split the terminal area"
+msgstr "Podziel obszar terminali"
+
+msgid "Connection moved"
+msgstr "Połączenie przeniesiono"
+
+msgid "Group moved"
+msgstr "Grupę przeniesiono"
+
+msgid "A group cannot be moved into itself"
+msgstr "Grupy nie można przenieść do niej samej"
+
+msgid "Reconnecting…"
+msgstr "Ponowne łączenie…"
+
+msgid "Connecting…"
+msgstr "Łączenie…"
+
+msgid "Connection duplicated"
+msgstr "Połączenie zduplikowano"
+
+msgid "Delete connection?"
+msgstr "Usunąć połączenie?"
+
+msgid "“{name}” will be removed from the configuration."
+msgstr "„{name}” zostanie usunięte z konfiguracji."
+
+msgid "Delete"
+msgstr "Usuń"
+
+msgid "{count} saved password(s) could not be decrypted and were kept unchanged."
+msgstr "{count} zapisanych haseł nie można odszyfrować; zostały zachowane bez zmian."
+
+msgid "A new version is available at {url}"
+msgstr "Nowa wersja jest dostępna pod adresem {url}"
+
+msgid "Current version: {current}"
+msgstr "Obecna wersja: {current}"
+
+msgid "New version: {new}"
+msgstr "Nowa wersja: {new}"
+
+msgid "Update available"
+msgstr "Dostępna aktualizacja"
+
+msgid "Close"
+msgstr "Zamknij"
+
+msgid "Font"
+msgstr "Czcionka"
+
+msgid "Scrollback lines"
+msgstr "Liczba linii przewijania"
+
+msgid "Terminal type (TERM)"
+msgstr "Typ terminala (TERM)"
+
+msgid "Terminal"
+msgstr "Terminal"
+
+msgid "Custom colors"
+msgstr "Własne kolory"
+
+msgid "Used by connections that have no colors of their own. Apply to new tabs."
+msgstr "Używane przez połączenia bez własnych kolorów. Dotyczy nowych kart."
+
+msgid "Log folder (empty for the default)"
+msgstr "Folder dzienników (puste = domyślny)"
+
+msgid "Logs"
+msgstr "Dzienniki"
+
+msgid "Check for updates at startup"
+msgstr "Sprawdzaj aktualizacje przy starcie"
+
+msgid "Updates"
+msgstr "Aktualizacje"
+
+msgid "(closed)"
+msgstr "(zamknięta)"
+
+msgid "This tab has no connection to reopen"
+msgstr "Ta karta nie ma połączenia do ponownego otwarcia"
+
+msgid "The session is still running"
+msgstr "Sesja nadal działa"
+
+msgid "{title} (failed: {error})"
+msgstr "{title} (błąd: {error})"
+
+msgid "Open at least two sessions to split the view"
+msgstr "Otwórz co najmniej dwie sesje, aby podzielić widok"
+
+msgid "This tab is already closed"
+msgstr "Ta karta jest już zamknięta"
+
+msgid "Rename"
+msgstr "Zmień nazwę"
+
+msgid "Move to the right"
+msgstr "Przenieś w prawo"
+
+msgid "Move below"
+msgstr "Przenieś w dół"
+
+msgid "Rename the tab"
+msgstr "Zmień nazwę karty"

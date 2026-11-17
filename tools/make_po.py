@@ -1,0 +1,182 @@
+#!/usr/bin/env python3
+"""Writes po/<lang>.po for every language from po/gcm.pot, using the table
+TRANSLATIONS below. Columns: fr, de, it, ko, pl, pt_BR, ru.
+
+Run after changing messages in the source (then tools/extract_messages.py).
+Every translation must keep the {placeholders} of its message; this is
+checked here.
+"""
+import pathlib
+import re
+
+ROOT = pathlib.Path(__file__).resolve().parent.parent
+LANGS = ["fr", "de", "it", "ko", "pl", "pt_BR", "ru"]
+
+# msgid: translations in the order of LANGS
+TRANSLATIONS = {
+    "No open connections": ["Aucune connexion ouverte", "Keine offene Verbindung", "Nessuna connessione aperta", "열린 연결이 없습니다", "Brak otwartych połączeń", "Nenhuma conexão aberta", "Нет открытых подключений"],
+    "Cluster": ["Cluster", "Cluster", "Cluster", "클러스터", "Klaster", "Cluster", "Кластер"],
+    "All": ["Tout", "Alle", "Tutti", "모두", "Wszystkie", "Todos", "Все"],
+    "None": ["Aucun", "Keine", "Nessuno", "없음", "Żadne", "Nenhum", "Нет"],
+    "Invert": ["Inverser", "Umkehren", "Inverti", "반전", "Odwróć", "Inverter", "Инвертировать"],
+    "Type a command, Enter sends it to the ticked sessions": ["Saisissez une commande : Entrée l'envoie aux sessions cochées", "Befehl eingeben, Enter sendet ihn an die markierten Sitzungen", "Digita un comando: Invio lo invia alle sessioni selezionate", "명령을 입력하세요. Enter를 누르면 선택한 세션으로 보냅니다", "Wpisz polecenie, Enter wyśle je do zaznaczonych sesji", "Digite um comando; Enter envia para as sessões marcadas", "Введите команду, Enter отправит её в отмеченные сеансы"],
+    "The password protects the file; it is not stored.": ["Le mot de passe protège le fichier ; il n'est pas enregistré.", "Das Passwort schützt die Datei; es wird nicht gespeichert.", "La password protegge il file; non viene memorizzata.", "비밀번호는 파일을 보호하며 저장되지 않습니다.", "Hasło chroni plik; nie jest zapisywane.", "A senha protege o arquivo; ela não é armazenada.", "Пароль защищает файл; он не сохраняется."],
+    "Cancel": ["Annuler", "Abbrechen", "Annulla", "취소", "Anuluj", "Cancelar", "Отмена"],
+    "Export connections": ["Exporter les connexions", "Verbindungen exportieren", "Esporta connessioni", "연결 내보내기", "Eksportuj połączenia", "Exportar conexões", "Экспорт подключений"],
+    "Export": ["Exporter", "Exportieren", "Esporta", "내보내기", "Eksportuj", "Exportar", "Экспорт"],
+    "A password is required": ["Un mot de passe est requis", "Ein Passwort ist erforderlich", "È richiesta una password", "비밀번호가 필요합니다", "Wymagane jest hasło", "Uma senha é obrigatória", "Требуется пароль"],
+    "Connections exported": ["Connexions exportées", "Verbindungen exportiert", "Connessioni esportate", "연결을 내보냈습니다", "Połączenia wyeksportowano", "Conexões exportadas", "Подключения экспортированы"],
+    "Export failed: {error}": ["Échec de l'export : {error}", "Export fehlgeschlagen: {error}", "Esportazione non riuscita: {error}", "내보내기 실패: {error}", "Eksport nie powiódł się: {error}", "Falha na exportação: {error}", "Ошибка экспорта: {error}"],
+    "Import connections": ["Importer les connexions", "Verbindungen importieren", "Importa connessioni", "연결 가져오기", "Importuj połączenia", "Importar conexões", "Импорт подключений"],
+    "Cannot read the file": ["Impossible de lire le fichier", "Datei kann nicht gelesen werden", "Impossibile leggere il file", "파일을 읽을 수 없습니다", "Nie można odczytać pliku", "Não foi possível ler o arquivo", "Не удалось прочитать файл"],
+    "Import": ["Importer", "Importieren", "Importa", "가져오기", "Importuj", "Importar", "Импорт"],
+    "Wrong password for this file": ["Mot de passe incorrect pour ce fichier", "Falsches Passwort für diese Datei", "Password errata per questo file", "이 파일의 비밀번호가 올바르지 않습니다", "Nieprawidłowe hasło do tego pliku", "Senha incorreta para este arquivo", "Неверный пароль для этого файла"],
+    "Replace the connection list?": ["Remplacer la liste des connexions ?", "Verbindungsliste ersetzen?", "Sostituire l'elenco delle connessioni?", "연결 목록을 바꿀까요?", "Zastąpić listę połączeń?", "Substituir a lista de conexões?", "Заменить список подключений?"],
+    "The {count} imported connection(s) will replace the current list.": ["Les {count} connexion(s) importée(s) remplaceront la liste actuelle.", "Die {count} importierte(n) Verbindung(en) ersetzen die aktuelle Liste.", "Le {count} connessioni importate sostituiranno l'elenco attuale.", "가져온 연결 {count}개로 현재 목록을 대체합니다.", "{count} zaimportowane połączenia zastąpią obecną listę.", "As {count} conexões importadas substituirão a lista atual.", "Импортированные подключения ({count}) заменят текущий список."],
+    "Replace": ["Remplacer", "Ersetzen", "Sostituisci", "바꾸기", "Zastąp", "Substituir", "Заменить"],
+    "Connections imported": ["Connexions importées", "Verbindungen importiert", "Connessioni importate", "연결을 가져왔습니다", "Połączenia zaimportowano", "Conexões importadas", "Подключения импортированы"],
+    "Could not save: {error}": ["Enregistrement impossible : {error}", "Speichern fehlgeschlagen: {error}", "Impossibile salvare: {error}", "저장할 수 없습니다: {error}", "Nie można zapisać: {error}", "Não foi possível salvar: {error}", "Не удалось сохранить: {error}"],
+    "Edit connection": ["Modifier la connexion", "Verbindung bearbeiten", "Modifica connessione", "연결 편집", "Edytuj połączenie", "Editar conexão", "Изменить подключение"],
+    "New connection": ["Nouvelle connexion", "Neue Verbindung", "Nuova connessione", "새 연결", "Nowe połączenie", "Nova conexão", "Новое подключение"],
+    "Group": ["Groupe", "Gruppe", "Gruppo", "그룹", "Grupa", "Grupo", "Группа"],
+    "Name": ["Nom", "Name", "Nome", "이름", "Nazwa", "Nome", "Имя"],
+    "Description": ["Description", "Beschreibung", "Descrizione", "설명", "Opis", "Descrição", "Описание"],
+    "Host": ["Hôte", "Host", "Host", "호스트", "Host", "Host", "Хост"],
+    "Port": ["Port", "Port", "Porta", "포트", "Port", "Porta", "Порт"],
+    "Type": ["Type", "Typ", "Tipo", "유형", "Typ", "Tipo", "Тип"],
+    "User": ["Utilisateur", "Benutzer", "Utente", "사용자", "Użytkownik", "Usuário", "Пользователь"],
+    "Password": ["Mot de passe", "Passwort", "Password", "비밀번호", "Hasło", "Senha", "Пароль"],
+    "Private key file": ["Fichier de clé privée", "Private-Key-Datei", "File della chiave privata", "개인 키 파일", "Plik klucza prywatnego", "Arquivo de chave privada", "Файл закрытого ключа"],
+    "Tunnels (comma separated)": ["Tunnels (séparés par des virgules)", "Tunnel (durch Kommas getrennt)", "Tunnel (separati da virgole)", "터널 (쉼표로 구분)", "Tunele (oddzielone przecinkami)", "Túneis (separados por vírgulas)", "Туннели (через запятую)"],
+    "Keep-alive (seconds)": ["Keep-alive (secondes)", "Keep-Alive (Sekunden)", "Keep-alive (secondi)", "Keep-alive (초)", "Keep-alive (sekundy)", "Keep-alive (segundos)", "Keep-alive (секунды)"],
+    "X11 forwarding": ["Redirection X11", "X11-Weiterleitung", "Inoltro X11", "X11 전달", "Przekazywanie X11", "Encaminhamento X11", "Перенаправление X11"],
+    "Agent forwarding": ["Redirection d'agent", "Agent-Weiterleitung", "Inoltro dell'agente", "에이전트 전달", "Przekazywanie agenta", "Encaminhamento do agente", "Перенаправление агента"],
+    "Compression": ["Compression", "Komprimierung", "Compressione", "압축", "Kompresja", "Compressão", "Сжатие"],
+    "Log session to file": ["Journaliser la session dans un fichier", "Sitzung in Datei protokollieren", "Registra la sessione su file", "세션을 파일에 기록", "Zapisuj sesję do pliku", "Registrar a sessão em arquivo", "Записывать сеанс в файл"],
+    "Connection": ["Connexion", "Verbindung", "Connessione", "연결", "Połączenie", "Conexão", "Подключение"],
+    "Server": ["Serveur", "Server", "Server", "서버", "Serwer", "Servidor", "Сервер"],
+    "Authentication": ["Authentification", "Authentifizierung", "Autenticazione", "인증", "Uwierzytelnianie", "Autenticação", "Аутентификация"],
+    "Options": ["Options", "Optionen", "Opzioni", "옵션", "Opcje", "Opções", "Параметры"],
+    "Commands after login": ["Commandes après connexion", "Befehle nach der Anmeldung", "Comandi dopo l'accesso", "로그인 후 명령", "Polecenia po zalogowaniu", "Comandos após o login", "Команды после входа"],
+    "Sent one batch at a time, 3 seconds after connecting. ##D=<ms> pauses.": ["Envoyées par lots, 3 secondes après la connexion. ##D=<ms> marque une pause.", "Werden in Stapeln gesendet, 3 Sekunden nach dem Verbinden. ##D=<ms> legt eine Pause ein.", "Inviati a blocchi, 3 secondi dopo la connessione. ##D=<ms> mette in pausa.", "연결 3초 후 한 번에 한 묶음씩 보냅니다. ##D=<ms>는 일시 정지합니다.", "Wysyłane partiami, 3 sekundy po połączeniu. ##D=<ms> wstrzymuje.", "Enviados em lotes, 3 segundos após conectar. ##D=<ms> faz uma pausa.", "Отправляются пакетами через 3 секунды после подключения. ##D=<ms> — пауза."],
+    "Save": ["Enregistrer", "Speichern", "Salva", "저장", "Zapisz", "Salvar", "Сохранить"],
+    "Connection updated": ["Connexion modifiée", "Verbindung aktualisiert", "Connessione aggiornata", "연결을 수정했습니다", "Połączenie zaktualizowane", "Conexão atualizada", "Подключение обновлено"],
+    "Connection added": ["Connexion ajoutée", "Verbindung hinzugefügt", "Connessione aggiunta", "연결을 추가했습니다", "Połączenie dodane", "Conexão adicionada", "Подключение добавлено"],
+    "Could not save the configuration: {error}": ["Enregistrement de la configuration impossible : {error}", "Konfiguration konnte nicht gespeichert werden: {error}", "Impossibile salvare la configurazione: {error}", "설정을 저장할 수 없습니다: {error}", "Nie można zapisać konfiguracji: {error}", "Não foi possível salvar a configuração: {error}", "Не удалось сохранить настройки: {error}"],
+    "No connections yet": ["Aucune connexion pour l'instant", "Noch keine Verbindungen", "Ancora nessuna connessione", "아직 연결이 없습니다", "Brak połączeń", "Nenhuma conexão ainda", "Пока нет подключений"],
+    "Use the + button to add a connection.": ["Utilisez le bouton + pour ajouter une connexion.", "Mit der Schaltfläche + eine Verbindung hinzufügen.", "Usa il pulsante + per aggiungere una connessione.", "+ 버튼을 눌러 연결을 추가하세요.", "Użyj przycisku +, aby dodać połączenie.", "Use o botão + para adicionar uma conexão.", "Нажмите кнопку +, чтобы добавить подключение."],
+    "Connect": ["Se connecter", "Verbinden", "Connetti", "연결", "Połącz", "Conectar", "Подключить"],
+    "Reconnect the selected tab (Ctrl+N)": ["Reconnecter l'onglet sélectionné (Ctrl+N)", "Ausgewählten Tab neu verbinden (Strg+N)", "Riconnetti la scheda selezionata (Ctrl+N)", "선택한 탭 다시 연결 (Ctrl+N)", "Połącz ponownie wybraną kartę (Ctrl+N)", "Reconectar a aba selecionada (Ctrl+N)", "Переподключить выбранную вкладку (Ctrl+N)"],
+    "Duplicate connection": ["Dupliquer la connexion", "Verbindung duplizieren", "Duplica connessione", "연결 복제", "Duplikuj połączenie", "Duplicar conexão", "Дублировать подключение"],
+    "Delete connection": ["Supprimer la connexion", "Verbindung löschen", "Elimina connessione", "연결 삭제", "Usuń połączenie", "Excluir conexão", "Удалить подключение"],
+    "Cluster: send input to several sessions": ["Cluster : envoyer la saisie à plusieurs sessions", "Cluster: Eingabe an mehrere Sitzungen senden", "Cluster: invia l'input a più sessioni", "클러스터: 여러 세션에 입력 보내기", "Klaster: wysyłaj dane do wielu sesji", "Cluster: enviar entrada para várias sessões", "Кластер: отправка ввода в несколько сеансов"],
+    "Reconnecting…": ["Reconnexion…", "Verbindung wird wiederhergestellt…", "Riconnessione…", "다시 연결 중…", "Ponowne łączenie…", "Reconectando…", "Переподключение…"],
+    "Connecting…": ["Connexion…", "Verbindung wird hergestellt…", "Connessione…", "연결 중…", "Łączenie…", "Conectando…", "Подключение…"],
+    "Connection duplicated": ["Connexion dupliquée", "Verbindung dupliziert", "Connessione duplicata", "연결을 복제했습니다", "Połączenie zduplikowano", "Conexão duplicada", "Подключение продублировано"],
+    "Delete connection?": ["Supprimer la connexion ?", "Verbindung löschen?", "Eliminare la connessione?", "연결을 삭제할까요?", "Usunąć połączenie?", "Excluir a conexão?", "Удалить подключение?"],
+    "“{name}” will be removed from the configuration.": ["« {name} » sera retirée de la configuration.", "„{name}“ wird aus der Konfiguration entfernt.", "«{name}» verrà rimossa dalla configurazione.", "“{name}”이(가) 설정에서 제거됩니다.", "„{name}” zostanie usunięte z konfiguracji.", "“{name}” será removida da configuração.", "«{name}» будет удалено из настроек."],
+    "Delete": ["Supprimer", "Löschen", "Elimina", "삭제", "Usuń", "Excluir", "Удалить"],
+    "(closed)": ["(fermée)", "(geschlossen)", "(chiusa)", "(닫힘)", "(zamknięta)", "(fechada)", "(закрыта)"],
+    "This tab has no connection to reopen": ["Cet onglet n'a aucune connexion à rouvrir", "Dieser Tab hat keine Verbindung zum Wiederöffnen", "Questa scheda non ha connessioni da riaprire", "이 탭에는 다시 열 연결이 없습니다", "Ta karta nie ma połączenia do ponownego otwarcia", "Esta aba não tem conexão para reabrir", "У этой вкладки нет подключения для повторного открытия"],
+    "The session is still running": ["La session est encore active", "Die Sitzung läuft noch", "La sessione è ancora attiva", "세션이 아직 실행 중입니다", "Sesja nadal działa", "A sessão ainda está em execução", "Сеанс всё ещё работает"],
+    "{title} (failed: {error})": ["{title} (échec : {error})", "{title} (fehlgeschlagen: {error})", "{title} (errore: {error})", "{title} (실패: {error})", "{title} (błąd: {error})", "{title} (falhou: {error})", "{title} (ошибка: {error})"],
+    "Preferences": ["Préférences", "Einstellungen", "Preferenze", "환경설정", "Preferencje", "Preferências", "Настройки"],
+    "Terminal": ["Terminal", "Terminal", "Terminale", "터미널", "Terminal", "Terminal", "Терминал"],
+    "Font": ["Police", "Schriftart", "Carattere", "글꼴", "Czcionka", "Fonte", "Шрифт"],
+    "Scrollback lines": ["Lignes de défilement", "Zeilen im Verlauf", "Righe di scorrimento", "스크롤백 줄 수", "Liczba linii przewijania", "Linhas de rolagem", "Строки прокрутки"],
+    "Terminal type (TERM)": ["Type de terminal (TERM)", "Terminaltyp (TERM)", "Tipo di terminale (TERM)", "터미널 유형 (TERM)", "Typ terminala (TERM)", "Tipo de terminal (TERM)", "Тип терминала (TERM)"],
+    "Logs": ["Journaux", "Protokolle", "Log", "로그", "Dzienniki", "Logs", "Журналы"],
+    "Log folder (empty for the default)": ["Dossier des journaux (vide pour le défaut)", "Protokollordner (leer für Standard)", "Cartella dei log (vuoto per il predefinito)", "로그 폴더 (비워 두면 기본값)", "Folder dzienników (puste = domyślny)", "Pasta de logs (vazio para o padrão)", "Папка журналов (пусто — по умолчанию)"],
+    "Update available": ["Mise à jour disponible", "Aktualisierung verfügbar", "Aggiornamento disponibile", "업데이트 있음", "Dostępna aktualizacja", "Atualização disponível", "Доступно обновление"],
+    "A new version is available at {url}": ["Une nouvelle version est disponible sur {url}", "Eine neue Version ist verfügbar unter {url}", "È disponibile una nuova versione su {url}", "새 버전을 {url}에서 사용할 수 있습니다", "Nowa wersja jest dostępna pod adresem {url}", "Uma nova versão está disponível em {url}", "Новая версия доступна по адресу {url}"],
+    "Current version: {current}": ["Version actuelle : {current}", "Aktuelle Version: {current}", "Versione attuale: {current}", "현재 버전: {current}", "Obecna wersja: {current}", "Versão atual: {current}", "Текущая версия: {current}"],
+    "New version: {new}": ["Nouvelle version : {new}", "Neue Version: {new}", "Nuova versione: {new}", "새 버전: {new}", "Nowa wersja: {new}", "Nova versão: {new}", "Новая версия: {new}"],
+    "Close": ["Fermer", "Schließen", "Chiudi", "닫기", "Zamknij", "Fechar", "Закрыть"],
+    "Updates": ["Mises à jour", "Aktualisierungen", "Aggiornamenti", "업데이트", "Aktualizacje", "Atualizações", "Обновления"],
+    "Check for updates at startup": ["Rechercher les mises à jour au démarrage", "Beim Start nach Aktualisierungen suchen", "Cerca aggiornamenti all'avvio", "시작 시 업데이트 확인", "Sprawdzaj aktualizacje przy starcie", "Verificar atualizações ao iniciar", "Проверять обновления при запуске"],
+    "{count} saved password(s) could not be decrypted and were kept unchanged.": ["{count} mot(s) de passe enregistré(s) n'ont pas pu être déchiffrés ; ils sont conservés tels quels.", "{count} gespeicherte(s) Passwort/Passwörter konnte(n) nicht entschlüsselt werden und blieb(en) unverändert.", "{count} password salvate non possono essere decifrate e sono state mantenute invariate.", "저장된 비밀번호 {count}개를 복호화할 수 없어 그대로 보존했습니다.", "{count} zapisanych haseł nie można odszyfrować; zostały zachowane bez zmian.", "{count} senha(s) salva(s) não puderam ser descriptografadas e foram mantidas sem alteração.", "Не удалось расшифровать сохранённые пароли ({count}); они оставлены без изменений."],
+    "A group cannot be moved into itself": ["Un groupe ne peut pas être déplacé dans lui-même", "Eine Gruppe kann nicht in sich selbst verschoben werden", "Un gruppo non può essere spostato dentro se stesso", "그룹을 자기 자신 안으로 옮길 수 없습니다", "Grupy nie można przenieść do niej samej", "Um grupo não pode ser movido para dentro de si mesmo", "Нельзя переместить группу в саму себя"],
+    "Background color": ["Couleur de fond", "Hintergrundfarbe", "Colore di sfondo", "배경색", "Kolor tła", "Cor de fundo", "Цвет фона"],
+    "Colors": ["Couleurs", "Farben", "Colori", "색상", "Kolory", "Cores", "Цвета"],
+    "Connection moved": ["Connexion déplacée", "Verbindung verschoben", "Connessione spostata", "연결을 옮겼습니다", "Połączenie przeniesiono", "Conexão movida", "Подключение перемещено"],
+    "Custom colors": ["Couleurs personnalisées", "Eigene Farben", "Colori personalizzati", "사용자 지정 색상", "Własne kolory", "Cores personalizadas", "Свои цвета"],
+    "Custom colors for this connection": ["Couleurs personnalisées pour cette connexion", "Eigene Farben für diese Verbindung", "Colori personalizzati per questa connessione", "이 연결에 사용자 지정 색상 사용", "Własne kolory dla tego połączenia", "Cores personalizadas para esta conexão", "Свои цвета для этого подключения"],
+    "Group moved": ["Groupe déplacé", "Gruppe verschoben", "Gruppo spostato", "그룹을 옮겼습니다", "Grupę przeniesiono", "Grupo movido", "Группа перемещена"],
+    "Merge panes": ["Fusionner les panneaux", "Bereiche zusammenführen", "Unisci i riquadri", "창 합치기", "Scal panele", "Mesclar painéis", "Объединить панели"],
+    "Open at least two sessions to split the view": ["Ouvrez au moins deux sessions pour scinder la vue", "Öffnen Sie mindestens zwei Sitzungen, um die Ansicht zu teilen", "Apri almeno due sessioni per dividere la vista", "화면을 나누려면 세션을 두 개 이상 여세요", "Otwórz co najmniej dwie sesje, aby podzielić widok", "Abra pelo menos duas sessões para dividir a visualização", "Откройте не менее двух сеансов, чтобы разделить вид"],
+    "Move to the right": ["Déplacer à droite", "Nach rechts verschieben", "Sposta a destra", "오른쪽으로 옮기기", "Przenieś w prawo", "Mover para a direita", "Переместить вправо"],
+    "Move below": ["Déplacer en dessous", "Nach unten verschieben", "Sposta sotto", "아래로 옮기기", "Przenieś w dół", "Mover para baixo", "Переместить вниз"],
+    "This tab is already closed": ["Cet onglet est déjà fermé", "Dieser Tab ist bereits geschlossen", "Questa scheda è già chiusa", "이 탭은 이미 닫혔습니다", "Ta karta jest już zamknięta", "Esta aba já foi fechada", "Эта вкладка уже закрыта"],
+    "Rename": ["Renommer", "Umbenennen", "Rinomina", "이름 바꾸기", "Zmień nazwę", "Renomear", "Переименовать"],
+    "Rename the tab": ["Renommer l'onglet", "Tab umbenennen", "Rinomina la scheda", "탭 이름 바꾸기", "Zmień nazwę karty", "Renomear a aba", "Переименовать вкладку"],
+    "Split side by side": ["Scinder côte à côte", "Nebeneinander teilen", "Dividi affiancati", "좌우로 나누기", "Podziel obok siebie", "Dividir lado a lado", "Разделить рядом"],
+    "Split the terminal area": ["Scinder la zone des terminaux", "Terminalbereich teilen", "Dividi l'area dei terminali", "터미널 영역 나누기", "Podziel obszar terminali", "Dividir a área dos terminais", "Разделить область терминалов"],
+    "Split top and bottom": ["Scinder haut et bas", "Oben und unten teilen", "Dividi sopra e sotto", "상하로 나누기", "Podziel góra i dół", "Dividir em cima e embaixo", "Разделить сверху и снизу"],
+    "Text color": ["Couleur du texte", "Textfarbe", "Colore del testo", "글자색", "Kolor tekstu", "Cor do texto", "Цвет текста"],
+    "Used by connections that have no colors of their own. Apply to new tabs.": ["Utilisées par les connexions sans couleurs propres. S'appliquent aux nouveaux onglets.", "Gilt für Verbindungen ohne eigene Farben. Wirkt auf neue Tabs.", "Usati dalle connessioni senza colori propri. Valgono per le nuove schede.", "자체 색상이 없는 연결에 사용됩니다. 새 탭에 적용됩니다.", "Używane przez połączenia bez własnych kolorów. Dotyczy nowych kart.", "Usadas pelas conexões sem cores próprias. Valem para as novas abas.", "Используются подключениями без собственных цветов. Применяются к новым вкладкам."],
+}
+
+HEADERS = {
+    "fr": ("Français", "fr"),
+    "de": ("Deutsch", "de"),
+    "it": ("Italiano", "it"),
+    "ko": ("한국어", "ko"),
+    "pl": ("Polski", "pl"),
+    "pt_BR": ("Português (Brasil)", "pt_BR"),
+    "ru": ("Русский", "ru"),
+}
+
+PLACEHOLDER = re.compile(r"\{[a-z]+\}")
+
+
+def unescape(s):
+    return s.replace('\\"', '"').replace("\\\\", "\\")
+
+
+def escape(s):
+    return s.replace("\\", "\\\\").replace('"', '\\"')
+
+
+def header(lang):
+    return (
+        f"# {HEADERS[lang][0]} translation of GCM.\n"
+        'msgid ""\n'
+        'msgstr ""\n'
+        '"Project-Id-Version: gcm\\n"\n'
+        f'"Language: {lang}\\n"\n'
+        '"Last-Translator: GCM contributors\\n"\n'
+        f'"Language-Team: {HEADERS[lang][0]}\\n"\n'
+        '"PO-Revision-Date: 2026-11-13 00:00+0100\\n"\n'
+        '"MIME-Version: 1.0\\n"\n'
+        '"Content-Type: text/plain; charset=UTF-8\\n"\n'
+        '"Content-Transfer-Encoding: 8bit\\n"\n\n'
+    )
+
+
+def main():
+    for msgid, row in TRANSLATIONS.items():
+        assert len(row) == len(LANGS), f"wrong number of translations for {msgid!r}"
+        for lang, text in zip(LANGS, row):
+            assert sorted(PLACEHOLDER.findall(msgid)) == sorted(PLACEHOLDER.findall(text)), (
+                f"placeholders differ for {lang}: {msgid!r}"
+            )
+
+    pot = (ROOT / "po" / "gcm.pot").read_text(encoding="utf-8")
+    msgids = [unescape(m.group(1)) for m in re.finditer(r'^msgid "((?:[^"\\]|\\.)*)"$', pot, re.M)]
+    msgids = [m for m in msgids if m]
+    missing = [m for m in msgids if m not in TRANSLATIONS]
+    unknown = [m for m in TRANSLATIONS if m not in msgids]
+    if missing or unknown:
+        raise SystemExit(f"table and template differ; missing={missing} unknown={unknown}")
+
+    for index, lang in enumerate(LANGS):
+        entries = []
+        for msgid in msgids:
+            text = TRANSLATIONS[msgid][index]
+            entries.append(f'msgid "{escape(msgid)}"\nmsgstr "{escape(text)}"\n')
+        (ROOT / "po" / f"{lang}.po").write_text(header(lang) + "\n".join(entries), encoding="utf-8")
+        print(f"po/{lang}.po: {len(entries)} entries")
+
+
+if __name__ == "__main__":
+    main()

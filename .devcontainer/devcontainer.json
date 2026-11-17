@@ -1,0 +1,37 @@
+// Dev container for developing GCM (GNOME Connection Manager) in Rust.
+// Docs: https://containers.dev/implementors/json_reference/
+{
+	"name": "GCM Rust",
+	"build": {
+		"dockerfile": "Dockerfile"
+	},
+	"remoteUser": "vscode",
+
+	// Persist cargo registry and build output between container rebuilds.
+	"mounts": [
+		"source=gcm-cargo-registry,target=/usr/local/cargo/registry,type=volume",
+		"source=gcm-cargo-target,target=${containerWorkspaceFolder}/target,type=volume",
+		// X11 socket so the GTK4 UI can be displayed on the host desktop.
+		"source=/tmp/.X11-unix,target=/tmp/.X11-unix,type=bind"
+	],
+	"containerEnv": {
+		"DISPLAY": "${localEnv:DISPLAY}",
+		"RUST_BACKTRACE": "1"
+	},
+
+	"postCreateCommand": "sudo chown -R vscode:vscode /usr/local/cargo ${containerWorkspaceFolder}/target 2>/dev/null; rustc --version && cargo --version && pkg-config --modversion gtk4 libadwaita-1 vte-2.91-gtk4",
+
+	"customizations": {
+		"vscode": {
+			"extensions": [
+				"rust-lang.rust-analyzer",
+				"tamasfe.even-better-toml",
+				"vadimcn.vscode-lldb",
+				"usernamehw.errorlens"
+			],
+			"settings": {
+				"rust-analyzer.check.command": "clippy"
+			}
+		}
+	}
+}

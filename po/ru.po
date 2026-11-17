@@ -1,0 +1,311 @@
+# Русский translation of GCM.
+msgid ""
+msgstr ""
+"Project-Id-Version: gcm\n"
+"Language: ru\n"
+"Last-Translator: GCM contributors\n"
+"Language-Team: Русский\n"
+"PO-Revision-Date: 2026-11-13 00:00+0100\n"
+"MIME-Version: 1.0\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"Content-Transfer-Encoding: 8bit\n"
+
+msgid "Text color"
+msgstr "Цвет текста"
+
+msgid "Background color"
+msgstr "Цвет фона"
+
+msgid "No open connections"
+msgstr "Нет открытых подключений"
+
+msgid "Cluster"
+msgstr "Кластер"
+
+msgid "All"
+msgstr "Все"
+
+msgid "None"
+msgstr "Нет"
+
+msgid "Invert"
+msgstr "Инвертировать"
+
+msgid "Type a command, Enter sends it to the ticked sessions"
+msgstr "Введите команду, Enter отправит её в отмеченные сеансы"
+
+msgid "The password protects the file; it is not stored."
+msgstr "Пароль защищает файл; он не сохраняется."
+
+msgid "Cancel"
+msgstr "Отмена"
+
+msgid "Export connections"
+msgstr "Экспорт подключений"
+
+msgid "Export"
+msgstr "Экспорт"
+
+msgid "A password is required"
+msgstr "Требуется пароль"
+
+msgid "Connections exported"
+msgstr "Подключения экспортированы"
+
+msgid "Export failed: {error}"
+msgstr "Ошибка экспорта: {error}"
+
+msgid "Import connections"
+msgstr "Импорт подключений"
+
+msgid "Cannot read the file"
+msgstr "Не удалось прочитать файл"
+
+msgid "Import"
+msgstr "Импорт"
+
+msgid "Wrong password for this file"
+msgstr "Неверный пароль для этого файла"
+
+msgid "Replace the connection list?"
+msgstr "Заменить список подключений?"
+
+msgid "The {count} imported connection(s) will replace the current list."
+msgstr "Импортированные подключения ({count}) заменят текущий список."
+
+msgid "Replace"
+msgstr "Заменить"
+
+msgid "Connections imported"
+msgstr "Подключения импортированы"
+
+msgid "Could not save: {error}"
+msgstr "Не удалось сохранить: {error}"
+
+msgid "Edit connection"
+msgstr "Изменить подключение"
+
+msgid "New connection"
+msgstr "Новое подключение"
+
+msgid "Group"
+msgstr "Группа"
+
+msgid "Name"
+msgstr "Имя"
+
+msgid "Description"
+msgstr "Описание"
+
+msgid "Host"
+msgstr "Хост"
+
+msgid "Port"
+msgstr "Порт"
+
+msgid "Type"
+msgstr "Тип"
+
+msgid "User"
+msgstr "Пользователь"
+
+msgid "Password"
+msgstr "Пароль"
+
+msgid "Private key file"
+msgstr "Файл закрытого ключа"
+
+msgid "Tunnels (comma separated)"
+msgstr "Туннели (через запятую)"
+
+msgid "Keep-alive (seconds)"
+msgstr "Keep-alive (секунды)"
+
+msgid "X11 forwarding"
+msgstr "Перенаправление X11"
+
+msgid "Agent forwarding"
+msgstr "Перенаправление агента"
+
+msgid "Compression"
+msgstr "Сжатие"
+
+msgid "Log session to file"
+msgstr "Записывать сеанс в файл"
+
+msgid "Connection"
+msgstr "Подключение"
+
+msgid "Server"
+msgstr "Сервер"
+
+msgid "Authentication"
+msgstr "Аутентификация"
+
+msgid "Options"
+msgstr "Параметры"
+
+msgid "Custom colors for this connection"
+msgstr "Свои цвета для этого подключения"
+
+msgid "Colors"
+msgstr "Цвета"
+
+msgid "Commands after login"
+msgstr "Команды после входа"
+
+msgid "Sent one batch at a time, 3 seconds after connecting. ##D=<ms> pauses."
+msgstr "Отправляются пакетами через 3 секунды после подключения. ##D=<ms> — пауза."
+
+msgid "Save"
+msgstr "Сохранить"
+
+msgid "Connection updated"
+msgstr "Подключение обновлено"
+
+msgid "Connection added"
+msgstr "Подключение добавлено"
+
+msgid "Could not save the configuration: {error}"
+msgstr "Не удалось сохранить настройки: {error}"
+
+msgid "No connections yet"
+msgstr "Пока нет подключений"
+
+msgid "Use the + button to add a connection."
+msgstr "Нажмите кнопку +, чтобы добавить подключение."
+
+msgid "Connect"
+msgstr "Подключить"
+
+msgid "Reconnect the selected tab (Ctrl+N)"
+msgstr "Переподключить выбранную вкладку (Ctrl+N)"
+
+msgid "Duplicate connection"
+msgstr "Дублировать подключение"
+
+msgid "Delete connection"
+msgstr "Удалить подключение"
+
+msgid "Preferences"
+msgstr "Настройки"
+
+msgid "Cluster: send input to several sessions"
+msgstr "Кластер: отправка ввода в несколько сеансов"
+
+msgid "Split side by side"
+msgstr "Разделить рядом"
+
+msgid "Split top and bottom"
+msgstr "Разделить сверху и снизу"
+
+msgid "Merge panes"
+msgstr "Объединить панели"
+
+msgid "Split the terminal area"
+msgstr "Разделить область терминалов"
+
+msgid "Connection moved"
+msgstr "Подключение перемещено"
+
+msgid "Group moved"
+msgstr "Группа перемещена"
+
+msgid "A group cannot be moved into itself"
+msgstr "Нельзя переместить группу в саму себя"
+
+msgid "Reconnecting…"
+msgstr "Переподключение…"
+
+msgid "Connecting…"
+msgstr "Подключение…"
+
+msgid "Connection duplicated"
+msgstr "Подключение продублировано"
+
+msgid "Delete connection?"
+msgstr "Удалить подключение?"
+
+msgid "“{name}” will be removed from the configuration."
+msgstr "«{name}» будет удалено из настроек."
+
+msgid "Delete"
+msgstr "Удалить"
+
+msgid "{count} saved password(s) could not be decrypted and were kept unchanged."
+msgstr "Не удалось расшифровать сохранённые пароли ({count}); они оставлены без изменений."
+
+msgid "A new version is available at {url}"
+msgstr "Новая версия доступна по адресу {url}"
+
+msgid "Current version: {current}"
+msgstr "Текущая версия: {current}"
+
+msgid "New version: {new}"
+msgstr "Новая версия: {new}"
+
+msgid "Update available"
+msgstr "Доступно обновление"
+
+msgid "Close"
+msgstr "Закрыть"
+
+msgid "Font"
+msgstr "Шрифт"
+
+msgid "Scrollback lines"
+msgstr "Строки прокрутки"
+
+msgid "Terminal type (TERM)"
+msgstr "Тип терминала (TERM)"
+
+msgid "Terminal"
+msgstr "Терминал"
+
+msgid "Custom colors"
+msgstr "Свои цвета"
+
+msgid "Used by connections that have no colors of their own. Apply to new tabs."
+msgstr "Используются подключениями без собственных цветов. Применяются к новым вкладкам."
+
+msgid "Log folder (empty for the default)"
+msgstr "Папка журналов (пусто — по умолчанию)"
+
+msgid "Logs"
+msgstr "Журналы"
+
+msgid "Check for updates at startup"
+msgstr "Проверять обновления при запуске"
+
+msgid "Updates"
+msgstr "Обновления"
+
+msgid "(closed)"
+msgstr "(закрыта)"
+
+msgid "This tab has no connection to reopen"
+msgstr "У этой вкладки нет подключения для повторного открытия"
+
+msgid "The session is still running"
+msgstr "Сеанс всё ещё работает"
+
+msgid "{title} (failed: {error})"
+msgstr "{title} (ошибка: {error})"
+
+msgid "Open at least two sessions to split the view"
+msgstr "Откройте не менее двух сеансов, чтобы разделить вид"
+
+msgid "This tab is already closed"
+msgstr "Эта вкладка уже закрыта"
+
+msgid "Rename"
+msgstr "Переименовать"
+
+msgid "Move to the right"
+msgstr "Переместить вправо"
+
+msgid "Move below"
+msgstr "Переместить вниз"
+
+msgid "Rename the tab"
+msgstr "Переименовать вкладку"
