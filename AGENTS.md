@@ -53,3 +53,6 @@ Several changes delivered together share a single increment.
 - The tag pipeline also creates a GitLab release; its notes are the titles of the commits since
   the previous tag, so write meaningful commit titles.
 - Locally, `make deb DEB_VERSION=<version>` overrides the package version.
+
+The release procedure is written down in `.prompts/release.md` (tag with the changelog of the commit
+titles, then bump to the next `-dev`).
