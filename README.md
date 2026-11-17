@@ -105,6 +105,7 @@ GPL-3.0-or-later, see [LICENSE](LICENSE).
 ## Continuous integration
 
 GitLab CI (`.gitlab-ci.yml`) tests every merge request and every push to `master`. `master`
-also publishes a development package (`<X.Y.Z>~dev<pipeline>`) as a job artifact; pushing a
-tag `vX.Y.Z` publishes the release package, whose version is the tag, and a GitLab release whose notes
+also publishes a development package (`<last tag>+dev<pipeline>`) as a job artifact; pushing a
+tag `vX.Y.Z` on `master` publishes the release package, whose version is the tag name (no
+release commit), and a GitLab release whose notes
 list the commit titles since the previous tag.
