@@ -19,7 +19,7 @@ use gtk::gio;
 use vte::prelude::*;
 
 use crate::config;
-use crate::hosts::{join_group, normalize_group, HostError};
+use crate::hosts::{is_same_or_inside, join_group, normalize_group, HostError};
 use crate::update;
 use crate::store::{SharedStore, Store};
 
@@ -86,7 +86,7 @@ fn build_main_window(app: &adw::Application) {
     let add_btn = icon_button("list-add-symbolic", &tr("New connection"));
     let edit_btn = icon_button("document-edit-symbolic", &tr("Edit connection"));
     let dup_btn = icon_button("edit-copy-symbolic", &tr("Duplicate connection or group"));
-    let del_btn = icon_button("user-trash-symbolic", &tr("Delete connection"));
+    let del_btn = icon_button("user-trash-symbolic", &tr("Delete connection or group"));
     let prefs_btn = icon_button("emblem-system-symbolic", &tr("Preferences"));
     header.pack_start(&connect_btn);
     header.pack_start(&reconnect_btn);
@@ -233,7 +233,7 @@ fn build_main_window(app: &adw::Application) {
         });
     }
 
-    // Right-click on a group: its colors and variables.
+    // Right-click on a row: edit, duplicate and delete; a group also has its settings.
     {
         let window_ref = window.clone();
         let store = store.clone();
@@ -248,16 +248,26 @@ fn build_main_window(app: &adw::Application) {
         });
         window.add_action(&action);
 
-        let menu = gio::Menu::new();
-        menu.append(Some(&tr("Group settings…")), Some("win.group-settings"));
+        // The menu entries press the header buttons, which act on the selected row.
+        for (name, button) in [("row-edit", edit_btn.clone()), ("row-duplicate", dup_btn.clone()), ("row-delete", del_btn.clone())] {
+            let action = gio::SimpleAction::new(name, None);
+            action.connect_activate(move |_, _| button.emit_clicked());
+            window.add_action(&action);
+        }
+        let group_menu = gio::Menu::new();
+        group_menu.append(Some(&tr("Group settings…")), Some("win.group-settings"));
+        group_menu.append(Some(&tr("Duplicate")), Some("win.row-duplicate"));
+        group_menu.append(Some(&tr("Delete")), Some("win.row-delete"));
+        let host_menu = gio::Menu::new();
+        host_menu.append(Some(&tr("Edit connection")), Some("win.row-edit"));
+        host_menu.append(Some(&tr("Duplicate")), Some("win.row-duplicate"));
+        host_menu.append(Some(&tr("Delete")), Some("win.row-delete"));
         let click = gtk::GestureClick::builder().button(3).build();
         click.connect_pressed(move |gesture, _, x, y| {
             let Some(row) = list_ref.row_at_y(y as i32) else { return };
-            if tree::Tree::group_of(&row).is_none() {
-                return;
-            }
+            let menu = if tree::Tree::group_of(&row).is_some() { &group_menu } else { &host_menu };
             list_ref.select_row(Some(&row));
-            let popover = gtk::PopoverMenu::from_model(Some(&menu));
+            let popover = gtk::PopoverMenu::from_model(Some(menu));
             popover.set_parent(&list_ref);
             popover.set_has_arrow(false);
             popover.set_pointing_to(Some(&gtk::gdk::Rectangle::new(x as i32, y as i32, 1, 1)));
@@ -514,13 +524,34 @@ fn build_main_window(app: &adw::Application) {
         let toasts = toasts.clone();
         let refresh = refresh.clone();
         let selected = selected.clone();
+        let selected_group = selected_group.clone();
         del_btn.connect_clicked(move |_| {
-            let Some(i) = selected() else { return };
-            let name = store.borrow().config.hosts.get(i).map(|h| h.name.clone()).unwrap_or_default();
-            let dialog = adw::AlertDialog::builder()
-                .heading(tr("Delete connection?"))
-                .body(tr_args("“{name}” will be removed from the configuration.", &[("name", &name)]))
-                .build();
+            // A connection row deletes the connection; a group row the group and all it holds.
+            enum Target {
+                Host(usize),
+                Group(String),
+            }
+            let (target, name, count) = match (selected(), selected_group()) {
+                (Some(i), _) => {
+                    let name = store.borrow().config.hosts.get(i).map(|h| h.name.clone()).unwrap_or_default();
+                    (Target::Host(i), name, 1)
+                }
+                (None, Some(path)) => {
+                    let count = store.borrow().config.hosts.iter().filter(|h| is_same_or_inside(&normalize_group(&h.group), &path)).count();
+                    (Target::Group(path.clone()), path, count)
+                }
+                (None, None) => return,
+            };
+            let dialog = match target {
+                Target::Host(_) => adw::AlertDialog::builder()
+                    .heading(tr("Delete connection?"))
+                    .body(tr_args("“{name}” will be removed from the configuration.", &[("name", &name)]))
+                    .build(),
+                Target::Group(_) => adw::AlertDialog::builder()
+                    .heading(tr("Delete group?"))
+                    .body(tr_args("The group “{name}” and its {count} connection(s) will be removed from the configuration.", &[("name", &name), ("count", &count.to_string())]))
+                    .build(),
+            };
             dialog.add_response("cancel", &tr("Cancel"));
             dialog.add_response("delete", &tr("Delete"));
             dialog.set_response_appearance("delete", adw::ResponseAppearance::Destructive);
@@ -533,7 +564,10 @@ fn build_main_window(app: &adw::Application) {
                 if response != "delete" {
                     return;
                 }
-                let removed = store.borrow_mut().config.remove_host(i);
+                let removed = match &target {
+                    Target::Host(i) => store.borrow_mut().config.remove_host(*i).map(|_| ()),
+                    Target::Group(path) => store.borrow_mut().config.delete_group(path).map(|_| ()),
+                };
                 if let Err(e) = removed {
                     toasts.add_toast(adw::Toast::new(&e.to_string()));
                     return;

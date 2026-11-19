@@ -82,6 +82,9 @@ msgstr "Verbindungen importiert"
 msgid "Could not save: {error}"
 msgstr "Speichern fehlgeschlagen: {error}"
 
+msgid "Group name"
+msgstr "Gruppenname"
+
 msgid "Custom colors for this group"
 msgstr "Eigene Farben für diese Gruppe"
 
@@ -96,6 +99,9 @@ msgstr "Gruppe „{name}“"
 
 msgid "Save"
 msgstr "Speichern"
+
+msgid "The group name cannot be empty or contain “/”."
+msgstr "Der Gruppenname darf nicht leer sein und kein „/“ enthalten."
 
 msgid "Not a valid variable: {line}"
 msgstr "Ungültige Variable: {line}"
@@ -202,8 +208,8 @@ msgstr "Ausgewählten Tab neu verbinden (Strg+N)"
 msgid "Duplicate connection or group"
 msgstr "Verbindung oder Gruppe duplizieren"
 
-msgid "Delete connection"
-msgstr "Verbindung löschen"
+msgid "Delete connection or group"
+msgstr "Verbindung oder Gruppe löschen"
 
 msgid "Preferences"
 msgstr "Einstellungen"
@@ -235,6 +241,12 @@ msgstr "Eine Gruppe kann nicht in sich selbst verschoben werden"
 msgid "Group settings…"
 msgstr "Gruppeneinstellungen…"
 
+msgid "Duplicate"
+msgstr "Duplizieren"
+
+msgid "Delete"
+msgstr "Löschen"
+
 msgid "Reconnecting…"
 msgstr "Verbindung wird wiederhergestellt…"
 
@@ -253,8 +265,11 @@ msgstr "Verbindung löschen?"
 msgid "“{name}” will be removed from the configuration."
 msgstr "„{name}“ wird aus der Konfiguration entfernt."
 
-msgid "Delete"
-msgstr "Löschen"
+msgid "Delete group?"
+msgstr "Gruppe löschen?"
+
+msgid "The group “{name}” and its {count} connection(s) will be removed from the configuration."
+msgstr "Die Gruppe „{name}“ und ihre {count} Verbindung(en) werden aus der Konfiguration entfernt."
 
 msgid "{count} saved password(s) could not be decrypted and were kept unchanged."
 msgstr "{count} gespeicherte(s) Passwort/Passwörter konnte(n) nicht entschlüsselt werden und blieb(en) unverändert."

@@ -82,6 +82,9 @@ msgstr "Connessioni importate"
 msgid "Could not save: {error}"
 msgstr "Impossibile salvare: {error}"
 
+msgid "Group name"
+msgstr "Nome del gruppo"
+
 msgid "Custom colors for this group"
 msgstr "Colori personalizzati per questo gruppo"
 
@@ -96,6 +99,9 @@ msgstr "Gruppo «{name}»"
 
 msgid "Save"
 msgstr "Salva"
+
+msgid "The group name cannot be empty or contain “/”."
+msgstr "Il nome del gruppo non può essere vuoto né contenere «/»."
 
 msgid "Not a valid variable: {line}"
 msgstr "Variabile non valida: {line}"
@@ -202,8 +208,8 @@ msgstr "Riconnetti la scheda selezionata (Ctrl+N)"
 msgid "Duplicate connection or group"
 msgstr "Duplica connessione o gruppo"
 
-msgid "Delete connection"
-msgstr "Elimina connessione"
+msgid "Delete connection or group"
+msgstr "Elimina connessione o gruppo"
 
 msgid "Preferences"
 msgstr "Preferenze"
@@ -235,6 +241,12 @@ msgstr "Un gruppo non può essere spostato dentro se stesso"
 msgid "Group settings…"
 msgstr "Impostazioni del gruppo…"
 
+msgid "Duplicate"
+msgstr "Duplica"
+
+msgid "Delete"
+msgstr "Elimina"
+
 msgid "Reconnecting…"
 msgstr "Riconnessione…"
 
@@ -253,8 +265,11 @@ msgstr "Eliminare la connessione?"
 msgid "“{name}” will be removed from the configuration."
 msgstr "«{name}» verrà rimossa dalla configurazione."
 
-msgid "Delete"
-msgstr "Elimina"
+msgid "Delete group?"
+msgstr "Eliminare il gruppo?"
+
+msgid "The group “{name}” and its {count} connection(s) will be removed from the configuration."
+msgstr "Il gruppo «{name}» e le sue {count} connessione/i verranno rimossi dalla configurazione."
 
 msgid "{count} saved password(s) could not be decrypted and were kept unchanged."
 msgstr "{count} password salvate non possono essere decifrate e sono state mantenute invariate."
