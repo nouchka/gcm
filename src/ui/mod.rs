@@ -3,6 +3,7 @@
 
 mod colors;
 mod dialogs;
+mod group_editor;
 mod host_editor;
 mod preferences;
 mod terminal_tab;
@@ -232,6 +233,44 @@ fn build_main_window(app: &adw::Application) {
         });
     }
 
+    // Right-click on a group: its settings.
+    {
+        let window_ref = window.clone();
+        let store = store.clone();
+        let on_saved = on_saved.clone();
+        let list_ref = list.clone();
+        let selected_group = selected_group.clone();
+        let action = gio::SimpleAction::new("group-colors", None);
+        action.connect_activate(move |_, _| {
+            if let Some(path) = selected_group() {
+                group_editor::open(&window_ref, store.clone(), &path, on_saved.clone());
+            }
+        });
+        window.add_action(&action);
+
+        let menu = gio::Menu::new();
+        menu.append(Some(&tr("Group colors…")), Some("win.group-colors"));
+        let click = gtk::GestureClick::builder().button(3).build();
+        click.connect_pressed(move |gesture, _, x, y| {
+            let Some(row) = list_ref.row_at_y(y as i32) else { return };
+            if tree::Tree::group_of(&row).is_none() {
+                return;
+            }
+            list_ref.select_row(Some(&row));
+            let popover = gtk::PopoverMenu::from_model(Some(&menu));
+            popover.set_parent(&list_ref);
+            popover.set_has_arrow(false);
+            popover.set_pointing_to(Some(&gtk::gdk::Rectangle::new(x as i32, y as i32, 1, 1)));
+            popover.connect_closed(|p| {
+                let p = p.clone();
+                gtk::glib::idle_add_local_once(move || p.unparent());
+            });
+            popover.popup();
+            gesture.set_state(gtk::EventSequenceState::Claimed);
+        });
+        list.add_controller(click);
+    }
+
     // Keyboard shortcuts of the original GCM, acting on the tabs.
     let shortcut = |name: &str, accels: &[&str], f: Box<dyn Fn()>| {
         let action = gio::SimpleAction::new(name, None);
@@ -377,6 +416,14 @@ fn build_main_window(app: &adw::Application) {
         Rc::new(move |i| {
             let st = store.borrow();
             let Some(host) = st.config.hosts.get(i) else { return };
+            // A connection without colors of its own takes those of its group.
+            let mut host = host.clone();
+            let own = colors::parse(&host.font_color).zip(colors::parse(&host.back_color));
+            if own.is_none() {
+                if let Some((text, back)) = st.config.group_colors(&host.group) {
+                    (host.font_color, host.back_color) = (text, back);
+                }
+            }
             let settings = terminal_tab::TerminalSettings {
                 font: st.config.options.font_or_default(),
                 scrollback: st.config.options.scrollback_or_default(),
@@ -385,7 +432,7 @@ fn build_main_window(app: &adw::Application) {
                 back_color: st.config.options.back_color.clone().unwrap_or_default(),
             };
             let log_dir = st.log_dir();
-            terminal_tab::open(&ws, host, &settings, &log_dir);
+            terminal_tab::open(&ws, &host, &settings, &log_dir);
             drop(st);
             toasts.add_toast(adw::Toast::new(&tr("Connecting…")));
         })

@@ -42,11 +42,11 @@ msgstr ""
 msgid "The password protects the file; it is not stored."
 msgstr ""
 
-#: src/ui/dialogs.rs:124 src/ui/dialogs.rs:221 src/ui/host_editor.rs:126 src/ui/mod.rs:477 src/ui/workspace.rs:385
+#: src/ui/dialogs.rs:124 src/ui/dialogs.rs:221 src/ui/group_editor.rs:41 src/ui/host_editor.rs:126 src/ui/mod.rs:524 src/ui/workspace.rs:385
 msgid "Cancel"
 msgstr ""
 
-#: src/ui/dialogs.rs:142 src/ui/dialogs.rs:148 src/ui/mod.rs:98
+#: src/ui/dialogs.rs:142 src/ui/dialogs.rs:148 src/ui/mod.rs:99
 msgid "Export connections"
 msgstr ""
 
@@ -66,7 +66,7 @@ msgstr ""
 msgid "Export failed: {error}"
 msgstr ""
 
-#: src/ui/dialogs.rs:182 src/ui/dialogs.rs:194 src/ui/mod.rs:99
+#: src/ui/dialogs.rs:182 src/ui/dialogs.rs:194 src/ui/mod.rs:100
 msgid "Import connections"
 msgstr ""
 
@@ -98,15 +98,35 @@ msgstr ""
 msgid "Connections imported"
 msgstr ""
 
-#: src/ui/dialogs.rs:235 src/ui/mod.rs:140 src/ui/mod.rs:173 src/ui/mod.rs:454 src/ui/mod.rs:495 src/ui/preferences.rs:92
+#: src/ui/dialogs.rs:235 src/ui/group_editor.rs:54 src/ui/mod.rs:141 src/ui/mod.rs:174 src/ui/mod.rs:501 src/ui/mod.rs:542 src/ui/preferences.rs:92
 msgid "Could not save: {error}"
 msgstr ""
 
-#: src/ui/host_editor.rs:32 src/ui/mod.rs:86
+#: src/ui/group_editor.rs:32
+msgid "Custom colors for this group"
+msgstr ""
+
+#: src/ui/group_editor.rs:37
+msgid "Group “{name}”"
+msgstr ""
+
+#: src/ui/group_editor.rs:38
+msgid "Applied to the connections of the group and of its subgroups that have no colors of their own. Apply to new tabs."
+msgstr ""
+
+#: src/ui/group_editor.rs:42 src/ui/host_editor.rs:127
+msgid "Save"
+msgstr ""
+
+#: src/ui/group_editor.rs:56
+msgid "Group colors saved"
+msgstr ""
+
+#: src/ui/host_editor.rs:32 src/ui/mod.rs:87
 msgid "Edit connection"
 msgstr ""
 
-#: src/ui/host_editor.rs:32 src/ui/mod.rs:85
+#: src/ui/host_editor.rs:32 src/ui/mod.rs:86
 msgid "New connection"
 msgstr ""
 
@@ -202,10 +222,6 @@ msgstr ""
 msgid "Sent one batch at a time, 3 seconds after connecting. ##D=<ms> pauses."
 msgstr ""
 
-#: src/ui/host_editor.rs:127
-msgid "Save"
-msgstr ""
-
 #: src/ui/host_editor.rs:184
 msgid "Connection updated"
 msgstr ""
@@ -218,115 +234,119 @@ msgstr ""
 msgid "Could not save the configuration: {error}"
 msgstr ""
 
-#: src/ui/mod.rs:60
+#: src/ui/mod.rs:61
 msgid "No connections yet"
 msgstr ""
 
-#: src/ui/mod.rs:61
+#: src/ui/mod.rs:62
 msgid "Use the + button to add a connection."
 msgstr ""
 
-#: src/ui/mod.rs:83
+#: src/ui/mod.rs:84
 msgid "Connect"
 msgstr ""
 
-#: src/ui/mod.rs:84
+#: src/ui/mod.rs:85
 msgid "Reconnect the selected tab (Ctrl+N)"
 msgstr ""
 
-#: src/ui/mod.rs:87
+#: src/ui/mod.rs:88
 msgid "Duplicate connection or group"
 msgstr ""
 
-#: src/ui/mod.rs:88
+#: src/ui/mod.rs:89
 msgid "Delete connection"
 msgstr ""
 
-#: src/ui/mod.rs:89 src/ui/preferences.rs:29
+#: src/ui/mod.rs:90 src/ui/preferences.rs:29
 msgid "Preferences"
 msgstr ""
 
-#: src/ui/mod.rs:97
+#: src/ui/mod.rs:98
 msgid "Cluster: send input to several sessions"
 msgstr ""
 
-#: src/ui/mod.rs:107
+#: src/ui/mod.rs:108
 msgid "Split side by side"
 msgstr ""
 
-#: src/ui/mod.rs:108
+#: src/ui/mod.rs:109
 msgid "Split top and bottom"
 msgstr ""
 
-#: src/ui/mod.rs:109
+#: src/ui/mod.rs:110
 msgid "Merge panes"
 msgstr ""
 
-#: src/ui/mod.rs:112
+#: src/ui/mod.rs:113
 msgid "Split the terminal area"
 msgstr ""
 
-#: src/ui/mod.rs:155
+#: src/ui/mod.rs:156
 msgid "Connection moved"
 msgstr ""
 
-#: src/ui/mod.rs:156
+#: src/ui/mod.rs:157
 msgid "Group moved"
 msgstr ""
 
-#: src/ui/mod.rs:162
+#: src/ui/mod.rs:163
 msgid "A group cannot be moved into itself"
 msgstr ""
 
-#: src/ui/mod.rs:361
+#: src/ui/mod.rs:252
+msgid "Group colors…"
+msgstr ""
+
+#: src/ui/mod.rs:400
 msgid "Reconnecting…"
 msgstr ""
 
-#: src/ui/mod.rs:390
+#: src/ui/mod.rs:437
 msgid "Connecting…"
 msgstr ""
 
-#: src/ui/mod.rs:447
+#: src/ui/mod.rs:494
 msgid "Connection duplicated"
 msgstr ""
 
-#: src/ui/mod.rs:448
+#: src/ui/mod.rs:495
 msgid "Group duplicated"
 msgstr ""
 
-#: src/ui/mod.rs:474
+#: src/ui/mod.rs:521
 msgid "Delete connection?"
 msgstr ""
 
-#: src/ui/mod.rs:475
+#: src/ui/mod.rs:522
 msgid "“{name}” will be removed from the configuration."
 msgstr ""
 
-#: src/ui/mod.rs:478
+#: src/ui/mod.rs:525
 msgid "Delete"
 msgstr ""
 
-#: src/ui/mod.rs:508
+#: src/ui/mod.rs:555
 msgid "{count} saved password(s) could not be decrypted and were kept unchanged."
 msgstr ""
 
-#: src/ui/mod.rs:546
+#: src/ui/mod.rs:593
 msgid "A new version is available at {url}"
 msgstr ""
 
-#: src/ui/mod.rs:547
+#: src/ui/mod.rs:594
 msgid "Current version: {current}"
 msgstr ""
 
-#: src/ui/mod.rs:548
+#: src/ui/mod.rs:595
 msgid "New version: {new}"
 msgstr ""
 
-#: src/ui/mod.rs:551
+#: src/ui/mod.rs:598
 msgid "Update available"
 msgstr ""
 
-#: src/ui/mod.rs:554
+#: src/ui/mod.rs:601
 msgid "Close"
 msgstr ""
 

@@ -131,12 +131,32 @@ pub struct Host {
     pub term: String,
 }
 
+/// Settings shared by the connections of a group and of its subgroups (`[group N]`):
+/// the terminal colors, used by the connections that have none of their own.
+/// The original GCM ignores these sections.
+#[derive(Debug, Default, Clone, PartialEq, Eq)]
+pub struct GroupSettings {
+    /// Full group path, e.g. `prod/web`.
+    pub path: String,
+    pub font_color: String,
+    pub back_color: String,
+}
+
+impl GroupSettings {
+    /// True when nothing is set: there is no need to keep or write it.
+    pub fn is_empty(&self) -> bool {
+        self.font_color.is_empty() && self.back_color.is_empty()
+    }
+}
+
 #[derive(Debug, Default, Clone, PartialEq)]
 pub struct Config {
     pub options: Options,
     pub window: Window,
     /// Hosts in file order (`[host 1]`, `[host 2]`, ...).
     pub hosts: Vec<Host>,
+    /// Settings of groups (`[group 1]`, ...), in file order.
+    pub groups: Vec<GroupSettings>,
     /// Sections this crate does not interpret yet (e.g. `[shortcuts]`), kept
     /// verbatim so that saving the file does not lose them.
     pub extra_sections: Vec<(String, Vec<(String, String)>)>,
@@ -294,6 +314,19 @@ pub fn from_ini(ini: &Ini, key: &str) -> Config {
         .collect();
     hosts.sort_by_key(|(index, _)| *index);
 
+    let mut groups: Vec<(u32, GroupSettings)> = ini
+        .sections()
+        .into_iter()
+        .filter_map(|s| {
+            let index = s.strip_prefix("group ")?.trim().parse::<u32>().ok()?;
+            let g = |name: &str| get_str(ini, &s, name).unwrap_or_default();
+            let path = crate::hosts::normalize_group(&g("path"));
+            let settings = GroupSettings { path, font_color: g("font-color"), back_color: g("back-color") };
+            Some((index, settings)).filter(|(_, s)| !s.path.is_empty())
+        })
+        .collect();
+    groups.sort_by_key(|(index, _)| *index);
+
     let extra_options = unknown_pairs(ini, "options", KNOWN_OPTIONS);
     let extra_window = unknown_pairs(ini, "window", KNOWN_WINDOW);
 
@@ -316,6 +349,7 @@ pub fn from_ini(ini: &Ini, key: &str) -> Config {
         options,
         window,
         hosts: hosts.into_iter().map(|(_, h)| h).collect(),
+        groups: groups.into_iter().map(|(_, g)| g).collect(),
         extra_sections,
         extra_options,
         extra_window,
@@ -326,6 +360,7 @@ fn is_known_section(name: &str) -> bool {
     name == "options"
         || name == "window"
         || name.strip_prefix("host ").is_some_and(|n| n.trim().parse::<u32>().is_ok())
+        || name.strip_prefix("group ").is_some_and(|n| n.trim().parse::<u32>().is_ok())
 }
 
 fn parse_host(ini: &Ini, section: &str, key: &str) -> Host {
@@ -454,6 +489,15 @@ impl Config {
         for (i, h) in self.hosts.iter().enumerate() {
             let pairs = host_pairs(h, key, true);
             write_section(&mut out, &format!("host {}", i + 1), &pairs);
+        }
+
+        for (i, g) in self.groups.iter().filter(|g| !g.is_empty()).enumerate() {
+            let pairs: Vec<(&str, Option<String>)> = vec![
+                ("path", Some(g.path.clone())),
+                ("font-color", Some(g.font_color.clone())),
+                ("back-color", Some(g.back_color.clone())),
+            ];
+            write_section(&mut out, &format!("group {}", i + 1), &pairs);
         }
 
         for (name, pairs) in &self.extra_sections {
@@ -602,6 +646,21 @@ mod tests {
     }
 
     #[test]
+    fn group_settings_roundtrip_and_are_not_extra_sections() {
+        let mut c = Config::default();
+        c.groups.push(GroupSettings { path: "prod/web".into(), font_color: "#ffffff".into(), back_color: "#400000".into() });
+        c.groups.push(GroupSettings { path: "empty".into(), ..GroupSettings::default() });
+        let text = c.to_ini_string("k");
+        assert!(text.contains("[group 1]\npath = prod/web\nfont-color = #ffffff\nback-color = #400000\n"));
+        assert!(!text.contains("empty"));
+        let mut ini = new_ini();
+        ini.read(text).unwrap();
+        let back = from_ini(&ini, "k");
+        assert_eq!(back.groups, vec![c.groups[0].clone()]);
+        assert!(back.extra_sections.is_empty());
+    }
+
+    #[test]
     fn save_then_load_roundtrip_keeps_hosts_and_extra_sections() {
         let key = "alicedeadbeef1234";
         let original = sample();
@@ -618,6 +677,7 @@ mod tests {
         assert_eq!(reloaded.options.font, original.options.font);
         assert_eq!(reloaded.extra_sections, original.extra_sections);
         assert_eq!(reloaded.extra_sections[0].0, "shortcuts");
+        assert!(text.find("[group").is_none(), "no empty group section is written");
         assert!(text.contains("commands = cd /var/log\\nls -l"));
         use std::os::unix::fs::PermissionsExt;
         let mode = std::fs::metadata(&path).unwrap().permissions().mode() & 0o777;

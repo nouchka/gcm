@@ -16,6 +16,8 @@ It uses GTK 4, libadwaita and VTE (GTK 4 flavour).
 - Drag a connection or a whole group onto a group to move it there (onto the empty
   part of the pane for the top level). A group cannot go into itself. Groups exist
   through their connections: one left without any disappears.
+- Colors per group: right-click a group, "Group colors…". They apply to its connections and
+  subgroups that have no colors of their own (stored in `[group N]` sections, which the original ignores).
 - Duplicate a connection, or a whole group (subgroups included) with the same button.
 - New / edit / duplicate / delete editor, with optional text and background colors per
   connection. The preferences hold the colors of the connections that have none.

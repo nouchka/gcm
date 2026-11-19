@@ -3,7 +3,7 @@
 
 use std::fmt;
 
-use crate::config::{Config, Host};
+use crate::config::{Config, GroupSettings, Host};
 
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub enum HostError {
@@ -192,7 +192,55 @@ impl Config {
             .collect();
         let count = copies.len();
         self.hosts.splice(last + 1..last + 1, copies);
+        let settings: Vec<GroupSettings> = self
+            .groups
+            .iter()
+            .filter_map(|g| {
+                let moved = replace_prefix(&g.path, &path, &target)?;
+                Some(GroupSettings { path: moved, ..g.clone() })
+            })
+            .collect();
+        self.groups.extend(settings);
         Ok((target, count))
+    }
+
+    /// Colors set on `path` or on its nearest parent group that sets both:
+    /// (text, background). None when no group does.
+    pub fn group_colors(&self, path: &str) -> Option<(String, String)> {
+        let path = normalize_group(path);
+        self.groups
+            .iter()
+            .filter(|g| !g.font_color.is_empty() && !g.back_color.is_empty())
+            .filter(|g| is_same_or_inside(&path, &g.path))
+            .max_by_key(|g| g.path.len())
+            .map(|g| (g.font_color.clone(), g.back_color.clone()))
+    }
+
+    /// The colors set on the group `path` itself, ("", "") when none.
+    pub fn own_group_colors(&self, path: &str) -> (String, String) {
+        let path = normalize_group(path);
+        self.groups
+            .iter()
+            .find(|g| g.path == path)
+            .map(|g| (g.font_color.clone(), g.back_color.clone()))
+            .unwrap_or_default()
+    }
+
+    /// Sets the colors of the group `path` (empty strings remove them).
+    pub fn set_group_colors(&mut self, path: &str, font: &str, back: &str) -> Result<(), HostError> {
+        let path = normalize_group(path);
+        if path.is_empty() {
+            return Err(HostError::EmptyGroupName);
+        }
+        match self.groups.iter_mut().find(|g| g.path == path) {
+            Some(g) => {
+                g.font_color = font.to_owned();
+                g.back_color = back.to_owned();
+            }
+            None => self.groups.push(GroupSettings { path, font_color: font.to_owned(), back_color: back.to_owned() }),
+        }
+        self.groups.retain(|g| !g.is_empty());
+        Ok(())
     }
 
     /// Moves every connection of group `old` into group `new`.
@@ -205,6 +253,9 @@ impl Config {
         for h in self.hosts.iter_mut().filter(|h| h.group == old) {
             h.group = new.to_owned();
             changed += 1;
+        }
+        for g in self.groups.iter_mut().filter(|g| g.path == old) {
+            g.path = new.to_owned();
         }
         Ok(changed)
     }
@@ -246,6 +297,11 @@ impl Config {
         for folded in &mut self.window.collapsed_folders {
             if let Some(moved) = replace_prefix(&normalize_group(folded), &path, &target) {
                 *folded = moved;
+            }
+        }
+        for g in &mut self.groups {
+            if let Some(moved) = replace_prefix(&g.path, &path, &target) {
+                g.path = moved;
             }
         }
         Ok(changed)
@@ -461,6 +517,30 @@ mod tests {
         assert_eq!(c.duplicate_group("prod/web").unwrap().0, "prod/web (copy)");
         assert_eq!(c.duplicate_group("nope"), Err(HostError::NoSuchGroup("nope".into())));
         assert_eq!(c.duplicate_group(" / "), Err(HostError::EmptyGroupName));
+    }
+
+    #[test]
+    fn group_colors_are_inherited_and_follow_the_group() {
+        let mut c = Config::default();
+        c.add_host(host("web1", "prod/web")).unwrap();
+        c.add_host(host("db1", "prod/db")).unwrap();
+        c.set_group_colors("prod", "#ffffff", "#400000").unwrap();
+        c.set_group_colors("prod/db", "#000000", "#00ff00").unwrap();
+        assert_eq!(c.group_colors("prod/web"), Some(("#ffffff".into(), "#400000".into())));
+        assert_eq!(c.group_colors("prod/db"), Some(("#000000".into(), "#00ff00".into())));
+        assert_eq!(c.group_colors("other"), None);
+        assert_eq!(c.group_colors(""), None);
+
+        c.move_group("prod/db", "").unwrap();
+        assert_eq!(c.group_colors("db"), Some(("#000000".into(), "#00ff00".into())));
+        assert_eq!(c.group_colors("prod/db"), Some(("#ffffff".into(), "#400000".into())), "the old path falls back on prod");
+
+        let (copy, _) = c.duplicate_group("prod").unwrap();
+        assert_eq!(c.group_colors(&format!("{copy}/web")), Some(("#ffffff".into(), "#400000".into())));
+
+        c.set_group_colors("prod", "", "").unwrap();
+        assert_eq!(c.group_colors("prod"), None);
+        assert_eq!(c.own_group_colors("db"), ("#000000".into(), "#00ff00".into()));
     }
 
     #[test]
