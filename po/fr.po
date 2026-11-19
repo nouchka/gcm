@@ -85,17 +85,23 @@ msgstr "Enregistrement impossible : {error}"
 msgid "Custom colors for this group"
 msgstr "Couleurs personnalisées pour ce groupe"
 
+msgid "Used by the connections of the group and of its subgroups that have no colors of their own. Apply to new tabs."
+msgstr "Utilisées par les connexions du groupe et de ses sous-groupes qui n'ont pas de couleurs propres. Valables pour les nouveaux onglets."
+
+msgid "Variables: one NAME=value per line. Write ${NAME} in the address, user, port, key, tunnels or commands of a connection of the group or of its subgroups; a subgroup's value wins."
+msgstr "Variables : une NOM=valeur par ligne. Écrivez ${NOM} dans l'adresse, l'utilisateur, le port, la clé, les tunnels ou les commandes d'une connexion du groupe ou de ses sous-groupes ; la valeur d'un sous-groupe l'emporte."
+
 msgid "Group “{name}”"
 msgstr "Groupe « {name} »"
-
-msgid "Applied to the connections of the group and of its subgroups that have no colors of their own. Apply to new tabs."
-msgstr "S'applique aux connexions du groupe et de ses sous-groupes qui n'ont pas de couleurs propres. Valable pour les nouveaux onglets."
 
 msgid "Save"
 msgstr "Enregistrer"
 
-msgid "Group colors saved"
-msgstr "Couleurs du groupe enregistrées"
+msgid "Not a valid variable: {line}"
+msgstr "Variable invalide : {line}"
+
+msgid "Group settings saved"
+msgstr "Réglages du groupe enregistrés"
 
 msgid "Edit connection"
 msgstr "Modifier la connexion"
@@ -226,8 +232,8 @@ msgstr "Groupe déplacé"
 msgid "A group cannot be moved into itself"
 msgstr "Un groupe ne peut pas être déplacé dans lui-même"
 
-msgid "Group colors…"
-msgstr "Couleurs du groupe…"
+msgid "Group settings…"
+msgstr "Réglages du groupe…"
 
 msgid "Reconnecting…"
 msgstr "Reconnexion…"
