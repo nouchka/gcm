@@ -181,8 +181,8 @@ msgstr "Connetti"
 msgid "Reconnect the selected tab (Ctrl+N)"
 msgstr "Riconnetti la scheda selezionata (Ctrl+N)"
 
-msgid "Duplicate connection"
-msgstr "Duplica connessione"
+msgid "Duplicate connection or group"
+msgstr "Duplica connessione o gruppo"
 
 msgid "Delete connection"
 msgstr "Elimina connessione"
@@ -222,6 +222,9 @@ msgstr "Connessione…"
 
 msgid "Connection duplicated"
 msgstr "Connessione duplicata"
+
+msgid "Group duplicated"
+msgstr "Gruppo duplicato"
 
 msgid "Delete connection?"
 msgstr "Eliminare la connessione?"

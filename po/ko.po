@@ -181,8 +181,8 @@ msgstr "연결"
 msgid "Reconnect the selected tab (Ctrl+N)"
 msgstr "선택한 탭 다시 연결 (Ctrl+N)"
 
-msgid "Duplicate connection"
-msgstr "연결 복제"
+msgid "Duplicate connection or group"
+msgstr "연결 또는 그룹 복제"
 
 msgid "Delete connection"
 msgstr "연결 삭제"
@@ -222,6 +222,9 @@ msgstr "연결 중…"
 
 msgid "Connection duplicated"
 msgstr "연결을 복제했습니다"
+
+msgid "Group duplicated"
+msgstr "그룹을 복제했습니다"
 
 msgid "Delete connection?"
 msgstr "연결을 삭제할까요?"

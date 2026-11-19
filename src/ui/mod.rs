@@ -84,7 +84,7 @@ fn build_main_window(app: &adw::Application) {
     let reconnect_btn = icon_button("view-refresh-symbolic", &tr("Reconnect the selected tab (Ctrl+N)"));
     let add_btn = icon_button("list-add-symbolic", &tr("New connection"));
     let edit_btn = icon_button("document-edit-symbolic", &tr("Edit connection"));
-    let dup_btn = icon_button("edit-copy-symbolic", &tr("Duplicate connection"));
+    let dup_btn = icon_button("edit-copy-symbolic", &tr("Duplicate connection or group"));
     let del_btn = icon_button("user-trash-symbolic", &tr("Delete connection"));
     let prefs_btn = icon_button("emblem-system-symbolic", &tr("Preferences"));
     header.pack_start(&connect_btn);
@@ -203,6 +203,11 @@ fn build_main_window(app: &adw::Application) {
     let selected = {
         let list = list.clone();
         move || list.selected_row().and_then(|r| tree::Tree::host_of(&r))
+    };
+
+    let selected_group = {
+        let list = list.clone();
+        move || list.selected_row().and_then(|r| tree::Tree::group_of(&r))
     };
 
     {
@@ -435,16 +440,21 @@ fn build_main_window(app: &adw::Application) {
         let toasts = toasts.clone();
         let refresh = refresh.clone();
         let selected = selected.clone();
+        let selected_group = selected_group.clone();
         dup_btn.connect_clicked(move |_| {
-            let Some(i) = selected() else { return };
-            let result = store.borrow_mut().config.duplicate_host(i);
+            // A group row copies the whole group; a connection row copies the connection.
+            let (result, done) = match (selected(), selected_group()) {
+                (Some(i), _) => (store.borrow_mut().config.duplicate_host(i).map(|_| ()), tr("Connection duplicated")),
+                (None, Some(path)) => (store.borrow_mut().config.duplicate_group(&path).map(|_| ()), tr("Group duplicated")),
+                (None, None) => return,
+            };
             match result {
-                Ok(_) => {
+                Ok(()) => {
                     if let Err(e) = store.borrow().save() {
                         toasts.add_toast(adw::Toast::new(&tr_args("Could not save: {error}", &[("error", &e.to_string())])));
                     }
                     refresh();
-                    toasts.add_toast(adw::Toast::new(&tr("Connection duplicated")));
+                    toasts.add_toast(adw::Toast::new(&done));
                 }
                 Err(e) => toasts.add_toast(adw::Toast::new(&e.to_string())),
             }
