@@ -16,6 +16,8 @@ It uses GTK 4, libadwaita and VTE (GTK 4 flavour).
 - Drag a connection or a whole group onto a group to move it there (onto the empty
   part of the pane for the top level). A group cannot go into itself. Groups exist
   through their connections: one left without any disappears.
+- Right-click a connection or a group to edit, duplicate or delete it (deleting a group removes everything in it,
+  after a confirmation). A group's settings also hold its name, to rename it.
 - Group settings: right-click a group, "Group settings…" (stored in `[group N]` sections, which the
   original ignores). Colors apply to its connections and subgroups that have none of their own.
   Variables (`NAME=value`, one per line) are used as `${NAME}` in the address, user, port, key,

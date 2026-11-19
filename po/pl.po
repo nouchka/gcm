@@ -82,6 +82,9 @@ msgstr "Połączenia zaimportowano"
 msgid "Could not save: {error}"
 msgstr "Nie można zapisać: {error}"
 
+msgid "Group name"
+msgstr "Nazwa grupy"
+
 msgid "Custom colors for this group"
 msgstr "Własne kolory dla tej grupy"
 
@@ -96,6 +99,9 @@ msgstr "Grupa „{name}”"
 
 msgid "Save"
 msgstr "Zapisz"
+
+msgid "The group name cannot be empty or contain “/”."
+msgstr "Nazwa grupy nie może być pusta ani zawierać „/”."
 
 msgid "Not a valid variable: {line}"
 msgstr "Nieprawidłowa zmienna: {line}"
@@ -202,8 +208,8 @@ msgstr "Połącz ponownie wybraną kartę (Ctrl+N)"
 msgid "Duplicate connection or group"
 msgstr "Duplikuj połączenie lub grupę"
 
-msgid "Delete connection"
-msgstr "Usuń połączenie"
+msgid "Delete connection or group"
+msgstr "Usuń połączenie lub grupę"
 
 msgid "Preferences"
 msgstr "Preferencje"
@@ -235,6 +241,12 @@ msgstr "Grupy nie można przenieść do niej samej"
 msgid "Group settings…"
 msgstr "Ustawienia grupy…"
 
+msgid "Duplicate"
+msgstr "Duplikuj"
+
+msgid "Delete"
+msgstr "Usuń"
+
 msgid "Reconnecting…"
 msgstr "Ponowne łączenie…"
 
@@ -253,8 +265,11 @@ msgstr "Usunąć połączenie?"
 msgid "“{name}” will be removed from the configuration."
 msgstr "„{name}” zostanie usunięte z konfiguracji."
 
-msgid "Delete"
-msgstr "Usuń"
+msgid "Delete group?"
+msgstr "Usunąć grupę?"
+
+msgid "The group “{name}” and its {count} connection(s) will be removed from the configuration."
+msgstr "Grupa „{name}” i jej połączenia ({count}) zostaną usunięte z konfiguracji."
 
 msgid "{count} saved password(s) could not be decrypted and were kept unchanged."
 msgstr "{count} zapisanych haseł nie można odszyfrować; zostały zachowane bez zmian."

@@ -82,6 +82,9 @@ msgstr "Подключения импортированы"
 msgid "Could not save: {error}"
 msgstr "Не удалось сохранить: {error}"
 
+msgid "Group name"
+msgstr "Имя группы"
+
 msgid "Custom colors for this group"
 msgstr "Свои цвета для этой группы"
 
@@ -96,6 +99,9 @@ msgstr "Группа «{name}»"
 
 msgid "Save"
 msgstr "Сохранить"
+
+msgid "The group name cannot be empty or contain “/”."
+msgstr "Имя группы не может быть пустым или содержать «/»."
 
 msgid "Not a valid variable: {line}"
 msgstr "Недопустимая переменная: {line}"
@@ -202,8 +208,8 @@ msgstr "Переподключить выбранную вкладку (Ctrl+N)"
 msgid "Duplicate connection or group"
 msgstr "Дублировать подключение или группу"
 
-msgid "Delete connection"
-msgstr "Удалить подключение"
+msgid "Delete connection or group"
+msgstr "Удалить подключение или группу"
 
 msgid "Preferences"
 msgstr "Настройки"
@@ -235,6 +241,12 @@ msgstr "Нельзя переместить группу в саму себя"
 msgid "Group settings…"
 msgstr "Настройки группы…"
 
+msgid "Duplicate"
+msgstr "Дублировать"
+
+msgid "Delete"
+msgstr "Удалить"
+
 msgid "Reconnecting…"
 msgstr "Переподключение…"
 
@@ -253,8 +265,11 @@ msgstr "Удалить подключение?"
 msgid "“{name}” will be removed from the configuration."
 msgstr "«{name}» будет удалено из настроек."
 
-msgid "Delete"
-msgstr "Удалить"
+msgid "Delete group?"
+msgstr "Удалить группу?"
+
+msgid "The group “{name}” and its {count} connection(s) will be removed from the configuration."
+msgstr "Группа «{name}» и её подключения ({count}) будут удалены из настроек."
 
 msgid "{count} saved password(s) could not be decrypted and were kept unchanged."
 msgstr "Не удалось расшифровать сохранённые пароли ({count}); они оставлены без изменений."

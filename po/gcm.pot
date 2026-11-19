@@ -42,7 +42,7 @@ msgstr ""
 msgid "The password protects the file; it is not stored."
 msgstr ""
 
-#: src/ui/dialogs.rs:124 src/ui/dialogs.rs:221 src/ui/group_editor.rs:69 src/ui/host_editor.rs:126 src/ui/mod.rs:524 src/ui/workspace.rs:385
+#: src/ui/dialogs.rs:124 src/ui/dialogs.rs:221 src/ui/group_editor.rs:76 src/ui/host_editor.rs:126 src/ui/mod.rs:555 src/ui/workspace.rs:385
 msgid "Cancel"
 msgstr ""
 
@@ -98,39 +98,47 @@ msgstr ""
 msgid "Connections imported"
 msgstr ""
 
-#: src/ui/dialogs.rs:235 src/ui/group_editor.rs:100 src/ui/mod.rs:141 src/ui/mod.rs:174 src/ui/mod.rs:501 src/ui/mod.rs:542 src/ui/preferences.rs:92
+#: src/ui/dialogs.rs:235 src/ui/group_editor.rs:123 src/ui/mod.rs:141 src/ui/mod.rs:174 src/ui/mod.rs:511 src/ui/mod.rs:576 src/ui/preferences.rs:92
 msgid "Could not save: {error}"
 msgstr ""
 
-#: src/ui/group_editor.rs:33
+#: src/ui/group_editor.rs:35
+msgid "Group name"
+msgstr ""
+
+#: src/ui/group_editor.rs:39
 msgid "Custom colors for this group"
 msgstr ""
 
-#: src/ui/group_editor.rs:37
+#: src/ui/group_editor.rs:43
 msgid "Used by the connections of the group and of its subgroups that have no colors of their own. Apply to new tabs."
 msgstr ""
 
-#: src/ui/group_editor.rs:52
+#: src/ui/group_editor.rs:58
 msgid "Variables: one NAME=value per line. Write ${NAME} in the address, user, port, key, tunnels or commands of a connection of the group or of its subgroups; a subgroup's value wins."
 msgstr ""
 
-#: src/ui/group_editor.rs:66
+#: src/ui/group_editor.rs:73
 msgid "Group “{name}”"
 msgstr ""
 
-#: src/ui/group_editor.rs:70 src/ui/host_editor.rs:127
+#: src/ui/group_editor.rs:77 src/ui/host_editor.rs:127
 msgid "Save"
 msgstr ""
 
-#: src/ui/group_editor.rs:86
+#: src/ui/group_editor.rs:93
+msgid "The group name cannot be empty or contain “/”."
+msgstr ""
+
+#: src/ui/group_editor.rs:97
 msgid "Not a valid variable: {line}"
 msgstr ""
 
-#: src/ui/group_editor.rs:102
+#: src/ui/group_editor.rs:125
 msgid "Group settings saved"
 msgstr ""
 
-#: src/ui/host_editor.rs:32 src/ui/mod.rs:87
+#: src/ui/host_editor.rs:32 src/ui/mod.rs:87 src/ui/mod.rs:262
 msgid "Edit connection"
 msgstr ""
 
@@ -263,7 +271,7 @@ msgid "Duplicate connection or group"
 msgstr ""
 
 #: src/ui/mod.rs:89
-msgid "Delete connection"
+msgid "Delete connection or group"
 msgstr ""
 
 #: src/ui/mod.rs:90 src/ui/preferences.rs:29
@@ -302,59 +310,71 @@ msgstr ""
 msgid "A group cannot be moved into itself"
 msgstr ""
 
-#: src/ui/mod.rs:252
+#: src/ui/mod.rs:258
 msgid "Group settings…"
 msgstr ""
 
-#: src/ui/mod.rs:400
-msgid "Reconnecting…"
+#: src/ui/mod.rs:259 src/ui/mod.rs:263
+msgid "Duplicate"
 msgstr ""
 
-#: src/ui/mod.rs:437
-msgid "Connecting…"
-msgstr ""
-
-#: src/ui/mod.rs:494
-msgid "Connection duplicated"
-msgstr ""
-
-#: src/ui/mod.rs:495
-msgid "Group duplicated"
-msgstr ""
-
-#: src/ui/mod.rs:521
-msgid "Delete connection?"
-msgstr ""
-
-#: src/ui/mod.rs:522
-msgid "“{name}” will be removed from the configuration."
-msgstr ""
-
-#: src/ui/mod.rs:525
+#: src/ui/mod.rs:260 src/ui/mod.rs:264 src/ui/mod.rs:556
 msgid "Delete"
 msgstr ""
 
-#: src/ui/mod.rs:555
+#: src/ui/mod.rs:410
+msgid "Reconnecting…"
+msgstr ""
+
+#: src/ui/mod.rs:447
+msgid "Connecting…"
+msgstr ""
+
+#: src/ui/mod.rs:504
+msgid "Connection duplicated"
+msgstr ""
+
+#: src/ui/mod.rs:505
+msgid "Group duplicated"
+msgstr ""
+
+#: src/ui/mod.rs:547
+msgid "Delete connection?"
+msgstr ""
+
+#: src/ui/mod.rs:548
+msgid "“{name}” will be removed from the configuration."
+msgstr ""
+
+#: src/ui/mod.rs:551
+msgid "Delete group?"
+msgstr ""
+
+#: src/ui/mod.rs:552
+msgid "The group “{name}” and its {count} connection(s) will be removed from the configuration."
+msgstr ""
+
+#: src/ui/mod.rs:589
 msgid "{count} saved password(s) could not be decrypted and were kept unchanged."
 msgstr ""
 
-#: src/ui/mod.rs:593
+#: src/ui/mod.rs:627
 msgid "A new version is available at {url}"
 msgstr ""
 
-#: src/ui/mod.rs:594
+#: src/ui/mod.rs:628
 msgid "Current version: {current}"
 msgstr ""
 
-#: src/ui/mod.rs:595
+#: src/ui/mod.rs:629
 msgid "New version: {new}"
 msgstr ""
 
-#: src/ui/mod.rs:598
+#: src/ui/mod.rs:632
 msgid "Update available"
 msgstr ""
 
-#: src/ui/mod.rs:601
+#: src/ui/mod.rs:635
 msgid "Close"
 msgstr ""
 

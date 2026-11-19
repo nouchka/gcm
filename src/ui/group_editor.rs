@@ -30,6 +30,12 @@ pub fn open(parent: &adw::ApplicationWindow, store: SharedStore, path: &str, on_
         (own_text, own_back, text, back, variables)
     };
 
+    // The name of the group (its last segment); the parents are changed by dragging.
+    let leaf = path.rsplit('/').next().unwrap_or(&path).to_owned();
+    let name = adw::EntryRow::builder().title(tr("Group name")).text(&leaf).build();
+    let names = adw::PreferencesGroup::new();
+    names.add(&name);
+
     let colors = ColorRows::new(&tr("Custom colors for this group"), &own_text, &own_back, &inherited_text, &inherited_back);
     let group = adw::PreferencesGroup::new();
     colors.add_to(&group);
@@ -57,6 +63,7 @@ pub fn open(parent: &adw::ApplicationWindow, store: SharedStore, path: &str, on_
     let error = gtk::Label::builder().wrap(true).xalign(0.0).css_classes(vec!["error".to_owned()]).visible(false).build();
 
     let content = gtk::Box::new(gtk::Orientation::Vertical, 12);
+    content.append(&names);
     content.append(&group);
     content.append(&hint);
     content.append(&scroller);
@@ -72,29 +79,45 @@ pub fn open(parent: &adw::ApplicationWindow, store: SharedStore, path: &str, on_
     dialog.set_default_response(Some("save"));
     dialog.set_close_response("cancel");
 
-    // Saving is possible only while every line of the variables is valid.
+    // Saving is possible only while the name and every line of the variables are valid.
     let text_of = |buffer: &gtk::TextBuffer| buffer.text(&buffer.start_iter(), &buffer.end_iter(), false).to_string();
-    {
+    let validate = {
         let dialog = dialog.clone();
         let error = error.clone();
-        variables.buffer().connect_changed(move |buffer| match parse_variables(&text_of(buffer)) {
-            Ok(_) => {
-                error.set_visible(false);
-                dialog.set_response_enabled("save", true);
+        let name = name.clone();
+        let variables = variables.clone();
+        Rc::new(move || {
+            let new_name = name.text();
+            let new_name = new_name.trim();
+            let problem = if new_name.is_empty() || new_name.contains('/') {
+                Some(tr("The group name cannot be empty or contain “/”."))
+            } else {
+                parse_variables(&text_of(&variables.buffer()))
+                    .err()
+                    .map(|line| tr_args("Not a valid variable: {line}", &[("line", &line)]))
+            };
+            error.set_visible(problem.is_some());
+            if let Some(problem) = &problem {
+                error.set_label(problem);
             }
-            Err(line) => {
-                error.set_label(&tr_args("Not a valid variable: {line}", &[("line", &line)]));
-                error.set_visible(true);
-                dialog.set_response_enabled("save", false);
-            }
-        });
+            dialog.set_response_enabled("save", problem.is_none());
+        })
+    };
+    {
+        let validate = validate.clone();
+        variables.buffer().connect_changed(move |_| validate());
     }
+    name.connect_changed(move |_| validate());
     dialog.connect_response(Some("save"), move |_, _| {
         let Ok(parsed) = parse_variables(&text_of(&variables.buffer())) else { return };
         let (font, back) = colors.values();
         let result = {
             let mut st = store.borrow_mut();
-            st.config.set_group_colors(&path, &font, &back).and_then(|()| st.config.set_group_variables(&path, parsed))
+            // Rename first: the settings are then saved under the new path.
+            st.config.rename_group_leaf(&path, name.text().as_str()).and_then(|new_path| {
+                st.config.set_group_colors(&new_path, &font, &back)?;
+                st.config.set_group_variables(&new_path, parsed)
+            })
         };
         let message = match result.map_err(|e| e.to_string()).and_then(|()| {
             store.borrow().save().map_err(|e| tr_args("Could not save: {error}", &[("error", &e.to_string())]))

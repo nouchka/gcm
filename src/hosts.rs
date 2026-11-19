@@ -21,6 +21,10 @@ pub enum HostError {
     GroupIntoItself,
     /// A group without any connection.
     NoSuchGroup(String),
+    /// A group name that is empty or contains "/".
+    InvalidGroupName(String),
+    /// Renaming a group to the name of one that exists.
+    GroupExists(String),
 }
 
 impl fmt::Display for HostError {
@@ -36,6 +40,8 @@ impl fmt::Display for HostError {
             HostError::InvalidTunnel(t) => write!(f, "invalid tunnel '{t}' (use [bind:]port:host:hostport or port:*:*)"),
             HostError::GroupIntoItself => write!(f, "a group cannot be moved into itself"),
             HostError::NoSuchGroup(g) => write!(f, "no group '{g}'"),
+            HostError::InvalidGroupName(n) => write!(f, "invalid group name '{n}' (it cannot be empty or contain '/')"),
+            HostError::GroupExists(g) => write!(f, "the group '{g}' already exists"),
         }
     }
 }
@@ -344,25 +350,76 @@ impl Config {
         if target == path {
             return Ok(0);
         }
+        Ok(self.retarget_group(&path, &target))
+    }
+
+    /// Gives the group `path` a new last segment `new_name`, keeping its parent:
+    /// "prod/web" renamed "front" becomes "prod/front", subgroups, connections,
+    /// settings and folded state included. Returns the new path. Refuses a name
+    /// that is empty, has a "/" or is already taken by a sibling.
+    pub fn rename_group_leaf(&mut self, path: &str, new_name: &str) -> Result<String, HostError> {
+        let path = normalize_group(path);
+        if path.is_empty() {
+            return Err(HostError::EmptyGroupName);
+        }
+        let new_name = new_name.trim();
+        if new_name.is_empty() || new_name.contains('/') {
+            return Err(HostError::InvalidGroupName(new_name.to_owned()));
+        }
+        let parent = path.rsplit_once('/').map(|(p, _)| p).unwrap_or("");
+        let target = join_group(parent, new_name);
+        if target == path {
+            return Ok(path);
+        }
+        let taken = self.hosts.iter().any(|h| is_same_or_inside(&normalize_group(&h.group), &target))
+            || self.groups.iter().any(|g| is_same_or_inside(&g.path, &target));
+        if taken {
+            return Err(HostError::GroupExists(target));
+        }
+        self.retarget_group(&path, &target);
+        Ok(target)
+    }
+
+    /// Removes the group `path` with its subgroups, their connections and settings.
+    /// Returns how many connections were removed.
+    pub fn delete_group(&mut self, path: &str) -> Result<usize, HostError> {
+        let path = normalize_group(path);
+        if path.is_empty() {
+            return Err(HostError::EmptyGroupName);
+        }
+        let before = self.hosts.len();
+        self.hosts.retain(|h| !is_same_or_inside(&normalize_group(&h.group), &path));
+        let removed = before - self.hosts.len();
+        let had_settings = self.groups.iter().any(|g| is_same_or_inside(&g.path, &path));
+        if removed == 0 && !had_settings {
+            return Err(HostError::NoSuchGroup(path));
+        }
+        self.groups.retain(|g| !is_same_or_inside(&g.path, &path));
+        self.window.collapsed_folders.retain(|f| !is_same_or_inside(&normalize_group(f), &path));
+        Ok(removed)
+    }
+
+    /// Rewrites the path `path` (and what is under it) as `target` in the
+    /// connections, the settings of groups and the folded groups.
+    fn retarget_group(&mut self, path: &str, target: &str) -> usize {
         let mut changed = 0;
         for h in &mut self.hosts {
-            let current = normalize_group(&h.group);
-            if let Some(moved) = replace_prefix(&current, &path, &target) {
+            if let Some(moved) = replace_prefix(&normalize_group(&h.group), path, target) {
                 h.group = moved;
                 changed += 1;
             }
         }
         for folded in &mut self.window.collapsed_folders {
-            if let Some(moved) = replace_prefix(&normalize_group(folded), &path, &target) {
+            if let Some(moved) = replace_prefix(&normalize_group(folded), path, target) {
                 *folded = moved;
             }
         }
         for g in &mut self.groups {
-            if let Some(moved) = replace_prefix(&g.path, &path, &target) {
+            if let Some(moved) = replace_prefix(&g.path, path, target) {
                 g.path = moved;
             }
         }
-        Ok(changed)
+        changed
     }
 }
 
@@ -690,6 +747,49 @@ mod tests {
         assert_eq!(parse_variables("1bad=x"), Err("1bad=x".to_owned()));
         assert_eq!(parse_variables("a b=x"), Err("a b=x".to_owned()));
         assert_eq!(parse_variables("").unwrap(), vec![]);
+    }
+
+    #[test]
+    fn rename_group_leaf_keeps_the_parent_and_what_is_inside() {
+        let mut c = Config::default();
+        c.add_host(host("web1", "prod/web")).unwrap();
+        c.add_host(host("w2", "prod/web/eu")).unwrap();
+        c.add_host(host("db1", "prod/db")).unwrap();
+        c.set_group_colors("prod/web", "#ffffff", "#400000").unwrap();
+        c.window.collapsed_folders = vec!["prod/web".into()];
+
+        assert_eq!(c.rename_group_leaf("prod/web", " front ").unwrap(), "prod/front");
+        let groups: Vec<_> = c.hosts.iter().map(|h| h.group.as_str()).collect();
+        assert_eq!(groups, ["prod/front", "prod/front/eu", "prod/db"]);
+        assert_eq!(c.group_colors("prod/front/eu"), Some(("#ffffff".into(), "#400000".into())));
+        assert_eq!(c.window.collapsed_folders, vec!["prod/front".to_owned()]);
+
+        assert_eq!(c.rename_group_leaf("prod/front", "front").unwrap(), "prod/front", "same name is a no-op");
+        assert_eq!(c.rename_group_leaf("prod/front", "db"), Err(HostError::GroupExists("prod/db".into())));
+        assert_eq!(c.rename_group_leaf("prod/front", "a/b"), Err(HostError::InvalidGroupName("a/b".into())));
+        assert_eq!(c.rename_group_leaf("prod/front", "  "), Err(HostError::InvalidGroupName(String::new())));
+        // A top-level group keeps the top level.
+        assert_eq!(c.rename_group_leaf("prod", "live").unwrap(), "live");
+        assert_eq!(c.hosts[2].group, "live/db");
+    }
+
+    #[test]
+    fn delete_group_removes_subgroups_connections_and_settings() {
+        let mut c = Config::default();
+        c.add_host(host("web1", "prod/web")).unwrap();
+        c.add_host(host("bastion", "prod")).unwrap();
+        c.add_host(host("lone", "")).unwrap();
+        c.add_host(host("prodigy", "production")).unwrap();
+        c.set_group_colors("prod", "#ffffff", "#400000").unwrap();
+        c.window.collapsed_folders = vec!["prod/web".into(), "production".into()];
+
+        assert_eq!(c.delete_group("prod").unwrap(), 2);
+        let names: Vec<_> = c.hosts.iter().map(|h| h.name.as_str()).collect();
+        assert_eq!(names, ["lone", "prodigy"], "a group with a similar name stays");
+        assert!(c.groups.is_empty());
+        assert_eq!(c.window.collapsed_folders, vec!["production".to_owned()]);
+        assert_eq!(c.delete_group("prod"), Err(HostError::NoSuchGroup("prod".into())));
+        assert_eq!(c.delete_group(""), Err(HostError::EmptyGroupName));
     }
 
     #[test]

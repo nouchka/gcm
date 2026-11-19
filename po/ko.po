@@ -82,6 +82,9 @@ msgstr "연결을 가져왔습니다"
 msgid "Could not save: {error}"
 msgstr "저장할 수 없습니다: {error}"
 
+msgid "Group name"
+msgstr "그룹 이름"
+
 msgid "Custom colors for this group"
 msgstr "이 그룹의 사용자 지정 색상"
 
@@ -96,6 +99,9 @@ msgstr "그룹 “{name}”"
 
 msgid "Save"
 msgstr "저장"
+
+msgid "The group name cannot be empty or contain “/”."
+msgstr "그룹 이름은 비어 있거나 “/”를 포함할 수 없습니다."
 
 msgid "Not a valid variable: {line}"
 msgstr "잘못된 변수: {line}"
@@ -202,8 +208,8 @@ msgstr "선택한 탭 다시 연결 (Ctrl+N)"
 msgid "Duplicate connection or group"
 msgstr "연결 또는 그룹 복제"
 
-msgid "Delete connection"
-msgstr "연결 삭제"
+msgid "Delete connection or group"
+msgstr "연결 또는 그룹 삭제"
 
 msgid "Preferences"
 msgstr "환경설정"
@@ -235,6 +241,12 @@ msgstr "그룹을 자기 자신 안으로 옮길 수 없습니다"
 msgid "Group settings…"
 msgstr "그룹 설정…"
 
+msgid "Duplicate"
+msgstr "복제"
+
+msgid "Delete"
+msgstr "삭제"
+
 msgid "Reconnecting…"
 msgstr "다시 연결 중…"
 
@@ -253,8 +265,11 @@ msgstr "연결을 삭제할까요?"
 msgid "“{name}” will be removed from the configuration."
 msgstr "“{name}”이(가) 설정에서 제거됩니다."
 
-msgid "Delete"
-msgstr "삭제"
+msgid "Delete group?"
+msgstr "그룹을 삭제할까요?"
+
+msgid "The group “{name}” and its {count} connection(s) will be removed from the configuration."
+msgstr "그룹 “{name}”과(와) 연결 {count}개가 설정에서 제거됩니다."
 
 msgid "{count} saved password(s) could not be decrypted and were kept unchanged."
 msgstr "저장된 비밀번호 {count}개를 복호화할 수 없어 그대로 보존했습니다."
