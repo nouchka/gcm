@@ -233,14 +233,14 @@ fn build_main_window(app: &adw::Application) {
         });
     }
 
-    // Right-click on a group: its settings.
+    // Right-click on a group: its colors and variables.
     {
         let window_ref = window.clone();
         let store = store.clone();
         let on_saved = on_saved.clone();
         let list_ref = list.clone();
         let selected_group = selected_group.clone();
-        let action = gio::SimpleAction::new("group-colors", None);
+        let action = gio::SimpleAction::new("group-settings", None);
         action.connect_activate(move |_, _| {
             if let Some(path) = selected_group() {
                 group_editor::open(&window_ref, store.clone(), &path, on_saved.clone());
@@ -249,7 +249,7 @@ fn build_main_window(app: &adw::Application) {
         window.add_action(&action);
 
         let menu = gio::Menu::new();
-        menu.append(Some(&tr("Group colors…")), Some("win.group-colors"));
+        menu.append(Some(&tr("Group settings…")), Some("win.group-settings"));
         let click = gtk::GestureClick::builder().button(3).build();
         click.connect_pressed(move |gesture, _, x, y| {
             let Some(row) = list_ref.row_at_y(y as i32) else { return };
@@ -416,8 +416,8 @@ fn build_main_window(app: &adw::Application) {
         Rc::new(move |i| {
             let st = store.borrow();
             let Some(host) = st.config.hosts.get(i) else { return };
-            // A connection without colors of its own takes those of its group.
-            let mut host = host.clone();
+            // Variables of the group first, then the colors of the group.
+            let mut host = st.config.expanded_host(host);
             let own = colors::parse(&host.font_color).zip(colors::parse(&host.back_color));
             if own.is_none() {
                 if let Some((text, back)) = st.config.group_colors(&host.group) {

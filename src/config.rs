@@ -132,7 +132,8 @@ pub struct Host {
 }
 
 /// Settings shared by the connections of a group and of its subgroups (`[group N]`):
-/// the terminal colors, used by the connections that have none of their own.
+/// the terminal colors, used by the connections that have none of their own, and
+/// variables that connections use as `${NAME}`.
 /// The original GCM ignores these sections.
 #[derive(Debug, Default, Clone, PartialEq, Eq)]
 pub struct GroupSettings {
@@ -140,12 +141,14 @@ pub struct GroupSettings {
     pub path: String,
     pub font_color: String,
     pub back_color: String,
+    /// `(name, value)` in the order they were written.
+    pub variables: Vec<(String, String)>,
 }
 
 impl GroupSettings {
     /// True when nothing is set: there is no need to keep or write it.
     pub fn is_empty(&self) -> bool {
-        self.font_color.is_empty() && self.back_color.is_empty()
+        self.font_color.is_empty() && self.back_color.is_empty() && self.variables.is_empty()
     }
 }
 
@@ -321,7 +324,16 @@ pub fn from_ini(ini: &Ini, key: &str) -> Config {
             let index = s.strip_prefix("group ")?.trim().parse::<u32>().ok()?;
             let g = |name: &str| get_str(ini, &s, name).unwrap_or_default();
             let path = crate::hosts::normalize_group(&g("path"));
-            let settings = GroupSettings { path, font_color: g("font-color"), back_color: g("back-color") };
+            // One "NAME=value" per line, newlines written as "\n" like the commands of a host.
+            let variables = g("variables")
+                .replace('\0', "\n")
+                .replace("\\n", "\n")
+                .lines()
+                .filter_map(|l| l.split_once('='))
+                .map(|(k, v)| (k.trim().to_owned(), v.trim().to_owned()))
+                .filter(|(k, _)| crate::hosts::is_valid_variable_name(k))
+                .collect();
+            let settings = GroupSettings { path, font_color: g("font-color"), back_color: g("back-color"), variables };
             Some((index, settings)).filter(|(_, s)| !s.path.is_empty())
         })
         .collect();
@@ -496,6 +508,7 @@ impl Config {
                 ("path", Some(g.path.clone())),
                 ("font-color", Some(g.font_color.clone())),
                 ("back-color", Some(g.back_color.clone())),
+                ("variables", Some(g.variables.iter().map(|(k, v)| format!("{k}={v}")).collect::<Vec<_>>().join("\\n")).filter(|v| !v.is_empty())),
             ];
             write_section(&mut out, &format!("group {}", i + 1), &pairs);
         }
@@ -648,10 +661,15 @@ mod tests {
     #[test]
     fn group_settings_roundtrip_and_are_not_extra_sections() {
         let mut c = Config::default();
-        c.groups.push(GroupSettings { path: "prod/web".into(), font_color: "#ffffff".into(), back_color: "#400000".into() });
+        c.groups.push(GroupSettings {
+            path: "prod/web".into(),
+            font_color: "#ffffff".into(),
+            back_color: "#400000".into(),
+            variables: vec![("DOMAIN".into(), "example.org".into()), ("USER".into(), "bob".into())],
+        });
         c.groups.push(GroupSettings { path: "empty".into(), ..GroupSettings::default() });
         let text = c.to_ini_string("k");
-        assert!(text.contains("[group 1]\npath = prod/web\nfont-color = #ffffff\nback-color = #400000\n"));
+        assert!(text.contains("[group 1]\npath = prod/web\nfont-color = #ffffff\nback-color = #400000\nvariables = DOMAIN=example.org\\nUSER=bob\n"));
         assert!(!text.contains("empty"));
         let mut ini = new_ini();
         ini.read(text).unwrap();

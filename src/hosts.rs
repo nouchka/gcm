@@ -237,10 +237,68 @@ impl Config {
                 g.font_color = font.to_owned();
                 g.back_color = back.to_owned();
             }
-            None => self.groups.push(GroupSettings { path, font_color: font.to_owned(), back_color: back.to_owned() }),
+            None => self.groups.push(GroupSettings { path, font_color: font.to_owned(), back_color: back.to_owned(), ..GroupSettings::default() }),
         }
         self.groups.retain(|g| !g.is_empty());
         Ok(())
+    }
+
+    /// The variables a connection of group `path` sees: those of its parent groups,
+    /// then its own; a deeper group overrides a value of a parent.
+    pub fn group_variables(&self, path: &str) -> Vec<(String, String)> {
+        let path = normalize_group(path);
+        let mut chain: Vec<&GroupSettings> =
+            self.groups.iter().filter(|g| is_same_or_inside(&path, &g.path) && !g.variables.is_empty()).collect();
+        chain.sort_by_key(|g| g.path.len());
+        let mut merged: Vec<(String, String)> = Vec::new();
+        for (name, value) in chain.iter().flat_map(|g| g.variables.iter()) {
+            match merged.iter_mut().find(|(n, _)| n == name) {
+                Some(entry) => entry.1 = value.clone(),
+                None => merged.push((name.clone(), value.clone())),
+            }
+        }
+        merged
+    }
+
+    /// The variables set on the group `path` itself.
+    pub fn own_group_variables(&self, path: &str) -> Vec<(String, String)> {
+        let path = normalize_group(path);
+        self.groups.iter().find(|g| g.path == path).map(|g| g.variables.clone()).unwrap_or_default()
+    }
+
+    /// Sets the variables of the group `path` (an empty list removes them).
+    pub fn set_group_variables(&mut self, path: &str, variables: Vec<(String, String)>) -> Result<(), HostError> {
+        let path = normalize_group(path);
+        if path.is_empty() {
+            return Err(HostError::EmptyGroupName);
+        }
+        match self.groups.iter_mut().find(|g| g.path == path) {
+            Some(g) => g.variables = variables,
+            None => self.groups.push(GroupSettings { path, variables, ..GroupSettings::default() }),
+        }
+        self.groups.retain(|g| !g.is_empty());
+        Ok(())
+    }
+
+    /// The connection as it is run: `${NAME}` replaced by the variables of its group
+    /// in the fields that go to ssh, telnet and the remote shell. The password is
+    /// left alone: it may well contain "${".
+    pub fn expanded_host(&self, host: &Host) -> Host {
+        let vars = self.group_variables(&host.group);
+        if vars.is_empty() {
+            return host.clone();
+        }
+        let x = |s: &str| expand_variables(s, &vars);
+        Host {
+            host: x(&host.host),
+            user: x(&host.user),
+            port: x(&host.port),
+            private_key: x(&host.private_key),
+            tunnel: host.tunnel.iter().map(|t| x(t)).collect(),
+            commands: x(&host.commands),
+            extra_params: x(&host.extra_params),
+            ..host.clone()
+        }
     }
 
     /// Moves every connection of group `old` into group `new`.
@@ -306,6 +364,59 @@ impl Config {
         }
         Ok(changed)
     }
+}
+
+/// True for a name made of letters, digits and "_" that does not start with a digit.
+pub fn is_valid_variable_name(name: &str) -> bool {
+    let mut chars = name.chars();
+    chars.next().is_some_and(|c| c.is_ascii_alphabetic() || c == '_')
+        && chars.all(|c| c.is_ascii_alphanumeric() || c == '_')
+}
+
+/// Replaces every `${NAME}` that `vars` defines; other text, including unknown names, is kept.
+pub fn expand_variables(text: &str, vars: &[(String, String)]) -> String {
+    let mut out = String::with_capacity(text.len());
+    let mut rest = text;
+    while let Some(start) = rest.find("${") {
+        out.push_str(&rest[..start]);
+        let after = &rest[start + 2..];
+        match after.find('}') {
+            Some(end) => match vars.iter().find(|(n, _)| n == &after[..end]) {
+                Some((_, value)) => {
+                    out.push_str(value);
+                    rest = &after[end + 1..];
+                }
+                None => {
+                    out.push_str("${");
+                    rest = after;
+                }
+            },
+            None => {
+                out.push_str("${");
+                rest = after;
+            }
+        }
+    }
+    out.push_str(rest);
+    out
+}
+
+/// Reads the text of the variables editor: one `NAME=value` per line, blank lines
+/// and lines starting with `#` ignored. A later line overrides an earlier one.
+pub fn parse_variables(text: &str) -> Result<Vec<(String, String)>, String> {
+    let mut vars: Vec<(String, String)> = Vec::new();
+    for line in text.lines().map(str::trim).filter(|l| !l.is_empty() && !l.starts_with('#')) {
+        let (name, value) = line.split_once('=').ok_or_else(|| line.to_owned())?;
+        let name = name.trim();
+        if !is_valid_variable_name(name) {
+            return Err(line.to_owned());
+        }
+        match vars.iter_mut().find(|(n, _)| n == name) {
+            Some(entry) => entry.1 = value.trim().to_owned(),
+            None => vars.push((name.to_owned(), value.trim().to_owned())),
+        }
+    }
+    Ok(vars)
 }
 
 /// Group path without empty segments: "a//b/" becomes "a/b".
@@ -541,6 +652,44 @@ mod tests {
         c.set_group_colors("prod", "", "").unwrap();
         assert_eq!(c.group_colors("prod"), None);
         assert_eq!(c.own_group_colors("db"), ("#000000".into(), "#00ff00".into()));
+    }
+
+    #[test]
+    fn variables_expand_in_the_connection_fields() {
+        let v = |n: &str, val: &str| (n.to_owned(), val.to_owned());
+        let vars = vec![v("DOMAIN", "example.org"), v("USER", "bob")];
+        assert_eq!(expand_variables("web1.${DOMAIN}", &vars), "web1.example.org");
+        assert_eq!(expand_variables("${USER}@${DOMAIN}", &vars), "bob@example.org");
+        assert_eq!(expand_variables("${UNKNOWN} ${DOMAIN", &vars), "${UNKNOWN} ${DOMAIN");
+        assert_eq!(expand_variables("$DOMAIN {DOMAIN}", &vars), "$DOMAIN {DOMAIN}");
+        assert_eq!(expand_variables("é${USER}é", &vars), "ébobé");
+
+        let mut c = Config::default();
+        let mut h = host("web", "prod/web");
+        h.host = "web.${DOMAIN}".into();
+        h.user = "${USER}".into();
+        h.password = "${USER}".into();
+        h.commands = "cd /srv/${DOMAIN}".into();
+        c.add_host(h.clone()).unwrap();
+        c.set_group_variables("prod", vec![v("DOMAIN", "example.org"), v("USER", "alice")]).unwrap();
+        c.set_group_variables("prod/web", vec![v("USER", "bob")]).unwrap();
+        let e = c.expanded_host(&h);
+        assert_eq!((e.host.as_str(), e.user.as_str()), ("web.example.org", "bob"));
+        assert_eq!(e.commands, "cd /srv/example.org");
+        assert_eq!(e.password, "${USER}", "the password is never expanded");
+        // Outside the group nothing changes.
+        h.group = "other".into();
+        assert_eq!(c.expanded_host(&h), h);
+    }
+
+    #[test]
+    fn variables_text_is_parsed_strictly() {
+        let v = parse_variables("# comment\nA = 1\n\nB=x=y\nA=2").unwrap();
+        assert_eq!(v, vec![("A".to_owned(), "2".to_owned()), ("B".to_owned(), "x=y".to_owned())]);
+        assert_eq!(parse_variables("no equal sign"), Err("no equal sign".to_owned()));
+        assert_eq!(parse_variables("1bad=x"), Err("1bad=x".to_owned()));
+        assert_eq!(parse_variables("a b=x"), Err("a b=x".to_owned()));
+        assert_eq!(parse_variables("").unwrap(), vec![]);
     }
 
     #[test]

@@ -85,17 +85,23 @@ msgstr "Speichern fehlgeschlagen: {error}"
 msgid "Custom colors for this group"
 msgstr "Eigene Farben für diese Gruppe"
 
+msgid "Used by the connections of the group and of its subgroups that have no colors of their own. Apply to new tabs."
+msgstr "Gilt für die Verbindungen der Gruppe und ihrer Untergruppen ohne eigene Farben. Wirkt auf neue Tabs."
+
+msgid "Variables: one NAME=value per line. Write ${NAME} in the address, user, port, key, tunnels or commands of a connection of the group or of its subgroups; a subgroup's value wins."
+msgstr "Variablen: eine NAME=Wert pro Zeile. Schreiben Sie ${NAME} in Adresse, Benutzer, Port, Schlüssel, Tunnel oder Befehle einer Verbindung der Gruppe oder ihrer Untergruppen; der Wert einer Untergruppe hat Vorrang."
+
 msgid "Group “{name}”"
 msgstr "Gruppe „{name}“"
-
-msgid "Applied to the connections of the group and of its subgroups that have no colors of their own. Apply to new tabs."
-msgstr "Gilt für die Verbindungen der Gruppe und ihrer Untergruppen ohne eigene Farben. Wirkt auf neue Tabs."
 
 msgid "Save"
 msgstr "Speichern"
 
-msgid "Group colors saved"
-msgstr "Gruppenfarben gespeichert"
+msgid "Not a valid variable: {line}"
+msgstr "Ungültige Variable: {line}"
+
+msgid "Group settings saved"
+msgstr "Gruppeneinstellungen gespeichert"
 
 msgid "Edit connection"
 msgstr "Verbindung bearbeiten"
@@ -226,8 +232,8 @@ msgstr "Gruppe verschoben"
 msgid "A group cannot be moved into itself"
 msgstr "Eine Gruppe kann nicht in sich selbst verschoben werden"
 
-msgid "Group colors…"
-msgstr "Gruppenfarben…"
+msgid "Group settings…"
+msgstr "Gruppeneinstellungen…"
 
 msgid "Reconnecting…"
 msgstr "Verbindung wird wiederhergestellt…"

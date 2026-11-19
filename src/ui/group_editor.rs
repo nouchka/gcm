@@ -1,11 +1,11 @@
 //! Settings of a group of connections, shared by its connections and subgroups:
-//! the terminal colors.
+//! the terminal colors and the variables.
 
 use std::rc::Rc;
 
 use adw::prelude::*;
 
-use crate::hosts::normalize_group;
+use crate::hosts::{normalize_group, parse_variables};
 use crate::i18n::{tr, tr_args};
 use crate::store::SharedStore;
 use crate::ui::colors::ColorRows;
@@ -17,7 +17,7 @@ pub fn open(parent: &adw::ApplicationWindow, store: SharedStore, path: &str, on_
     if path.is_empty() {
         return;
     }
-    let (own_text, own_back, inherited_text, inherited_back) = {
+    let (own_text, own_back, inherited_text, inherited_back, own_variables) = {
         let st = store.borrow();
         let (own_text, own_back) = st.config.own_group_colors(&path);
         // What the buttons suggest: the parent group's colors, else the preferences'.
@@ -26,17 +26,45 @@ pub fn open(parent: &adw::ApplicationWindow, store: SharedStore, path: &str, on_
             let o = &st.config.options;
             (o.font_color.clone().unwrap_or_default(), o.back_color.clone().unwrap_or_default())
         });
-        (own_text, own_back, text, back)
+        let variables = st.config.own_group_variables(&path);
+        (own_text, own_back, text, back, variables)
     };
 
     let colors = ColorRows::new(&tr("Custom colors for this group"), &own_text, &own_back, &inherited_text, &inherited_back);
     let group = adw::PreferencesGroup::new();
     colors.add_to(&group);
 
+    group.set_description(Some(&tr("Used by the connections of the group and of its subgroups that have no colors of their own. Apply to new tabs.")));
+
+    // One NAME=value per line; a connection of the group writes ${NAME}.
+    let variables = gtk::TextView::builder()
+        .monospace(true)
+        .accepts_tab(false)
+        .top_margin(6)
+        .bottom_margin(6)
+        .left_margin(6)
+        .right_margin(6)
+        .build();
+    variables.buffer().set_text(&own_variables.iter().map(|(k, v)| format!("{k}={v}")).collect::<Vec<_>>().join("\n"));
+    let scroller = gtk::ScrolledWindow::builder().child(&variables).min_content_height(90).max_content_height(180).build();
+    scroller.add_css_class("card");
+    let hint = gtk::Label::builder()
+        .label(tr("Variables: one NAME=value per line. Write ${NAME} in the address, user, port, key, tunnels or commands of a connection of the group or of its subgroups; a subgroup's value wins."))
+        .wrap(true)
+        .xalign(0.0)
+        .css_classes(vec!["dim-label".to_owned(), "caption".to_owned()])
+        .build();
+    let error = gtk::Label::builder().wrap(true).xalign(0.0).css_classes(vec!["error".to_owned()]).visible(false).build();
+
+    let content = gtk::Box::new(gtk::Orientation::Vertical, 12);
+    content.append(&group);
+    content.append(&hint);
+    content.append(&scroller);
+    content.append(&error);
+
     let dialog = adw::AlertDialog::builder()
         .heading(tr_args("Group “{name}”", &[("name", &path)]))
-        .body(tr("Applied to the connections of the group and of its subgroups that have no colors of their own. Apply to new tabs."))
-        .extra_child(&group)
+        .extra_child(&content)
         .build();
     dialog.add_response("cancel", &tr("Cancel"));
     dialog.add_response("save", &tr("Save"));
@@ -44,16 +72,34 @@ pub fn open(parent: &adw::ApplicationWindow, store: SharedStore, path: &str, on_
     dialog.set_default_response(Some("save"));
     dialog.set_close_response("cancel");
 
-    dialog.connect_response(None, move |_, response| {
-        if response != "save" {
-            return;
-        }
-        let (text, back) = colors.values();
-        let result = store.borrow_mut().config.set_group_colors(&path, &text, &back);
+    // Saving is possible only while every line of the variables is valid.
+    let text_of = |buffer: &gtk::TextBuffer| buffer.text(&buffer.start_iter(), &buffer.end_iter(), false).to_string();
+    {
+        let dialog = dialog.clone();
+        let error = error.clone();
+        variables.buffer().connect_changed(move |buffer| match parse_variables(&text_of(buffer)) {
+            Ok(_) => {
+                error.set_visible(false);
+                dialog.set_response_enabled("save", true);
+            }
+            Err(line) => {
+                error.set_label(&tr_args("Not a valid variable: {line}", &[("line", &line)]));
+                error.set_visible(true);
+                dialog.set_response_enabled("save", false);
+            }
+        });
+    }
+    dialog.connect_response(Some("save"), move |_, _| {
+        let Ok(parsed) = parse_variables(&text_of(&variables.buffer())) else { return };
+        let (font, back) = colors.values();
+        let result = {
+            let mut st = store.borrow_mut();
+            st.config.set_group_colors(&path, &font, &back).and_then(|()| st.config.set_group_variables(&path, parsed))
+        };
         let message = match result.map_err(|e| e.to_string()).and_then(|()| {
             store.borrow().save().map_err(|e| tr_args("Could not save: {error}", &[("error", &e.to_string())]))
         }) {
-            Ok(()) => tr("Group colors saved"),
+            Ok(()) => tr("Group settings saved"),
             Err(message) => message,
         };
         on_saved(message);

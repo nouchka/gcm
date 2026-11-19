@@ -85,17 +85,23 @@ msgstr "Nie można zapisać: {error}"
 msgid "Custom colors for this group"
 msgstr "Własne kolory dla tej grupy"
 
+msgid "Used by the connections of the group and of its subgroups that have no colors of their own. Apply to new tabs."
+msgstr "Używane przez połączenia grupy i jej podgrup bez własnych kolorów. Działa w nowych kartach."
+
+msgid "Variables: one NAME=value per line. Write ${NAME} in the address, user, port, key, tunnels or commands of a connection of the group or of its subgroups; a subgroup's value wins."
+msgstr "Zmienne: jedna NAZWA=wartość w wierszu. Wpisz ${NAZWA} w adresie, użytkowniku, porcie, kluczu, tunelach lub poleceniach połączenia grupy albo jej podgrup; wartość podgrupy ma pierwszeństwo."
+
 msgid "Group “{name}”"
 msgstr "Grupa „{name}”"
-
-msgid "Applied to the connections of the group and of its subgroups that have no colors of their own. Apply to new tabs."
-msgstr "Dotyczy połączeń grupy i jej podgrup bez własnych kolorów. Działa w nowych kartach."
 
 msgid "Save"
 msgstr "Zapisz"
 
-msgid "Group colors saved"
-msgstr "Zapisano kolory grupy"
+msgid "Not a valid variable: {line}"
+msgstr "Nieprawidłowa zmienna: {line}"
+
+msgid "Group settings saved"
+msgstr "Zapisano ustawienia grupy"
 
 msgid "Edit connection"
 msgstr "Edytuj połączenie"
@@ -226,8 +232,8 @@ msgstr "Grupę przeniesiono"
 msgid "A group cannot be moved into itself"
 msgstr "Grupy nie można przenieść do niej samej"
 
-msgid "Group colors…"
-msgstr "Kolory grupy…"
+msgid "Group settings…"
+msgstr "Ustawienia grupy…"
 
 msgid "Reconnecting…"
 msgstr "Ponowne łączenie…"

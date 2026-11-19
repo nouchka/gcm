@@ -85,17 +85,23 @@ msgstr "Не удалось сохранить: {error}"
 msgid "Custom colors for this group"
 msgstr "Свои цвета для этой группы"
 
+msgid "Used by the connections of the group and of its subgroups that have no colors of their own. Apply to new tabs."
+msgstr "Используются подключениями группы и подгрупп без собственных цветов. Действуют для новых вкладок."
+
+msgid "Variables: one NAME=value per line. Write ${NAME} in the address, user, port, key, tunnels or commands of a connection of the group or of its subgroups; a subgroup's value wins."
+msgstr "Переменные: одна ИМЯ=значение в строке. Пишите ${ИМЯ} в адресе, пользователе, порте, ключе, туннелях или командах подключения группы или её подгрупп; значение подгруппы важнее."
+
 msgid "Group “{name}”"
 msgstr "Группа «{name}»"
-
-msgid "Applied to the connections of the group and of its subgroups that have no colors of their own. Apply to new tabs."
-msgstr "Применяется к подключениям группы и подгрупп без собственных цветов. Действует для новых вкладок."
 
 msgid "Save"
 msgstr "Сохранить"
 
-msgid "Group colors saved"
-msgstr "Цвета группы сохранены"
+msgid "Not a valid variable: {line}"
+msgstr "Недопустимая переменная: {line}"
+
+msgid "Group settings saved"
+msgstr "Настройки группы сохранены"
 
 msgid "Edit connection"
 msgstr "Изменить подключение"
@@ -226,8 +232,8 @@ msgstr "Группа перемещена"
 msgid "A group cannot be moved into itself"
 msgstr "Нельзя переместить группу в саму себя"
 
-msgid "Group colors…"
-msgstr "Цвета группы…"
+msgid "Group settings…"
+msgstr "Настройки группы…"
 
 msgid "Reconnecting…"
 msgstr "Переподключение…"
