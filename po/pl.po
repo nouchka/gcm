@@ -181,8 +181,8 @@ msgstr "Połącz"
 msgid "Reconnect the selected tab (Ctrl+N)"
 msgstr "Połącz ponownie wybraną kartę (Ctrl+N)"
 
-msgid "Duplicate connection"
-msgstr "Duplikuj połączenie"
+msgid "Duplicate connection or group"
+msgstr "Duplikuj połączenie lub grupę"
 
 msgid "Delete connection"
 msgstr "Usuń połączenie"
@@ -222,6 +222,9 @@ msgstr "Łączenie…"
 
 msgid "Connection duplicated"
 msgstr "Połączenie zduplikowano"
+
+msgid "Group duplicated"
+msgstr "Grupę zduplikowano"
 
 msgid "Delete connection?"
 msgstr "Usunąć połączenie?"

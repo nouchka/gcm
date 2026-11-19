@@ -42,7 +42,7 @@ msgstr ""
 msgid "The password protects the file; it is not stored."
 msgstr ""
 
-#: src/ui/dialogs.rs:124 src/ui/dialogs.rs:221 src/ui/host_editor.rs:126 src/ui/mod.rs:467 src/ui/workspace.rs:384
+#: src/ui/dialogs.rs:124 src/ui/dialogs.rs:221 src/ui/host_editor.rs:126 src/ui/mod.rs:477 src/ui/workspace.rs:385
 msgid "Cancel"
 msgstr ""
 
@@ -98,7 +98,7 @@ msgstr ""
 msgid "Connections imported"
 msgstr ""
 
-#: src/ui/dialogs.rs:235 src/ui/mod.rs:140 src/ui/mod.rs:173 src/ui/mod.rs:444 src/ui/mod.rs:485 src/ui/preferences.rs:92
+#: src/ui/dialogs.rs:235 src/ui/mod.rs:140 src/ui/mod.rs:173 src/ui/mod.rs:454 src/ui/mod.rs:495 src/ui/preferences.rs:92
 msgid "Could not save: {error}"
 msgstr ""
 
@@ -235,7 +235,7 @@ msgid "Reconnect the selected tab (Ctrl+N)"
 msgstr ""
 
 #: src/ui/mod.rs:87
-msgid "Duplicate connection"
+msgid "Duplicate connection or group"
 msgstr ""
 
 #: src/ui/mod.rs:88
@@ -278,11 +278,11 @@ msgstr ""
 msgid "A group cannot be moved into itself"
 msgstr ""
 
-#: src/ui/mod.rs:356
+#: src/ui/mod.rs:361
 msgid "Reconnecting…"
 msgstr ""
 
-#: src/ui/mod.rs:385
+#: src/ui/mod.rs:390
 msgid "Connecting…"
 msgstr ""
 
@@ -290,39 +290,43 @@ msgstr ""
 msgid "Connection duplicated"
 msgstr ""
 
-#: src/ui/mod.rs:464
+#: src/ui/mod.rs:448
+msgid "Group duplicated"
+msgstr ""
+
+#: src/ui/mod.rs:474
 msgid "Delete connection?"
 msgstr ""
 
-#: src/ui/mod.rs:465
+#: src/ui/mod.rs:475
 msgid "“{name}” will be removed from the configuration."
 msgstr ""
 
-#: src/ui/mod.rs:468
+#: src/ui/mod.rs:478
 msgid "Delete"
 msgstr ""
 
-#: src/ui/mod.rs:498
+#: src/ui/mod.rs:508
 msgid "{count} saved password(s) could not be decrypted and were kept unchanged."
 msgstr ""
 
-#: src/ui/mod.rs:536
+#: src/ui/mod.rs:546
 msgid "A new version is available at {url}"
 msgstr ""
 
-#: src/ui/mod.rs:537
+#: src/ui/mod.rs:547
 msgid "Current version: {current}"
 msgstr ""
 
-#: src/ui/mod.rs:538
+#: src/ui/mod.rs:548
 msgid "New version: {new}"
 msgstr ""
 
-#: src/ui/mod.rs:541
+#: src/ui/mod.rs:551
 msgid "Update available"
 msgstr ""
 
-#: src/ui/mod.rs:544
+#: src/ui/mod.rs:554
 msgid "Close"
 msgstr ""
 
@@ -390,7 +394,7 @@ msgstr ""
 msgid "This tab is already closed"
 msgstr ""
 
-#: src/ui/workspace.rs:319 src/ui/workspace.rs:385
+#: src/ui/workspace.rs:319 src/ui/workspace.rs:386
 msgid "Rename"
 msgstr ""
 
@@ -402,7 +406,7 @@ msgstr ""
 msgid "Move below"
 msgstr ""
 
-#: src/ui/workspace.rs:382
+#: src/ui/workspace.rs:383
 msgid "Rename the tab"
 msgstr ""
 

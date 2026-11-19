@@ -181,8 +181,8 @@ msgstr "Verbinden"
 msgid "Reconnect the selected tab (Ctrl+N)"
 msgstr "Ausgewählten Tab neu verbinden (Strg+N)"
 
-msgid "Duplicate connection"
-msgstr "Verbindung duplizieren"
+msgid "Duplicate connection or group"
+msgstr "Verbindung oder Gruppe duplizieren"
 
 msgid "Delete connection"
 msgstr "Verbindung löschen"
@@ -222,6 +222,9 @@ msgstr "Verbindung wird hergestellt…"
 
 msgid "Connection duplicated"
 msgstr "Verbindung dupliziert"
+
+msgid "Group duplicated"
+msgstr "Gruppe dupliziert"
 
 msgid "Delete connection?"
 msgstr "Verbindung löschen?"

@@ -181,8 +181,8 @@ msgstr "Подключить"
 msgid "Reconnect the selected tab (Ctrl+N)"
 msgstr "Переподключить выбранную вкладку (Ctrl+N)"
 
-msgid "Duplicate connection"
-msgstr "Дублировать подключение"
+msgid "Duplicate connection or group"
+msgstr "Дублировать подключение или группу"
 
 msgid "Delete connection"
 msgstr "Удалить подключение"
@@ -222,6 +222,9 @@ msgstr "Подключение…"
 
 msgid "Connection duplicated"
 msgstr "Подключение продублировано"
+
+msgid "Group duplicated"
+msgstr "Группа продублирована"
 
 msgid "Delete connection?"
 msgstr "Удалить подключение?"

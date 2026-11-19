@@ -19,6 +19,8 @@ pub enum HostError {
     InvalidTunnel(String),
     /// Dropping a group onto itself or onto one of its own subgroups.
     GroupIntoItself,
+    /// A group without any connection.
+    NoSuchGroup(String),
 }
 
 impl fmt::Display for HostError {
@@ -33,6 +35,7 @@ impl fmt::Display for HostError {
             HostError::LeadingDash(field) => write!(f, "the {field} cannot start with '-'"),
             HostError::InvalidTunnel(t) => write!(f, "invalid tunnel '{t}' (use [bind:]port:host:hostport or port:*:*)"),
             HostError::GroupIntoItself => write!(f, "a group cannot be moved into itself"),
+            HostError::NoSuchGroup(g) => write!(f, "no group '{g}'"),
         }
     }
 }
@@ -152,6 +155,44 @@ impl Config {
         };
         self.hosts.insert(index + 1, copy);
         Ok(index + 1)
+    }
+
+    /// Copies the group `path` with its subgroups and connections, as a sibling named
+    /// "<name> (copy)" ("(copy 2)", ... when taken). The copies come right after the
+    /// last connection of the original group. Returns the path of the new group and
+    /// the number of connections copied.
+    pub fn duplicate_group(&mut self, path: &str) -> Result<(String, usize), HostError> {
+        let path = normalize_group(path);
+        if path.is_empty() {
+            return Err(HostError::EmptyGroupName);
+        }
+        let originals: Vec<usize> = (0..self.hosts.len())
+            .filter(|&i| is_same_or_inside(&normalize_group(&self.hosts[i].group), &path))
+            .collect();
+        let Some(&last) = originals.last() else {
+            return Err(HostError::NoSuchGroup(path));
+        };
+        let (parent, leaf) = path.rsplit_once('/').unwrap_or(("", &path));
+        let taken = |candidate: &str| {
+            self.hosts.iter().any(|h| is_same_or_inside(&normalize_group(&h.group), candidate))
+        };
+        let mut target = join_group(parent, &format!("{leaf} (copy)"));
+        let mut n = 2;
+        while taken(&target) {
+            target = join_group(parent, &format!("{leaf} (copy {n})"));
+            n += 1;
+        }
+        let copies: Vec<Host> = originals
+            .iter()
+            .map(|&i| {
+                let mut h = self.hosts[i].clone();
+                h.group = replace_prefix(&normalize_group(&h.group), &path, &target).unwrap_or_default();
+                h
+            })
+            .collect();
+        let count = copies.len();
+        self.hosts.splice(last + 1..last + 1, copies);
+        Ok((target, count))
     }
 
     /// Moves every connection of group `old` into group `new`.
@@ -399,6 +440,27 @@ mod tests {
         let removed = c.remove_host(0).unwrap();
         assert_eq!(removed.name, "web2");
         assert_eq!(c.hosts.len(), 1);
+    }
+
+    #[test]
+    fn duplicate_group_copies_subgroups_after_the_original() {
+        let mut c = Config::default();
+        c.add_host(host("web1", "prod/web")).unwrap();
+        c.add_host(host("bastion", "prod")).unwrap();
+        c.add_host(host("lone", "")).unwrap();
+        let (target, count) = c.duplicate_group("prod").unwrap();
+        assert_eq!((target.as_str(), count), ("prod (copy)", 2));
+        let groups: Vec<_> = c.hosts.iter().map(|h| (h.name.as_str(), h.group.as_str())).collect();
+        assert_eq!(
+            groups,
+            [("web1", "prod/web"), ("bastion", "prod"), ("web1", "prod (copy)/web"), ("bastion", "prod (copy)"), ("lone", "")]
+        );
+        // A second copy does not collide with the first.
+        assert_eq!(c.duplicate_group("prod").unwrap().0, "prod (copy 2)");
+        // A subgroup is copied next to itself.
+        assert_eq!(c.duplicate_group("prod/web").unwrap().0, "prod/web (copy)");
+        assert_eq!(c.duplicate_group("nope"), Err(HostError::NoSuchGroup("nope".into())));
+        assert_eq!(c.duplicate_group(" / "), Err(HostError::EmptyGroupName));
     }
 
     #[test]
