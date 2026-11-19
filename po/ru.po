@@ -82,6 +82,21 @@ msgstr "Подключения импортированы"
 msgid "Could not save: {error}"
 msgstr "Не удалось сохранить: {error}"
 
+msgid "Custom colors for this group"
+msgstr "Свои цвета для этой группы"
+
+msgid "Group “{name}”"
+msgstr "Группа «{name}»"
+
+msgid "Applied to the connections of the group and of its subgroups that have no colors of their own. Apply to new tabs."
+msgstr "Применяется к подключениям группы и подгрупп без собственных цветов. Действует для новых вкладок."
+
+msgid "Save"
+msgstr "Сохранить"
+
+msgid "Group colors saved"
+msgstr "Цвета группы сохранены"
+
 msgid "Edit connection"
 msgstr "Изменить подключение"
 
@@ -157,9 +172,6 @@ msgstr "Команды после входа"
 msgid "Sent one batch at a time, 3 seconds after connecting. ##D=<ms> pauses."
 msgstr "Отправляются пакетами через 3 секунды после подключения. ##D=<ms> — пауза."
 
-msgid "Save"
-msgstr "Сохранить"
-
 msgid "Connection updated"
 msgstr "Подключение обновлено"
 
@@ -213,6 +225,9 @@ msgstr "Группа перемещена"
 
 msgid "A group cannot be moved into itself"
 msgstr "Нельзя переместить группу в саму себя"
+
+msgid "Group colors…"
+msgstr "Цвета группы…"
 
 msgid "Reconnecting…"
 msgstr "Переподключение…"

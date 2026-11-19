@@ -82,6 +82,21 @@ msgstr "연결을 가져왔습니다"
 msgid "Could not save: {error}"
 msgstr "저장할 수 없습니다: {error}"
 
+msgid "Custom colors for this group"
+msgstr "이 그룹의 사용자 지정 색상"
+
+msgid "Group “{name}”"
+msgstr "그룹 “{name}”"
+
+msgid "Applied to the connections of the group and of its subgroups that have no colors of their own. Apply to new tabs."
+msgstr "자체 색상이 없는 그룹 및 하위 그룹의 연결에 적용됩니다. 새 탭에 적용됩니다."
+
+msgid "Save"
+msgstr "저장"
+
+msgid "Group colors saved"
+msgstr "그룹 색상을 저장했습니다"
+
 msgid "Edit connection"
 msgstr "연결 편집"
 
@@ -157,9 +172,6 @@ msgstr "로그인 후 명령"
 msgid "Sent one batch at a time, 3 seconds after connecting. ##D=<ms> pauses."
 msgstr "연결 3초 후 한 번에 한 묶음씩 보냅니다. ##D=<ms>는 일시 정지합니다."
 
-msgid "Save"
-msgstr "저장"
-
 msgid "Connection updated"
 msgstr "연결을 수정했습니다"
 
@@ -213,6 +225,9 @@ msgstr "그룹을 옮겼습니다"
 
 msgid "A group cannot be moved into itself"
 msgstr "그룹을 자기 자신 안으로 옮길 수 없습니다"
+
+msgid "Group colors…"
+msgstr "그룹 색상…"
 
 msgid "Reconnecting…"
 msgstr "다시 연결 중…"

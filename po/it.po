@@ -82,6 +82,21 @@ msgstr "Connessioni importate"
 msgid "Could not save: {error}"
 msgstr "Impossibile salvare: {error}"
 
+msgid "Custom colors for this group"
+msgstr "Colori personalizzati per questo gruppo"
+
+msgid "Group “{name}”"
+msgstr "Gruppo «{name}»"
+
+msgid "Applied to the connections of the group and of its subgroups that have no colors of their own. Apply to new tabs."
+msgstr "Si applica alle connessioni del gruppo e dei suoi sottogruppi senza colori propri. Vale per le nuove schede."
+
+msgid "Save"
+msgstr "Salva"
+
+msgid "Group colors saved"
+msgstr "Colori del gruppo salvati"
+
 msgid "Edit connection"
 msgstr "Modifica connessione"
 
@@ -157,9 +172,6 @@ msgstr "Comandi dopo l'accesso"
 msgid "Sent one batch at a time, 3 seconds after connecting. ##D=<ms> pauses."
 msgstr "Inviati a blocchi, 3 secondi dopo la connessione. ##D=<ms> mette in pausa."
 
-msgid "Save"
-msgstr "Salva"
-
 msgid "Connection updated"
 msgstr "Connessione aggiornata"
 
@@ -213,6 +225,9 @@ msgstr "Gruppo spostato"
 
 msgid "A group cannot be moved into itself"
 msgstr "Un gruppo non può essere spostato dentro se stesso"
+
+msgid "Group colors…"
+msgstr "Colori del gruppo…"
 
 msgid "Reconnecting…"
 msgstr "Riconnessione…"

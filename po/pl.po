@@ -82,6 +82,21 @@ msgstr "Połączenia zaimportowano"
 msgid "Could not save: {error}"
 msgstr "Nie można zapisać: {error}"
 
+msgid "Custom colors for this group"
+msgstr "Własne kolory dla tej grupy"
+
+msgid "Group “{name}”"
+msgstr "Grupa „{name}”"
+
+msgid "Applied to the connections of the group and of its subgroups that have no colors of their own. Apply to new tabs."
+msgstr "Dotyczy połączeń grupy i jej podgrup bez własnych kolorów. Działa w nowych kartach."
+
+msgid "Save"
+msgstr "Zapisz"
+
+msgid "Group colors saved"
+msgstr "Zapisano kolory grupy"
+
 msgid "Edit connection"
 msgstr "Edytuj połączenie"
 
@@ -157,9 +172,6 @@ msgstr "Polecenia po zalogowaniu"
 msgid "Sent one batch at a time, 3 seconds after connecting. ##D=<ms> pauses."
 msgstr "Wysyłane partiami, 3 sekundy po połączeniu. ##D=<ms> wstrzymuje."
 
-msgid "Save"
-msgstr "Zapisz"
-
 msgid "Connection updated"
 msgstr "Połączenie zaktualizowane"
 
@@ -213,6 +225,9 @@ msgstr "Grupę przeniesiono"
 
 msgid "A group cannot be moved into itself"
 msgstr "Grupy nie można przenieść do niej samej"
+
+msgid "Group colors…"
+msgstr "Kolory grupy…"
 
 msgid "Reconnecting…"
 msgstr "Ponowne łączenie…"

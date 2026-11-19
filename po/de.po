@@ -82,6 +82,21 @@ msgstr "Verbindungen importiert"
 msgid "Could not save: {error}"
 msgstr "Speichern fehlgeschlagen: {error}"
 
+msgid "Custom colors for this group"
+msgstr "Eigene Farben für diese Gruppe"
+
+msgid "Group “{name}”"
+msgstr "Gruppe „{name}“"
+
+msgid "Applied to the connections of the group and of its subgroups that have no colors of their own. Apply to new tabs."
+msgstr "Gilt für die Verbindungen der Gruppe und ihrer Untergruppen ohne eigene Farben. Wirkt auf neue Tabs."
+
+msgid "Save"
+msgstr "Speichern"
+
+msgid "Group colors saved"
+msgstr "Gruppenfarben gespeichert"
+
 msgid "Edit connection"
 msgstr "Verbindung bearbeiten"
 
@@ -157,9 +172,6 @@ msgstr "Befehle nach der Anmeldung"
 msgid "Sent one batch at a time, 3 seconds after connecting. ##D=<ms> pauses."
 msgstr "Werden in Stapeln gesendet, 3 Sekunden nach dem Verbinden. ##D=<ms> legt eine Pause ein."
 
-msgid "Save"
-msgstr "Speichern"
-
 msgid "Connection updated"
 msgstr "Verbindung aktualisiert"
 
@@ -213,6 +225,9 @@ msgstr "Gruppe verschoben"
 
 msgid "A group cannot be moved into itself"
 msgstr "Eine Gruppe kann nicht in sich selbst verschoben werden"
+
+msgid "Group colors…"
+msgstr "Gruppenfarben…"
 
 msgid "Reconnecting…"
 msgstr "Verbindung wird wiederhergestellt…"
