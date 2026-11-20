@@ -6,9 +6,20 @@ use crate::config::Host;
 /// Port used when a telnet connection still has the ssh default (22).
 const TELNET_DEFAULT_PORT: &str = "23";
 
+/// `Host::kind` of the pseudo-connection that runs the user's shell on this machine.
+pub const LOCAL_KIND: &str = "local";
+
+/// The user's shell: `$SHELL`, else `/bin/sh`.
+pub fn local_shell() -> String {
+    std::env::var("SHELL").ok().filter(|s| !s.trim().is_empty()).unwrap_or_else(|| "/bin/sh".to_owned())
+}
+
 /// Builds the argv for a connection. Values come from the configuration and
 /// are passed as separate arguments (never through a shell).
 pub fn build_command(host: &Host) -> Vec<String> {
+    if host.kind == LOCAL_KIND {
+        return vec![local_shell()];
+    }
     if host.kind == "telnet" {
         let port = if host.port == "22" { TELNET_DEFAULT_PORT } else { host.port.as_str() };
         return vec!["telnet".into(), host.host.clone(), port.into()];
@@ -160,6 +171,13 @@ pub fn last_nonempty_line(text: &str) -> Option<&str> {
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[test]
+    fn local_connection_runs_the_shell_alone() {
+        let local = Host { kind: LOCAL_KIND.into(), ..Host::default() };
+        assert_eq!(build_command(&local), vec![local_shell()]);
+        assert!(!local_shell().is_empty());
+    }
 
     fn ssh_host() -> Host {
         Host {

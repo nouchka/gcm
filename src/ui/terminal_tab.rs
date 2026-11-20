@@ -93,7 +93,11 @@ pub fn open(
     let tabs = ws.active_view();
     let page = tabs.append(&term);
     page.set_title(&host.name);
-    page.set_tooltip(&format!("{}@{}:{}", host.user, host.host, host.port));
+    if host.kind == crate::session::LOCAL_KIND {
+        page.set_tooltip(&crate::session::local_shell());
+    } else {
+        page.set_tooltip(&format!("{}@{}:{}", host.user, host.host, host.port));
+    }
     tabs.set_selected_page(&page);
 
     let running = Rc::new(Cell::new(false));
@@ -182,12 +186,14 @@ fn spawn(ws: &Rc<Workspace>, term: &vte::Terminal, host: &Host, term_default: &s
     env.push(format!("TERM={term_name}"));
     let env_refs: Vec<&str> = env.iter().map(String::as_str).collect();
 
+    // A local shell starts in the home folder, not where the application was launched.
+    let home = (host.kind == crate::session::LOCAL_KIND).then(|| std::env::var("HOME").ok()).flatten();
     running.set(true);
     let ws_weak = Rc::downgrade(ws);
     let term_for_title = term.clone();
     term.spawn_async(
         vte::PtyFlags::DEFAULT,
-        None,
+        home.as_deref(),
         &argv_refs,
         &env_refs,
         glib::SpawnFlags::DEFAULT,

@@ -84,6 +84,8 @@ TRANSLATIONS = {
     "Duplicate": ["Dupliquer", "Duplizieren", "Duplica", "복제", "Duplikuj", "Duplicar", "Дублировать"],
     "Group name": ["Nom du groupe", "Gruppenname", "Nome del gruppo", "그룹 이름", "Nazwa grupy", "Nome do grupo", "Имя группы"],
     "The group name cannot be empty or contain “/”.": ["Le nom du groupe ne peut pas être vide ni contenir « / ».", "Der Gruppenname darf nicht leer sein und kein „/“ enthalten.", "Il nome del gruppo non può essere vuoto né contenere «/».", "그룹 이름은 비어 있거나 “/”를 포함할 수 없습니다.", "Nazwa grupy nie może być pusta ani zawierać „/”.", "O nome do grupo não pode ser vazio nem conter “/”.", "Имя группы не может быть пустым или содержать «/»."],
+    "Open a local terminal (Ctrl+Shift+T)": ["Ouvrir un terminal local (Ctrl+Maj+T)", "Lokales Terminal öffnen (Strg+Umschalt+T)", "Apri un terminale locale (Ctrl+Maiusc+T)", "로컬 터미널 열기 (Ctrl+Shift+T)", "Otwórz terminal lokalny (Ctrl+Shift+T)", "Abrir um terminal local (Ctrl+Shift+T)", "Открыть локальный терминал (Ctrl+Shift+T)"],
+    "Local terminal": ["Terminal local", "Lokales Terminal", "Terminale locale", "로컬 터미널", "Terminal lokalny", "Terminal local", "Локальный терминал"],
     "Group duplicated": ["Groupe dupliqué", "Gruppe dupliziert", "Gruppo duplicato", "그룹을 복제했습니다", "Grupę zduplikowano", "Grupo duplicado", "Группа продублирована"],
     "Connection duplicated": ["Connexion dupliquée", "Verbindung dupliziert", "Connessione duplicata", "연결을 복제했습니다", "Połączenie zduplikowano", "Conexão duplicada", "Подключение продублировано"],
     "Delete connection?": ["Supprimer la connexion ?", "Verbindung löschen?", "Eliminare la connessione?", "연결을 삭제할까요?", "Usunąć połączenie?", "Excluir a conexão?", "Удалить подключение?"],

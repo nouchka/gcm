@@ -205,6 +205,9 @@ msgstr "Подключить"
 msgid "Reconnect the selected tab (Ctrl+N)"
 msgstr "Переподключить выбранную вкладку (Ctrl+N)"
 
+msgid "Open a local terminal (Ctrl+Shift+T)"
+msgstr "Открыть локальный терминал (Ctrl+Shift+T)"
+
 msgid "Duplicate connection or group"
 msgstr "Дублировать подключение или группу"
 
@@ -246,6 +249,9 @@ msgstr "Дублировать"
 
 msgid "Delete"
 msgstr "Удалить"
+
+msgid "Local terminal"
+msgstr "Локальный терминал"
 
 msgid "Reconnecting…"
 msgstr "Переподключение…"
