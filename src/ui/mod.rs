@@ -83,6 +83,7 @@ fn build_main_window(app: &adw::Application) {
     let header = adw::HeaderBar::new();
     let connect_btn = icon_button("media-playback-start-symbolic", &tr("Connect"));
     let reconnect_btn = icon_button("view-refresh-symbolic", &tr("Reconnect the selected tab (Ctrl+N)"));
+    let local_btn = icon_button("utilities-terminal-symbolic", &tr("Open a local terminal (Ctrl+Shift+T)"));
     let add_btn = icon_button("list-add-symbolic", &tr("New connection"));
     let edit_btn = icon_button("document-edit-symbolic", &tr("Edit connection"));
     let dup_btn = icon_button("edit-copy-symbolic", &tr("Duplicate connection or group"));
@@ -90,6 +91,7 @@ fn build_main_window(app: &adw::Application) {
     let prefs_btn = icon_button("emblem-system-symbolic", &tr("Preferences"));
     header.pack_start(&connect_btn);
     header.pack_start(&reconnect_btn);
+    header.pack_start(&local_btn);
     header.pack_start(&add_btn);
     header.pack_start(&edit_btn);
     header.pack_start(&dup_btn);
@@ -281,6 +283,26 @@ fn build_main_window(app: &adw::Application) {
         list.add_controller(click);
     }
 
+    // A shell on this machine, in a tab like any other (Ctrl+N reopens it once it has ended).
+    let open_local: Rc<dyn Fn()> = {
+        let store = store.clone();
+        let ws = ws.clone();
+        Rc::new(move || {
+            let st = store.borrow();
+            let host = config::Host {
+                name: tr("Local terminal"),
+                kind: crate::session::LOCAL_KIND.to_owned(),
+                log: st.config.options.log_local.unwrap_or(false),
+                ..config::Host::default()
+            };
+            terminal_tab::open(&ws, &host, &terminal_settings(&st.config), &st.log_dir());
+        })
+    };
+    {
+        let open_local = open_local.clone();
+        local_btn.connect_clicked(move |_| open_local());
+    }
+
     // Keyboard shortcuts of the original GCM, acting on the tabs.
     let shortcut = |name: &str, accels: &[&str], f: Box<dyn Fn()>| {
         let action = gio::SimpleAction::new(name, None);
@@ -288,6 +310,10 @@ fn build_main_window(app: &adw::Application) {
         window.add_action(&action);
         app.set_accels_for_action(&format!("win.{name}"), accels);
     };
+    {
+        let open_local = open_local.clone();
+        shortcut("local-terminal", &["<Primary><Shift>t"], Box::new(move || open_local()));
+    }
     {
         let ws = ws.clone();
         shortcut("close-tab", &["<Primary>w"], Box::new(move || {
@@ -434,13 +460,7 @@ fn build_main_window(app: &adw::Application) {
                     (host.font_color, host.back_color) = (text, back);
                 }
             }
-            let settings = terminal_tab::TerminalSettings {
-                font: st.config.options.font_or_default(),
-                scrollback: st.config.options.scrollback_or_default(),
-                term: st.config.options.term_or_default(),
-                text_color: st.config.options.font_color.clone().unwrap_or_default(),
-                back_color: st.config.options.back_color.clone().unwrap_or_default(),
-            };
+            let settings = terminal_settings(&st.config);
             let log_dir = st.log_dir();
             terminal_tab::open(&ws, &host, &settings, &log_dir);
             drop(st);
@@ -638,6 +658,17 @@ fn show_update_dialog(window: &adw::ApplicationWindow, current: &str, newer: &st
 }
 
 /// Returns a callback that shows a confirmation toast and refreshes the list.
+/// Font, scrollback, TERM and colors that the preferences give to new terminals.
+fn terminal_settings(config: &config::Config) -> terminal_tab::TerminalSettings {
+    terminal_tab::TerminalSettings {
+        font: config.options.font_or_default(),
+        scrollback: config.options.scrollback_or_default(),
+        term: config.options.term_or_default(),
+        text_color: config.options.font_color.clone().unwrap_or_default(),
+        back_color: config.options.back_color.clone().unwrap_or_default(),
+    }
+}
+
 fn saved_callback(toasts: adw::ToastOverlay, refresh: Rc<dyn Fn()>) -> Rc<dyn Fn(String)> {
     Rc::new(move |message: String| {
         toasts.add_toast(adw::Toast::new(&message));

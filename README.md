@@ -26,6 +26,7 @@ It uses GTK 4, libadwaita and VTE (GTK 4 flavour).
 - New / edit / duplicate / delete editor, with optional text and background colors per
   connection. The preferences hold the colors of the connections that have none.
 - Tabbed terminals for `ssh` and `telnet`, opened by double-click or the Connect button.
+  A header button (or Ctrl+Shift+T) opens a local shell in a tab, in the home folder.
 - The terminal area splits in two panes, side by side (Ctrl+Shift+E) or top and bottom
   (Ctrl+Shift+O), once two sessions are open; drag tabs between the panes, Ctrl+Shift+M
   (or the header menu) merges them back. New sessions open in the pane last used.

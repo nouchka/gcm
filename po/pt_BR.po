@@ -205,6 +205,9 @@ msgstr "Conectar"
 msgid "Reconnect the selected tab (Ctrl+N)"
 msgstr "Reconectar a aba selecionada (Ctrl+N)"
 
+msgid "Open a local terminal (Ctrl+Shift+T)"
+msgstr "Abrir um terminal local (Ctrl+Shift+T)"
+
 msgid "Duplicate connection or group"
 msgstr "Duplicar conexão ou grupo"
 
@@ -246,6 +249,9 @@ msgstr "Duplicar"
 
 msgid "Delete"
 msgstr "Excluir"
+
+msgid "Local terminal"
+msgstr "Terminal local"
 
 msgid "Reconnecting…"
 msgstr "Reconectando…"

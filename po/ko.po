@@ -205,6 +205,9 @@ msgstr "연결"
 msgid "Reconnect the selected tab (Ctrl+N)"
 msgstr "선택한 탭 다시 연결 (Ctrl+N)"
 
+msgid "Open a local terminal (Ctrl+Shift+T)"
+msgstr "로컬 터미널 열기 (Ctrl+Shift+T)"
+
 msgid "Duplicate connection or group"
 msgstr "연결 또는 그룹 복제"
 
@@ -246,6 +249,9 @@ msgstr "복제"
 
 msgid "Delete"
 msgstr "삭제"
+
+msgid "Local terminal"
+msgstr "로컬 터미널"
 
 msgid "Reconnecting…"
 msgstr "다시 연결 중…"
