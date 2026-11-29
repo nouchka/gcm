@@ -193,6 +193,9 @@ msgstr "연결을 추가했습니다"
 msgid "Could not save the configuration: {error}"
 msgstr "설정을 저장할 수 없습니다: {error}"
 
+msgid "Open all the connections of a group, e.g. prod/web (can be repeated)"
+msgstr "그룹의 모든 연결 열기, 예: prod/web (반복 가능)"
+
 msgid "No connections yet"
 msgstr "아직 연결이 없습니다"
 
@@ -241,6 +244,9 @@ msgstr "그룹을 옮겼습니다"
 msgid "A group cannot be moved into itself"
 msgstr "그룹을 자기 자신 안으로 옮길 수 없습니다"
 
+msgid "Open all connections"
+msgstr "모든 연결 열기"
+
 msgid "Group settings…"
 msgstr "그룹 설정…"
 
@@ -258,6 +264,12 @@ msgstr "다시 연결 중…"
 
 msgid "Connecting…"
 msgstr "연결 중…"
+
+msgid "Opening {count} connections…"
+msgstr "연결 {count}개 여는 중…"
+
+msgid "No group named “{name}”"
+msgstr "“{name}” 그룹이 없습니다"
 
 msgid "Connection duplicated"
 msgstr "연결을 복제했습니다"

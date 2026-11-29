@@ -193,6 +193,9 @@ msgstr "Verbindung hinzugefügt"
 msgid "Could not save the configuration: {error}"
 msgstr "Konfiguration konnte nicht gespeichert werden: {error}"
 
+msgid "Open all the connections of a group, e.g. prod/web (can be repeated)"
+msgstr "Alle Verbindungen einer Gruppe öffnen, z. B. prod/web (mehrfach möglich)"
+
 msgid "No connections yet"
 msgstr "Noch keine Verbindungen"
 
@@ -241,6 +244,9 @@ msgstr "Gruppe verschoben"
 msgid "A group cannot be moved into itself"
 msgstr "Eine Gruppe kann nicht in sich selbst verschoben werden"
 
+msgid "Open all connections"
+msgstr "Alle Verbindungen öffnen"
+
 msgid "Group settings…"
 msgstr "Gruppeneinstellungen…"
 
@@ -258,6 +264,12 @@ msgstr "Verbindung wird wiederhergestellt…"
 
 msgid "Connecting…"
 msgstr "Verbindung wird hergestellt…"
+
+msgid "Opening {count} connections…"
+msgstr "{count} Verbindungen werden geöffnet…"
+
+msgid "No group named “{name}”"
+msgstr "Keine Gruppe namens „{name}“"
 
 msgid "Connection duplicated"
 msgstr "Verbindung dupliziert"

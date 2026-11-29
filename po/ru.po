@@ -193,6 +193,9 @@ msgstr "Подключение добавлено"
 msgid "Could not save the configuration: {error}"
 msgstr "Не удалось сохранить настройки: {error}"
 
+msgid "Open all the connections of a group, e.g. prod/web (can be repeated)"
+msgstr "Открыть все подключения группы, например prod/web (можно повторять)"
+
 msgid "No connections yet"
 msgstr "Пока нет подключений"
 
@@ -241,6 +244,9 @@ msgstr "Группа перемещена"
 msgid "A group cannot be moved into itself"
 msgstr "Нельзя переместить группу в саму себя"
 
+msgid "Open all connections"
+msgstr "Открыть все подключения"
+
 msgid "Group settings…"
 msgstr "Настройки группы…"
 
@@ -258,6 +264,12 @@ msgstr "Переподключение…"
 
 msgid "Connecting…"
 msgstr "Подключение…"
+
+msgid "Opening {count} connections…"
+msgstr "Открытие подключений: {count}…"
+
+msgid "No group named “{name}”"
+msgstr "Нет группы «{name}»"
 
 msgid "Connection duplicated"
 msgstr "Подключение продублировано"

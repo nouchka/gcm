@@ -116,6 +116,27 @@ impl Config {
             .collect()
     }
 
+    /// The path of the group called `name`: the exact path, else the only one that
+    /// differs by case only. None when there is no such group, or two match.
+    pub fn find_group(&self, name: &str) -> Option<String> {
+        let name = normalize_group(name);
+        let paths: Vec<String> =
+            self.tree_rows().into_iter().filter(|r| r.kind == NodeKind::Group).map(|r| r.path).collect();
+        if paths.contains(&name) {
+            return Some(name);
+        }
+        let mut similar = paths.into_iter().filter(|p| p.to_lowercase() == name.to_lowercase());
+        similar.next().filter(|_| similar.next().is_none())
+    }
+
+    /// Indexes of the connections in `group` and in its subgroups, in file order.
+    pub fn hosts_under_group(&self, group: &str) -> Vec<usize> {
+        let group = normalize_group(group);
+        (0..self.hosts.len())
+            .filter(|&i| is_same_or_inside(&normalize_group(&self.hosts[i].group), &group))
+            .collect()
+    }
+
     /// Adds a connection after validating it. Returns its index.
     pub fn add_host(&mut self, host: Host) -> Result<usize, Vec<HostError>> {
         let errors = validate(&host);
@@ -790,6 +811,34 @@ mod tests {
         assert_eq!(c.window.collapsed_folders, vec!["production".to_owned()]);
         assert_eq!(c.delete_group("prod"), Err(HostError::NoSuchGroup("prod".into())));
         assert_eq!(c.delete_group(""), Err(HostError::EmptyGroupName));
+    }
+
+    #[test]
+    fn hosts_under_group_include_subgroups_but_not_lookalikes() {
+        let mut c = Config::default();
+        c.add_host(host("web1", "prod/web")).unwrap();
+        c.add_host(host("bastion", "prod")).unwrap();
+        c.add_host(host("other", "production")).unwrap();
+        c.add_host(host("lone", "")).unwrap();
+        assert_eq!(c.hosts_under_group("prod"), vec![0, 1]);
+        assert_eq!(c.hosts_under_group("prod/web"), vec![0]);
+        assert_eq!(c.hosts_under_group("nope"), Vec::<usize>::new());
+    }
+
+    #[test]
+    fn find_group_by_path_then_by_case() {
+        let mut c = Config::default();
+        c.add_host(host("web1", "prod/web")).unwrap();
+        c.add_host(host("a", "Staging")).unwrap();
+        c.add_host(host("b", "staging/eu")).unwrap();
+        assert_eq!(c.find_group("prod"), Some("prod".into()));
+        assert_eq!(c.find_group(" prod//web/ "), Some("prod/web".into()));
+        assert_eq!(c.find_group("PROD/Web"), Some("prod/web".into()));
+        assert_eq!(c.find_group("staging"), Some("staging".into()), "the exact path wins");
+        assert_eq!(c.find_group("STAGING"), None, "Staging and staging both match: ambiguous");
+        assert_eq!(c.find_group("Staging"), Some("Staging".into()));
+        assert_eq!(c.find_group("nope"), None);
+        assert_eq!(c.find_group(""), None);
     }
 
     #[test]

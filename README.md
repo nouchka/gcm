@@ -12,7 +12,8 @@ It uses GTK 4, libadwaita and VTE (GTK 4 flavour).
 - Connections in a foldable tree: groups nest with `/` in their name
   (`prod/web`). Which groups are folded is remembered between runs
   (`collapsed-folders` in `[window]`). Click selects; double-click or Enter
-  connects, or folds a group; Left and Right fold and unfold.
+  connects, or folds a group; Left and Right fold and unfold. Right-click a group, "Open all
+  connections", opens each connection of the group (subgroups included) in its own tab.
 - Drag a connection or a whole group onto a group to move it there (onto the empty
   part of the pane for the top level). A group cannot go into itself. Groups exist
   through their connections: one left without any disappears.
@@ -48,6 +49,18 @@ It uses GTK 4, libadwaita and VTE (GTK 4 flavour).
 - Configuration in `~/.gcm/gcm.conf`, read and written in the original format.
   Existing files keep working, and the original Python code can read files
   written by this version.
+
+## Command line
+
+```bash
+gcm                        # start the application
+gcm --group prod/web       # also open every connection of the group prod/web (subgroups included)
+gcm -g prod -g staging     # several groups
+```
+
+The group is found by its full path (case is ignored when only one group matches). When GCM
+is already running, the connections open in its window. An unknown group is reported on the
+standard error and in the window.
 
 ## Not yet ported
 
