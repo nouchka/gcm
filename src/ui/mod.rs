@@ -295,7 +295,7 @@ fn build_main_window(app: &adw::Application) {
                 log: st.config.options.log_local.unwrap_or(false),
                 ..config::Host::default()
             };
-            terminal_tab::open(&ws, &host, &terminal_settings(&st.config), &st.log_dir());
+            terminal_tab::open(&ws, &host, &terminal_settings(&st.config), &st.log_dir(), terminal_tab::local_shell_dir(&ws).as_deref());
         })
     };
     {
@@ -462,7 +462,7 @@ fn build_main_window(app: &adw::Application) {
             }
             let settings = terminal_settings(&st.config);
             let log_dir = st.log_dir();
-            terminal_tab::open(&ws, &host, &settings, &log_dir);
+            terminal_tab::open(&ws, &host, &settings, &log_dir, None);
             drop(st);
             toasts.add_toast(adw::Toast::new(&tr("Connecting…")));
         })
