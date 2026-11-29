@@ -4,7 +4,7 @@
 
 use crate::i18n::{tr, tr_args};
 use std::cell::{Cell, RefCell};
-use std::path::Path;
+use std::path::{Path, PathBuf};
 use std::rc::Rc;
 use std::time::{Duration, Instant};
 
@@ -52,6 +52,8 @@ struct Entry {
     host: Host,
     term_default: String,
     running: Rc<Cell<bool>>,
+    /// Process id of the child (0 until it has started).
+    pid: Rc<Cell<i32>>,
     autologin: RefCell<Option<glib::SignalHandlerId>>,
 }
 
@@ -79,6 +81,7 @@ pub fn open(
     host: &Host,
     settings: &TerminalSettings,
     log_dir: &Path,
+    start_dir: Option<&Path>,
 ) -> adw::TabPage {
     let term = vte::Terminal::new();
     term.set_hexpand(true);
@@ -126,7 +129,8 @@ pub fn open(
         });
     }
 
-    spawn(ws, &term, host, &settings.term, running.clone());
+    let pid = Rc::new(Cell::new(0));
+    spawn(ws, &term, host, &settings.term, running.clone(), pid.clone(), start_dir);
     for step in command_schedule(&host.commands, COMMAND_FIRST_DELAY_MS) {
         let t = term.clone();
         glib::timeout_add_local_once(Duration::from_millis(u64::from(step.delay_ms)), move || {
@@ -139,16 +143,36 @@ pub fn open(
         host: host.clone(),
         term_default: settings.term.clone(),
         running,
+        pid,
         autologin: RefCell::new(Some(autologin)),
     });
     page
+}
+
+/// Folder in which a new local terminal should start: the current folder of the
+/// local shell in the selected tab, else of the most recently opened local
+/// shell that still runs. None when no local terminal is open.
+pub fn local_shell_dir(ws: &Rc<Workspace>) -> Option<PathBuf> {
+    let selected = ws.active_view().selected_page().map(|p| p.child());
+    let entries = ws.sessions().entries.borrow();
+    let cwd = |e: &Entry| {
+        let pid = e.pid.get();
+        (pid > 0 && e.running.get()).then(|| std::fs::read_link(format!("/proc/{pid}/cwd")).ok()).flatten()
+    };
+    let is_local = |e: &&Entry| e.host.kind == crate::session::LOCAL_KIND;
+    entries
+        .iter()
+        .filter(is_local)
+        .filter(|e| selected.as_ref().is_some_and(|s| s == e.term.upcast_ref::<gtk::Widget>()))
+        .find_map(cwd)
+        .or_else(|| entries.iter().filter(is_local).rev().find_map(cwd))
 }
 
 /// Starts the connection again in the same tab. Only possible once the
 /// previous connection has ended. Returns a message when it cannot.
 pub fn reconnect(ws: &Rc<Workspace>, term: &vte::Terminal) -> Result<(), String> {
     let sessions = ws.sessions();
-    let (host, term_default, running, autologin_slot) = {
+    let (host, term_default, running, pid, autologin_slot) = {
         let entries = sessions.entries.borrow();
         let entry = entries
             .iter()
@@ -158,7 +182,7 @@ pub fn reconnect(ws: &Rc<Workspace>, term: &vte::Terminal) -> Result<(), String>
             return Err(tr("The session is still running"));
         }
         let previous = entry.autologin.borrow_mut().take();
-        (entry.host.clone(), entry.term_default.clone(), entry.running.clone(), previous)
+        (entry.host.clone(), entry.term_default.clone(), entry.running.clone(), entry.pid.clone(), previous)
     };
     if let Some(id) = autologin_slot {
         term.disconnect(id);
@@ -170,12 +194,20 @@ pub fn reconnect(ws: &Rc<Workspace>, term: &vte::Terminal) -> Result<(), String>
     if let Some(page) = ws.page_of(term) {
         page.set_title(&host.name);
     }
-    spawn(ws, term, &host, &term_default, running);
+    spawn(ws, term, &host, &term_default, running, pid, None);
     Ok(())
 }
 
 /// Starts the ssh or telnet command in `term`.
-fn spawn(ws: &Rc<Workspace>, term: &vte::Terminal, host: &Host, term_default: &str, running: Rc<Cell<bool>>) {
+fn spawn(
+    ws: &Rc<Workspace>,
+    term: &vte::Terminal,
+    host: &Host,
+    term_default: &str,
+    running: Rc<Cell<bool>>,
+    pid: Rc<Cell<i32>>,
+    start_dir: Option<&Path>,
+) {
     let argv = build_command(host);
     let argv_refs: Vec<&str> = argv.iter().map(String::as_str).collect();
     let term_name = if host.term.is_empty() { term_default } else { host.term.as_str() };
@@ -186,8 +218,11 @@ fn spawn(ws: &Rc<Workspace>, term: &vte::Terminal, host: &Host, term_default: &s
     env.push(format!("TERM={term_name}"));
     let env_refs: Vec<&str> = env.iter().map(String::as_str).collect();
 
-    // A local shell starts in the home folder, not where the application was launched.
-    let home = (host.kind == crate::session::LOCAL_KIND).then(|| std::env::var("HOME").ok()).flatten();
+    // A local shell starts in the given folder, else in the home folder, not where
+    // the application was launched.
+    let home = (host.kind == crate::session::LOCAL_KIND)
+        .then(|| start_dir.filter(|d| d.is_dir()).map(|d| d.to_string_lossy().into_owned()).or_else(|| std::env::var("HOME").ok()))
+        .flatten();
     running.set(true);
     let ws_weak = Rc::downgrade(ws);
     let term_for_title = term.clone();
@@ -201,6 +236,9 @@ fn spawn(ws: &Rc<Workspace>, term: &vte::Terminal, host: &Host, term_default: &s
         -1,
         None::<&gio::Cancellable>,
         move |result| {
+            if let Ok(child) = &result {
+                pid.set(child.0);
+            }
             if let Err(e) = result {
                 running.set(false);
                 if let Some(ws) = ws_weak.upgrade() {
@@ -359,7 +397,7 @@ mod e2e {
             text_color: String::new(),
             back_color: String::new(),
         };
-        let page = open(&ws, &host, &settings, &log_dir);
+        let page = open(&ws, &host, &settings, &log_dir, None);
         let term = page.child().downcast::<vte::Terminal>().expect("tab holds a terminal");
 
         let logged_in = pump_until(Duration::from_secs(20), || screen_text(&term).contains("WELCOME-OK"));
@@ -384,6 +422,18 @@ mod e2e {
         let _ = server.kill();
         let _ = server.wait();
         assert!(again, "reconnected session was not logged in; screen:\n{}", screen_text(&term));
+
+        // A local terminal starts where the open local shell is: no local shell yet, so None.
+        assert_eq!(local_shell_dir(&ws), None);
+        let local = Host { name: "Local".into(), kind: crate::session::LOCAL_KIND.into(), ..Host::default() };
+        let first = open(&ws, &local, &settings, &log_dir, Some(Path::new("/tmp")));
+        let first = first.child().downcast::<vte::Terminal>().expect("tab holds a terminal");
+        let in_tmp = pump_until(Duration::from_secs(10), || local_shell_dir(&ws).as_deref() == Some(Path::new("/tmp")));
+        assert!(in_tmp, "the local shell did not start in /tmp: {:?}", local_shell_dir(&ws));
+        // It follows the shell when it changes folder.
+        first.feed_child(b"cd /usr\n");
+        let in_usr = pump_until(Duration::from_secs(10), || local_shell_dir(&ws).as_deref() == Some(Path::new("/usr")));
+        assert!(in_usr, "the folder did not follow cd: {:?}", local_shell_dir(&ws));
         window.close();
 
         // The session log holds the header and the text printed after login.
