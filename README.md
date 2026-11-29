@@ -50,6 +50,18 @@ It uses GTK 4, libadwaita and VTE (GTK 4 flavour).
   Existing files keep working, and the original Python code can read files
   written by this version.
 
+## Command line
+
+```bash
+gcm                        # start the application
+gcm --group prod/web       # also open every connection of the group prod/web (subgroups included)
+gcm -g prod -g staging     # several groups
+```
+
+The group is found by its full path (case is ignored when only one group matches). When GCM
+is already running, the connections open in its window. An unknown group is reported on the
+standard error and in the window.
+
 ## Not yet ported
 
 - Some shortcuts of the original (clone a tab, local console, the ALT+ console ones).

@@ -26,12 +26,43 @@ use crate::store::{SharedStore, Store};
 pub const APP_ID: &str = "com.kuthulu.gcm";
 
 pub fn run() -> gtk::glib::ExitCode {
-    let app = adw::Application::builder().application_id(APP_ID).build();
+    let app = adw::Application::builder()
+        .application_id(APP_ID)
+        .flags(gio::ApplicationFlags::HANDLES_COMMAND_LINE)
+        .build();
+    app.add_main_option(
+        "group",
+        gtk::glib::Char::from(b'g'),
+        gtk::glib::OptionFlags::NONE,
+        gtk::glib::OptionArg::StringArray,
+        &tr("Open all the connections of a group, e.g. prod/web (can be repeated)"),
+        Some("GROUP"),
+    );
     app.connect_activate(build_main_window);
+    // gcm --group NAME starts the application, or asks the one already running, to open the group.
+    app.connect_command_line(|app, command_line| {
+        app.activate();
+        let groups: Vec<String> = command_line
+            .options_dict()
+            .lookup_value("group", None)
+            .and_then(|v| v.get())
+            .unwrap_or_default();
+        if let Some(window) = app.active_window() {
+            for group in groups {
+                let _ = window.activate_action("win.open-group", Some(&group.to_variant()));
+            }
+        }
+        0
+    });
     app.run()
 }
 
 fn build_main_window(app: &adw::Application) {
+    // Already running (a second `gcm` was started): show the window instead of making another.
+    if let Some(window) = app.active_window() {
+        window.present();
+        return;
+    }
     let store: SharedStore = match config::default_config_dir()
         .ok_or_else(|| "HOME is not set".to_owned())
         .and_then(|dir| Store::open(&dir).map_err(|e| e.to_string()))
@@ -486,6 +517,28 @@ fn build_main_window(app: &adw::Application) {
             if let Some(path) = selected_group() {
                 let indexes = store.borrow().config.hosts_under_group(&path);
                 open_hosts(&indexes);
+            }
+        });
+        window.add_action(&action);
+    }
+    // "open-group" with a group name, from `gcm --group NAME`.
+    {
+        let open_hosts = open_hosts.clone();
+        let store = store.clone();
+        let toasts = toasts.clone();
+        let action = gio::SimpleAction::new("open-group", Some(gtk::glib::VariantTy::STRING));
+        action.connect_activate(move |_, name| {
+            let Some(name) = name.and_then(|n| n.get::<String>()) else { return };
+            let found = store.borrow().config.find_group(&name);
+            match found {
+                Some(path) => {
+                    let indexes = store.borrow().config.hosts_under_group(&path);
+                    open_hosts(&indexes);
+                }
+                None => {
+                    eprintln!("gcm: no group named '{name}'");
+                    toasts.add_toast(adw::Toast::new(&tr_args("No group named “{name}”", &[("name", &name)])));
+                }
             }
         });
         window.add_action(&action);

@@ -193,6 +193,9 @@ msgstr "Conexão adicionada"
 msgid "Could not save the configuration: {error}"
 msgstr "Não foi possível salvar a configuração: {error}"
 
+msgid "Open all the connections of a group, e.g. prod/web (can be repeated)"
+msgstr "Abrir todas as conexões de um grupo, ex.: prod/web (repetível)"
+
 msgid "No connections yet"
 msgstr "Nenhuma conexão ainda"
 
@@ -264,6 +267,9 @@ msgstr "Conectando…"
 
 msgid "Opening {count} connections…"
 msgstr "Abrindo {count} conexões…"
+
+msgid "No group named “{name}”"
+msgstr "Nenhum grupo chamado “{name}”"
 
 msgid "Connection duplicated"
 msgstr "Conexão duplicada"
