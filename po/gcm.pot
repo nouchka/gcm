@@ -42,7 +42,7 @@ msgstr ""
 msgid "The password protects the file; it is not stored."
 msgstr ""
 
-#: src/ui/dialogs.rs:124 src/ui/dialogs.rs:221 src/ui/group_editor.rs:76 src/ui/host_editor.rs:126 src/ui/mod.rs:575 src/ui/workspace.rs:385
+#: src/ui/dialogs.rs:124 src/ui/dialogs.rs:221 src/ui/group_editor.rs:76 src/ui/host_editor.rs:126 src/ui/mod.rs:603 src/ui/workspace.rs:385
 msgid "Cancel"
 msgstr ""
 
@@ -98,7 +98,7 @@ msgstr ""
 msgid "Connections imported"
 msgstr ""
 
-#: src/ui/dialogs.rs:235 src/ui/group_editor.rs:123 src/ui/mod.rs:143 src/ui/mod.rs:176 src/ui/mod.rs:531 src/ui/mod.rs:596 src/ui/preferences.rs:92
+#: src/ui/dialogs.rs:235 src/ui/group_editor.rs:123 src/ui/mod.rs:143 src/ui/mod.rs:176 src/ui/mod.rs:559 src/ui/mod.rs:624 src/ui/preferences.rs:92
 msgid "Could not save: {error}"
 msgstr ""
 
@@ -138,7 +138,7 @@ msgstr ""
 msgid "Group settings saved"
 msgstr ""
 
-#: src/ui/host_editor.rs:32 src/ui/mod.rs:88 src/ui/mod.rs:264
+#: src/ui/host_editor.rs:32 src/ui/mod.rs:88 src/ui/mod.rs:265
 msgid "Edit connection"
 msgstr ""
 
@@ -315,74 +315,82 @@ msgid "A group cannot be moved into itself"
 msgstr ""
 
 #: src/ui/mod.rs:260
+msgid "Open all connections"
+msgstr ""
+
+#: src/ui/mod.rs:261
 msgid "Group settings…"
 msgstr ""
 
-#: src/ui/mod.rs:261 src/ui/mod.rs:265
+#: src/ui/mod.rs:262 src/ui/mod.rs:266
 msgid "Duplicate"
 msgstr ""
 
-#: src/ui/mod.rs:262 src/ui/mod.rs:266 src/ui/mod.rs:576
+#: src/ui/mod.rs:263 src/ui/mod.rs:267 src/ui/mod.rs:604
 msgid "Delete"
 msgstr ""
 
-#: src/ui/mod.rs:293
+#: src/ui/mod.rs:294
 msgid "Local terminal"
 msgstr ""
 
-#: src/ui/mod.rs:436
+#: src/ui/mod.rs:437
 msgid "Reconnecting…"
 msgstr ""
 
-#: src/ui/mod.rs:467
+#: src/ui/mod.rs:473
 msgid "Connecting…"
 msgstr ""
 
-#: src/ui/mod.rs:524
+#: src/ui/mod.rs:474
+msgid "Opening {count} connections…"
+msgstr ""
+
+#: src/ui/mod.rs:552
 msgid "Connection duplicated"
 msgstr ""
 
-#: src/ui/mod.rs:525
+#: src/ui/mod.rs:553
 msgid "Group duplicated"
 msgstr ""
 
-#: src/ui/mod.rs:567
+#: src/ui/mod.rs:595
 msgid "Delete connection?"
 msgstr ""
 
-#: src/ui/mod.rs:568
+#: src/ui/mod.rs:596
 msgid "“{name}” will be removed from the configuration."
 msgstr ""
 
-#: src/ui/mod.rs:571
+#: src/ui/mod.rs:599
 msgid "Delete group?"
 msgstr ""
 
-#: src/ui/mod.rs:572
+#: src/ui/mod.rs:600
 msgid "The group “{name}” and its {count} connection(s) will be removed from the configuration."
 msgstr ""
 
-#: src/ui/mod.rs:609
+#: src/ui/mod.rs:637
 msgid "{count} saved password(s) could not be decrypted and were kept unchanged."
 msgstr ""
 
-#: src/ui/mod.rs:647
+#: src/ui/mod.rs:675
 msgid "A new version is available at {url}"
 msgstr ""
 
-#: src/ui/mod.rs:648
+#: src/ui/mod.rs:676
 msgid "Current version: {current}"
 msgstr ""
 
-#: src/ui/mod.rs:649
+#: src/ui/mod.rs:677
 msgid "New version: {new}"
 msgstr ""
 
-#: src/ui/mod.rs:652
+#: src/ui/mod.rs:680
 msgid "Update available"
 msgstr ""
 
-#: src/ui/mod.rs:655
+#: src/ui/mod.rs:683
 msgid "Close"
 msgstr ""
 
@@ -426,19 +434,19 @@ msgstr ""
 msgid "Updates"
 msgstr ""
 
-#: src/ui/terminal_tab.rs:123
+#: src/ui/terminal_tab.rs:126
 msgid "(closed)"
 msgstr ""
 
-#: src/ui/terminal_tab.rs:156
+#: src/ui/terminal_tab.rs:180
 msgid "This tab has no connection to reopen"
 msgstr ""
 
-#: src/ui/terminal_tab.rs:158
+#: src/ui/terminal_tab.rs:182
 msgid "The session is still running"
 msgstr ""
 
-#: src/ui/terminal_tab.rs:208
+#: src/ui/terminal_tab.rs:246
 msgid "{title} (failed: {error})"
 msgstr ""
 

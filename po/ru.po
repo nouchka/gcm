@@ -241,6 +241,9 @@ msgstr "Группа перемещена"
 msgid "A group cannot be moved into itself"
 msgstr "Нельзя переместить группу в саму себя"
 
+msgid "Open all connections"
+msgstr "Открыть все подключения"
+
 msgid "Group settings…"
 msgstr "Настройки группы…"
 
@@ -258,6 +261,9 @@ msgstr "Переподключение…"
 
 msgid "Connecting…"
 msgstr "Подключение…"
+
+msgid "Opening {count} connections…"
+msgstr "Открытие подключений: {count}…"
 
 msgid "Connection duplicated"
 msgstr "Подключение продублировано"

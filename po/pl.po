@@ -241,6 +241,9 @@ msgstr "Grupę przeniesiono"
 msgid "A group cannot be moved into itself"
 msgstr "Grupy nie można przenieść do niej samej"
 
+msgid "Open all connections"
+msgstr "Otwórz wszystkie połączenia"
+
 msgid "Group settings…"
 msgstr "Ustawienia grupy…"
 
@@ -258,6 +261,9 @@ msgstr "Ponowne łączenie…"
 
 msgid "Connecting…"
 msgstr "Łączenie…"
+
+msgid "Opening {count} connections…"
+msgstr "Otwieranie połączeń: {count}…"
 
 msgid "Connection duplicated"
 msgstr "Połączenie zduplikowano"

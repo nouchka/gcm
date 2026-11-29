@@ -241,6 +241,9 @@ msgstr "Grupo movido"
 msgid "A group cannot be moved into itself"
 msgstr "Um grupo não pode ser movido para dentro de si mesmo"
 
+msgid "Open all connections"
+msgstr "Abrir todas as conexões"
+
 msgid "Group settings…"
 msgstr "Configurações do grupo…"
 
@@ -258,6 +261,9 @@ msgstr "Reconectando…"
 
 msgid "Connecting…"
 msgstr "Conectando…"
+
+msgid "Opening {count} connections…"
+msgstr "Abrindo {count} conexões…"
 
 msgid "Connection duplicated"
 msgstr "Conexão duplicada"

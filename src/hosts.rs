@@ -116,6 +116,14 @@ impl Config {
             .collect()
     }
 
+    /// Indexes of the connections in `group` and in its subgroups, in file order.
+    pub fn hosts_under_group(&self, group: &str) -> Vec<usize> {
+        let group = normalize_group(group);
+        (0..self.hosts.len())
+            .filter(|&i| is_same_or_inside(&normalize_group(&self.hosts[i].group), &group))
+            .collect()
+    }
+
     /// Adds a connection after validating it. Returns its index.
     pub fn add_host(&mut self, host: Host) -> Result<usize, Vec<HostError>> {
         let errors = validate(&host);
@@ -790,6 +798,18 @@ mod tests {
         assert_eq!(c.window.collapsed_folders, vec!["production".to_owned()]);
         assert_eq!(c.delete_group("prod"), Err(HostError::NoSuchGroup("prod".into())));
         assert_eq!(c.delete_group(""), Err(HostError::EmptyGroupName));
+    }
+
+    #[test]
+    fn hosts_under_group_include_subgroups_but_not_lookalikes() {
+        let mut c = Config::default();
+        c.add_host(host("web1", "prod/web")).unwrap();
+        c.add_host(host("bastion", "prod")).unwrap();
+        c.add_host(host("other", "production")).unwrap();
+        c.add_host(host("lone", "")).unwrap();
+        assert_eq!(c.hosts_under_group("prod"), vec![0, 1]);
+        assert_eq!(c.hosts_under_group("prod/web"), vec![0]);
+        assert_eq!(c.hosts_under_group("nope"), Vec::<usize>::new());
     }
 
     #[test]

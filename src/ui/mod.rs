@@ -257,6 +257,7 @@ fn build_main_window(app: &adw::Application) {
             window.add_action(&action);
         }
         let group_menu = gio::Menu::new();
+        group_menu.append(Some(&tr("Open all connections")), Some("win.group-open"));
         group_menu.append(Some(&tr("Group settings…")), Some("win.group-settings"));
         group_menu.append(Some(&tr("Duplicate")), Some("win.row-duplicate"));
         group_menu.append(Some(&tr("Delete")), Some("win.row-delete"));
@@ -444,28 +445,55 @@ fn build_main_window(app: &adw::Application) {
         reconnect_action.activate(None);
     });
 
-    // Connects to the selected connection (double-click or the Connect button).
-    let connect: Rc<dyn Fn(usize)> = {
+    // Opens a tab for each of these connections, then one toast for all.
+    let open_hosts: OpenHosts = {
         let store = store.clone();
         let ws = ws.clone();
         let toasts = toasts.clone();
-        Rc::new(move |i| {
+        Rc::new(move |indexes| {
             let st = store.borrow();
-            let Some(host) = st.config.hosts.get(i) else { return };
-            // Variables of the group first, then the colors of the group.
-            let mut host = st.config.expanded_host(host);
-            let own = colors::parse(&host.font_color).zip(colors::parse(&host.back_color));
-            if own.is_none() {
-                if let Some((text, back)) = st.config.group_colors(&host.group) {
-                    (host.font_color, host.back_color) = (text, back);
-                }
-            }
             let settings = terminal_settings(&st.config);
             let log_dir = st.log_dir();
-            terminal_tab::open(&ws, &host, &settings, &log_dir, None);
+            let mut opened = 0;
+            for host in indexes.iter().filter_map(|&i| st.config.hosts.get(i)) {
+                // Variables of the group first, then the colors of the group.
+                let mut host = st.config.expanded_host(host);
+                let own = colors::parse(&host.font_color).zip(colors::parse(&host.back_color));
+                if own.is_none() {
+                    if let Some((text, back)) = st.config.group_colors(&host.group) {
+                        (host.font_color, host.back_color) = (text, back);
+                    }
+                }
+                terminal_tab::open(&ws, &host, &settings, &log_dir, None);
+                opened += 1;
+            }
             drop(st);
-            toasts.add_toast(adw::Toast::new(&tr("Connecting…")));
+            let message = match opened {
+                0 => return,
+                1 => tr("Connecting…"),
+                n => tr_args("Opening {count} connections…", &[("count", &n.to_string())]),
+            };
+            toasts.add_toast(adw::Toast::new(&message));
         })
+    };
+    // Right-click a group, "Open all": a tab for each connection of the group and its subgroups.
+    {
+        let open_hosts = open_hosts.clone();
+        let store = store.clone();
+        let selected_group = selected_group.clone();
+        let action = gio::SimpleAction::new("group-open", None);
+        action.connect_activate(move |_, _| {
+            if let Some(path) = selected_group() {
+                let indexes = store.borrow().config.hosts_under_group(&path);
+                open_hosts(&indexes);
+            }
+        });
+        window.add_action(&action);
+    }
+    // Connects to the selected connection (double-click or the Connect button).
+    let connect: Rc<dyn Fn(usize)> = {
+        let open_hosts = open_hosts.clone();
+        Rc::new(move |i| open_hosts(&[i]))
     };
 
     {
@@ -658,6 +686,9 @@ fn show_update_dialog(window: &adw::ApplicationWindow, current: &str, newer: &st
 }
 
 /// Returns a callback that shows a confirmation toast and refreshes the list.
+/// Opens a tab for each of the connections (indexes into the configuration).
+type OpenHosts = Rc<dyn Fn(&[usize])>;
+
 /// Font, scrollback, TERM and colors that the preferences give to new terminals.
 fn terminal_settings(config: &config::Config) -> terminal_tab::TerminalSettings {
     terminal_tab::TerminalSettings {

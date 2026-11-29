@@ -241,6 +241,9 @@ msgstr "Groupe déplacé"
 msgid "A group cannot be moved into itself"
 msgstr "Un groupe ne peut pas être déplacé dans lui-même"
 
+msgid "Open all connections"
+msgstr "Ouvrir toutes les connexions"
+
 msgid "Group settings…"
 msgstr "Réglages du groupe…"
 
@@ -258,6 +261,9 @@ msgstr "Reconnexion…"
 
 msgid "Connecting…"
 msgstr "Connexion…"
+
+msgid "Opening {count} connections…"
+msgstr "Ouverture de {count} connexions…"
 
 msgid "Connection duplicated"
 msgstr "Connexion dupliquée"
