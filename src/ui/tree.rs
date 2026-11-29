@@ -46,7 +46,10 @@ pub type DropHandler = Rc<dyn Fn(Dragged, String)>;
 /// Called with the folded groups whenever the user folds or unfolds one.
 pub type FoldHandler = Rc<dyn Fn(Vec<String>)>;
 
-const CSS: &str = ".gcm-drop-hover { background-color: alpha(@accent_bg_color, 0.3); }";
+// Compact rows: the sidebar style gives each row a tall minimum height and padding.
+const CSS: &str = ".gcm-drop-hover { background-color: alpha(@accent_bg_color, 0.3); }
+.gcm-tree > row { min-height: 0; padding-top: 0; padding-bottom: 0; }
+.gcm-tree > row button { min-height: 0; min-width: 0; padding: 0 4px; }";
 const INDENT: i32 = 16;
 
 pub struct Tree {
@@ -64,6 +67,7 @@ impl Tree {
         install_css();
         let list = gtk::ListBox::new();
         list.add_css_class("navigation-sidebar");
+        list.add_css_class("gcm-tree");
         list.set_selection_mode(gtk::SelectionMode::Single);
         // A click selects; double-click or Enter connects (or folds a group).
         list.set_activate_on_single_click(false);
@@ -231,8 +235,8 @@ impl Tree {
 
     fn make_row(self: &Rc<Self>, info: &TreeRow, config: &Config) -> (gtk::ListBoxRow, Option<gtk::Image>) {
         let content = gtk::Box::new(gtk::Orientation::Horizontal, 6);
-        content.set_margin_top(2);
-        content.set_margin_bottom(2);
+        content.set_margin_top(1);
+        content.set_margin_bottom(1);
         content.set_margin_end(8);
         content.set_margin_start(4 + INDENT * info.depth as i32);
 
