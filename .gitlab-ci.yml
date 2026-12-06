@@ -13,9 +13,11 @@
 #
 # Release: git tag -a v2.2.0 -m "<changelog>" && git push origin v2.2.0
 
-stages:
-  - test
-  - package
+# Stages come from the katagena global template (test, build, review, deploy,
+# cleanup): do not redefine them here.
+include:
+  - project: 'katagena/templates'
+    file: 'ci/global.yml'
 
 default:
   image: rust:1-trixie
@@ -55,7 +57,7 @@ test:
 # Release build: the tag (v2.2.0 or 2.2.0) is the version.
 deb-release:
   extends: .build-env
-  stage: package
+  stage: build
   needs: [test]
   interruptible: false
   variables:
