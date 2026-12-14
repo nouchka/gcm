@@ -1,11 +1,20 @@
 //! Remappable shortcuts of the terminal application, read from
-//! `~/.gcm/tui-keys.conf`.
+//! `~/.config/gcm/tui-keys.conf`.
 
-use std::path::Path;
+use std::path::{Path, PathBuf};
 
 use crossterm::event::{KeyCode, KeyEvent, KeyModifiers};
 
 pub const FILE_NAME: &str = "tui-keys.conf";
+
+/// `~/.config/gcm/tui-keys.conf`, or under `$XDG_CONFIG_HOME`.
+pub fn default_path() -> Option<PathBuf> {
+    let base = std::env::var_os("XDG_CONFIG_HOME")
+        .filter(|value| !value.is_empty())
+        .map(PathBuf::from)
+        .or_else(|| std::env::var_os("HOME").map(|home| PathBuf::from(home).join(".config")))?;
+    Some(base.join("gcm").join(FILE_NAME))
+}
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub enum Action {
@@ -72,12 +81,11 @@ impl Default for Keymap {
 }
 
 impl Keymap {
-    /// Reads overrides from `dir/tui-keys.conf`, keeping the defaults for
-    /// actions it does not mention. A missing or unreadable file means the
-    /// defaults.
-    pub fn load(dir: &Path) -> Self {
+    /// Reads overrides from `path`, keeping the defaults for actions it does
+    /// not mention. A missing or unreadable file means the defaults.
+    pub fn load(path: &Path) -> Self {
         let mut keymap = Keymap::default();
-        let Ok(text) = std::fs::read_to_string(dir.join(FILE_NAME)) else {
+        let Ok(text) = std::fs::read_to_string(path) else {
             return keymap;
         };
         for line in text.lines() {
@@ -315,7 +323,7 @@ mod tests {
             "# comment\nquit = F10\nnext-tab = F3, Alt+] # inline\nclose-tab = none\nbogus = F1\n",
         )
         .unwrap();
-        let keymap = Keymap::load(&dir);
+        let keymap = Keymap::load(&dir.join(FILE_NAME));
         assert_eq!(keymap.action_for(event(KeyCode::F(10), KeyModifiers::NONE)), Some(Action::Quit));
         assert_eq!(keymap.action_for(event(KeyCode::F(3), KeyModifiers::NONE)), Some(Action::NextTab));
         assert_eq!(

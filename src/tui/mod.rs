@@ -55,6 +55,7 @@ struct Pane {
 
 struct App {
     conf_dir: PathBuf,
+    keys_path: PathBuf,
     store: Store,
     sidebar: sidebar::Sidebar,
     /// One pane, or two when the area is split.
@@ -73,19 +74,21 @@ struct App {
 pub fn run() -> io::Result<()> {
     let conf_dir = config::default_config_dir()
         .ok_or_else(|| io::Error::new(io::ErrorKind::NotFound, "HOME is not set"))?;
+    let keys_path = keys::default_path().unwrap_or_else(|| conf_dir.join(keys::FILE_NAME));
     let store = Store::open(&conf_dir).map_err(io::Error::other)?;
     let mut terminal = ratatui::try_init()?;
-    let result = App::new(conf_dir, store).run(&mut terminal);
+    let result = App::new(conf_dir, keys_path, store).run(&mut terminal);
     ratatui::restore();
     result
 }
 
 impl App {
-    fn new(conf_dir: PathBuf, store: Store) -> Self {
+    fn new(conf_dir: PathBuf, keys_path: PathBuf, store: Store) -> Self {
         let sidebar = sidebar::Sidebar::new(&store.config);
-        let keys = Keymap::load(&conf_dir);
+        let keys = Keymap::load(&keys_path);
         App {
             conf_dir,
+            keys_path,
             store,
             sidebar,
             panes: [Pane::default(), Pane::default()],
@@ -398,7 +401,7 @@ impl App {
     }
 
     fn reload(&mut self) {
-        self.keys = Keymap::load(&self.conf_dir);
+        self.keys = Keymap::load(&self.keys_path);
         match Store::open(&self.conf_dir) {
             Ok(store) => {
                 self.store = store;
@@ -679,8 +682,9 @@ mod tests {
             std::process::id(),
             std::thread::current().id()
         ));
+        let keys_path = dir.join(keys::FILE_NAME);
         let store = Store::open(&dir).expect("a configuration");
-        App::new(dir, store)
+        App::new(dir, keys_path, store)
     }
 
     fn drawing(app: &mut App, width: u16, height: u16) -> ratatui::Terminal<TestBackend> {
@@ -803,12 +807,8 @@ mod tests {
     #[test]
     fn shortcuts_can_be_remapped_in_tui_keys_conf() {
         let mut app = app();
-        std::fs::write(
-            app.conf_dir.join(keys::FILE_NAME),
-            "quit = F10\nclose-tab = none\nnext-tab = F3\n",
-        )
-        .unwrap();
-        app.keys = Keymap::load(&app.conf_dir);
+        std::fs::write(&app.keys_path, "quit = F10\nclose-tab = none\nnext-tab = F3\n").unwrap();
+        app.keys = Keymap::load(&app.keys_path);
         app.panes[0].tabs = vec![local_tab("shell"), local_tab("web")];
         app.handle_key(KeyEvent::new(KeyCode::Char('w'), KeyModifiers::CONTROL));
         assert_eq!(app.panes[0].tabs.len(), 2);
@@ -816,7 +816,7 @@ mod tests {
         assert_eq!(app.panes[0].active, 1);
         app.handle_key(KeyEvent::new(KeyCode::F(10), KeyModifiers::NONE));
         assert!(app.quit);
-        std::fs::remove_file(app.conf_dir.join(keys::FILE_NAME)).unwrap();
+        std::fs::remove_file(&app.keys_path).unwrap();
     }
 
     #[test]

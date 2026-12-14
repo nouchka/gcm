@@ -91,7 +91,7 @@ local shells, with auto-login and the commands sent after login).
 - Shift+PageUp/PageDown scroll the session; typing goes back to the bottom.
 - Ctrl+Q quits.
 
-Shortcuts can be changed in `~/.gcm/tui-keys.conf`, one per line
+Shortcuts can be changed in `~/.config/gcm/tui-keys.conf`, one per line
 (`action = Key[, Key...]`, or `none` to unbind). Actions: `quit`,
 `new-local`, `close-tab`, `next-tab`, `previous-tab`, `select-tab-1` to
 `select-tab-9`, `toggle-sidebar`, `reload`, `split-side-by-side`,
@@ -103,7 +103,7 @@ shortcuts first: remap those keys here, and in Orca for instance set
 shortcuts. For example:
 
 ```
-# ~/.gcm/tui-keys.conf
+# ~/.config/gcm/tui-keys.conf
 new-local = F2
 close-tab = F4
 next-tab = F3
