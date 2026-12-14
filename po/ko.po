@@ -37,14 +37,14 @@ msgstr "연결"
 msgid "Select a connection and press Enter"
 msgstr "연결을 선택하고 Enter를 누르세요"
 
-msgid "Arrows move · Enter open · h/l fold · F6 terminal · Ctrl+Q quit"
-msgstr "화살표: 이동 · Enter: 열기 · h/l: 접기 · F6: 터미널 · Ctrl+Q: 종료"
+msgid "Arrows move · Enter open · h/l fold · {terminal} terminal · {quit} quit"
+msgstr "화살표: 이동 · Enter: 열기 · h/l: 접기 · {terminal}: 터미널 · {quit}: 종료"
 
-msgid "F7/F8 orientation · F9 merge · Alt+arrows pane · Ctrl+Q quit"
-msgstr "F7/F8: 방향 · F9: 합치기 · Alt+화살표: 분할 창 · Ctrl+Q: 종료"
+msgid "{split} orientation · {merge} merge · {pane} pane · {quit} quit"
+msgstr "{split}: 방향 · {merge}: 합치기 · {pane}: 분할 창 · {quit}: 종료"
 
-msgid "F6 sidebar · Ctrl+T local · F7 split · Ctrl+Tab next · Ctrl+W close · Ctrl+Q quit"
-msgstr "F6: 사이드바 · Ctrl+T: 로컬 터미널 · F7: 화면 나누기 · Ctrl+Tab: 다음 탭 · Ctrl+W: 닫기 · Ctrl+Q: 종료"
+msgid "{sidebar} sidebar · {local} local · {split} split · {next} next · {close} close · {quit} quit"
+msgstr "{sidebar}: 사이드바 · {local}: 로컬 터미널 · {split}: 화면 나누기 · {next}: 다음 탭 · {close}: 닫기 · {quit}: 종료"
 
 msgid "Text color"
 msgstr "글자색"

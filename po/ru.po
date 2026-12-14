@@ -37,14 +37,14 @@ msgstr "Подключения"
 msgid "Select a connection and press Enter"
 msgstr "Выберите подключение и нажмите Enter"
 
-msgid "Arrows move · Enter open · h/l fold · F6 terminal · Ctrl+Q quit"
-msgstr "Стрелки: выбор · Enter: открыть · h/l: свернуть · F6: терминал · Ctrl+Q: выход"
+msgid "Arrows move · Enter open · h/l fold · {terminal} terminal · {quit} quit"
+msgstr "Стрелки: выбор · Enter: открыть · h/l: свернуть · {terminal}: терминал · {quit}: выход"
 
-msgid "F7/F8 orientation · F9 merge · Alt+arrows pane · Ctrl+Q quit"
-msgstr "F7/F8: расположение · F9: объединить · Alt+стрелки: панель · Ctrl+Q: выход"
+msgid "{split} orientation · {merge} merge · {pane} pane · {quit} quit"
+msgstr "{split}: расположение · {merge}: объединить · {pane}: панель · {quit}: выход"
 
-msgid "F6 sidebar · Ctrl+T local · F7 split · Ctrl+Tab next · Ctrl+W close · Ctrl+Q quit"
-msgstr "F6: боковая панель · Ctrl+T: локальный терминал · F7: разделить · Ctrl+Tab: следующая вкладка · Ctrl+W: закрыть · Ctrl+Q: выход"
+msgid "{sidebar} sidebar · {local} local · {split} split · {next} next · {close} close · {quit} quit"
+msgstr "{sidebar}: боковая панель · {local}: локальный терминал · {split}: разделить · {next}: следующая вкладка · {close}: закрыть · {quit}: выход"
 
 msgid "Text color"
 msgstr "Цвет текста"

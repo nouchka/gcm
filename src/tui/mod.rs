@@ -2,6 +2,7 @@
 //! one or two panes, each with its tabs above the active session's terminal.
 
 mod input;
+mod keys;
 mod session;
 mod sidebar;
 
@@ -21,6 +22,7 @@ use crate::hosts::NodeKind;
 use crate::i18n::{tr, tr_args};
 use crate::session::LOCAL_KIND;
 use crate::store::Store;
+use keys::{Action, Keymap};
 
 type Terminal = ratatui::DefaultTerminal;
 
@@ -61,6 +63,7 @@ struct App {
     pane: usize,
     split: Option<Split>,
     focus: Focus,
+    keys: Keymap,
     quit: bool,
     /// Size of each pane's terminal, as last drawn, in rows and columns.
     term_size: [(u16, u16); 2],
@@ -80,6 +83,7 @@ pub fn run() -> io::Result<()> {
 impl App {
     fn new(conf_dir: PathBuf, store: Store) -> Self {
         let sidebar = sidebar::Sidebar::new(&store.config);
+        let keys = Keymap::load(&conf_dir);
         App {
             conf_dir,
             store,
@@ -88,6 +92,7 @@ impl App {
             pane: 0,
             split: None,
             focus: Focus::Sidebar,
+            keys,
             quit: false,
             term_size: [(24, 80), (24, 80)],
             status: None,
@@ -127,69 +132,66 @@ impl App {
     }
 
     fn handle_key(&mut self, key: KeyEvent) {
-        let ctrl = key.modifiers.contains(KeyModifiers::CONTROL);
-        let alt = key.modifiers.contains(KeyModifiers::ALT);
-        let shift = key.modifiers.contains(KeyModifiers::SHIFT);
-
-        match key.code {
-            KeyCode::Char('q' | 'Q') if ctrl => {
-                self.quit = true;
-                return;
-            }
-            KeyCode::Char('w' | 'W') if ctrl => {
-                self.close_tab();
-                return;
-            }
-            KeyCode::Char('t' | 'T') if ctrl => {
-                self.open_local();
-                return;
-            }
-            KeyCode::Tab if ctrl => {
-                self.cycle_tab(if shift { -1 } else { 1 });
-                return;
-            }
-            KeyCode::BackTab if ctrl => {
-                self.cycle_tab(-1);
-                return;
-            }
-            KeyCode::Char(c @ '1'..='9') if alt => {
-                let index = c.to_digit(10).unwrap_or(1) as usize - 1;
-                let pane = &mut self.panes[self.pane];
-                if index < pane.tabs.len() {
-                    pane.active = index;
-                    self.focus = Focus::Terminal;
+        if let Some(action) = self.keys.action_for(key) {
+            match action {
+                Action::Quit => {
+                    self.quit = true;
+                    return;
                 }
-                return;
+                Action::NewLocal => {
+                    self.open_local();
+                    return;
+                }
+                Action::CloseTab => {
+                    self.close_tab();
+                    return;
+                }
+                Action::NextTab => {
+                    self.cycle_tab(1);
+                    return;
+                }
+                Action::PreviousTab => {
+                    self.cycle_tab(-1);
+                    return;
+                }
+                Action::SelectTab(n) => {
+                    let index = n as usize - 1;
+                    let pane = &mut self.panes[self.pane];
+                    if index < pane.tabs.len() {
+                        pane.active = index;
+                        self.focus = Focus::Terminal;
+                    }
+                    return;
+                }
+                Action::ToggleSidebar => {
+                    self.toggle_focus();
+                    return;
+                }
+                Action::Reload => {
+                    self.reload();
+                    return;
+                }
+                Action::SplitSideBySide => {
+                    self.split(Split::SideBySide);
+                    return;
+                }
+                Action::SplitStacked => {
+                    self.split(Split::Stacked);
+                    return;
+                }
+                Action::Unsplit => {
+                    self.unsplit();
+                    return;
+                }
+                Action::FocusPanePrevious => {
+                    self.focus_pane(-1);
+                    return;
+                }
+                Action::FocusPaneNext => {
+                    self.focus_pane(1);
+                    return;
+                }
             }
-            KeyCode::Left | KeyCode::Up if alt => {
-                self.focus_pane(-1);
-                return;
-            }
-            KeyCode::Right | KeyCode::Down if alt => {
-                self.focus_pane(1);
-                return;
-            }
-            KeyCode::F(5) => {
-                self.reload();
-                return;
-            }
-            KeyCode::F(6) => {
-                self.toggle_focus();
-                return;
-            }
-            KeyCode::F(7) => {
-                self.split(Split::SideBySide);
-                return;
-            }
-            KeyCode::F(8) => {
-                self.split(Split::Stacked);
-                return;
-            }
-            KeyCode::F(9) => {
-                self.unsplit();
-                return;
-            }
-            _ => {}
         }
 
         match self.focus {
@@ -396,6 +398,7 @@ impl App {
     }
 
     fn reload(&mut self) {
+        self.keys = Keymap::load(&self.conf_dir);
         match Store::open(&self.conf_dir) {
             Ok(store) => {
                 self.store = store;
@@ -557,12 +560,49 @@ impl App {
         let text = match &self.status {
             Some(status) => status.clone(),
             None if self.focus == Focus::Sidebar => {
-                tr("Arrows move · Enter open · h/l fold · F6 terminal · Ctrl+Q quit")
+                let terminal = self.keys.label(Action::ToggleSidebar);
+                let quit = self.keys.label(Action::Quit);
+                tr_args("Arrows move · Enter open · h/l fold · {terminal} terminal · {quit} quit", &[
+                    ("terminal", &terminal),
+                    ("quit", &quit),
+                ])
             }
             None if self.split.is_some() => {
-                tr("F7/F8 orientation · F9 merge · Alt+arrows pane · Ctrl+Q quit")
+                let split = format!(
+                    "{}/{}",
+                    self.keys.label(Action::SplitSideBySide),
+                    self.keys.label(Action::SplitStacked)
+                );
+                let merge = self.keys.label(Action::Unsplit);
+                let pane = format!(
+                    "{}/{}",
+                    self.keys.label(Action::FocusPanePrevious),
+                    self.keys.label(Action::FocusPaneNext)
+                );
+                let quit = self.keys.label(Action::Quit);
+                tr_args("{split} orientation · {merge} merge · {pane} pane · {quit} quit", &[
+                    ("split", &split),
+                    ("merge", &merge),
+                    ("pane", &pane),
+                    ("quit", &quit),
+                ])
             }
-            None => tr("F6 sidebar · Ctrl+T local · F7 split · Ctrl+Tab next · Ctrl+W close · Ctrl+Q quit"),
+            None => {
+                let sidebar = self.keys.label(Action::ToggleSidebar);
+                let local = self.keys.label(Action::NewLocal);
+                let split = self.keys.label(Action::SplitSideBySide);
+                let next = self.keys.label(Action::NextTab);
+                let close = self.keys.label(Action::CloseTab);
+                let quit = self.keys.label(Action::Quit);
+                tr_args("{sidebar} sidebar · {local} local · {split} split · {next} next · {close} close · {quit} quit", &[
+                    ("sidebar", &sidebar),
+                    ("local", &local),
+                    ("split", &split),
+                    ("next", &next),
+                    ("close", &close),
+                    ("quit", &quit),
+                ])
+            }
         };
         frame.render_widget(
             Paragraph::new(text).style(Style::default().fg(Color::DarkGray)),
@@ -758,6 +798,25 @@ mod tests {
         assert_eq!(app.panes[0].tabs.len(), 1);
         assert_eq!(app.panes[0].tabs[0].title, "web");
         assert_eq!(app.focus, Focus::Terminal);
+    }
+
+    #[test]
+    fn shortcuts_can_be_remapped_in_tui_keys_conf() {
+        let mut app = app();
+        std::fs::write(
+            app.conf_dir.join(keys::FILE_NAME),
+            "quit = F10\nclose-tab = none\nnext-tab = F3\n",
+        )
+        .unwrap();
+        app.keys = Keymap::load(&app.conf_dir);
+        app.panes[0].tabs = vec![local_tab("shell"), local_tab("web")];
+        app.handle_key(KeyEvent::new(KeyCode::Char('w'), KeyModifiers::CONTROL));
+        assert_eq!(app.panes[0].tabs.len(), 2);
+        app.handle_key(KeyEvent::new(KeyCode::F(3), KeyModifiers::NONE));
+        assert_eq!(app.panes[0].active, 1);
+        app.handle_key(KeyEvent::new(KeyCode::F(10), KeyModifiers::NONE));
+        assert!(app.quit);
+        std::fs::remove_file(app.conf_dir.join(keys::FILE_NAME)).unwrap();
     }
 
     #[test]

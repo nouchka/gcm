@@ -37,14 +37,14 @@ msgstr "Connessioni"
 msgid "Select a connection and press Enter"
 msgstr "Seleziona una connessione e premi Invio"
 
-msgid "Arrows move · Enter open · h/l fold · F6 terminal · Ctrl+Q quit"
-msgstr "Frecce: sposta · Invio: apri · h/l: piega · F6: terminale · Ctrl+Q: esci"
+msgid "Arrows move · Enter open · h/l fold · {terminal} terminal · {quit} quit"
+msgstr "Frecce: sposta · Invio: apri · h/l: piega · {terminal}: terminale · {quit}: esci"
 
-msgid "F7/F8 orientation · F9 merge · Alt+arrows pane · Ctrl+Q quit"
-msgstr "F7/F8: orientamento · F9: unisci · Alt+frecce: riquadro · Ctrl+Q: esci"
+msgid "{split} orientation · {merge} merge · {pane} pane · {quit} quit"
+msgstr "{split}: orientamento · {merge}: unisci · {pane}: riquadro · {quit}: esci"
 
-msgid "F6 sidebar · Ctrl+T local · F7 split · Ctrl+Tab next · Ctrl+W close · Ctrl+Q quit"
-msgstr "F6: barra laterale · Ctrl+T: terminale locale · F7: dividi · Ctrl+Tab: scheda successiva · Ctrl+W: chiudi · Ctrl+Q: esci"
+msgid "{sidebar} sidebar · {local} local · {split} split · {next} next · {close} close · {quit} quit"
+msgstr "{sidebar}: barra laterale · {local}: terminale locale · {split}: dividi · {next}: scheda successiva · {close}: chiudi · {quit}: esci"
 
 msgid "Text color"
 msgstr "Colore del testo"

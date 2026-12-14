@@ -91,6 +91,25 @@ local shells, with auto-login and the commands sent after login).
 - Shift+PageUp/PageDown scroll the session; typing goes back to the bottom.
 - Ctrl+Q quits.
 
+Shortcuts can be changed in `~/.gcm/tui-keys.conf`, one per line
+(`action = Key[, Key...]`, or `none` to unbind). Actions: `quit`,
+`new-local`, `close-tab`, `next-tab`, `previous-tab`, `select-tab-1` to
+`select-tab-9`, `toggle-sidebar`, `reload`, `split-side-by-side`,
+`split-stacked`, `merge-panes`, `focus-previous-pane`, `focus-next-pane`.
+Keys are written like `Ctrl+T`, `Alt+1` or `Shift+F3`. Both files are reloaded
+with F5. A terminal or multiplexer that runs `gcm-tui` may catch its own
+shortcuts first: remap those keys here, and in Orca for instance set
+"Shortcuts in terminal" to "Terminal first" or change its conflicting
+shortcuts. For example:
+
+```
+# ~/.gcm/tui-keys.conf
+new-local = F2
+close-tab = F4
+next-tab = F3
+previous-tab = Shift+F3
+```
+
 The TUI only reads the configuration: add and edit connections with `gcm` or
 by hand. It does not support session logging yet.
 
