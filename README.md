@@ -97,6 +97,13 @@ To build only the terminal application, without GTK:
 cargo build --release --no-default-features --features tui
 ```
 
+Its package, `gcm-tui`, needs nothing but libc, so it installs on machines
+without GTK, libadwaita or VTE:
+
+```bash
+make deb-tui                          # build/gcm-tui_<version>_<arch>.deb
+```
+
 ## Not yet ported
 
 - Some shortcuts of the original (clone a tab, local console, the ALT+ console ones).
@@ -146,6 +153,7 @@ make build
 sudo make install PREFIX=/usr/local   # also installs the translations
 make deb                              # build/gcm_<version>_<arch>.deb
                                       # (DEB_VERSION=<v> overrides the version)
+make deb-tui                          # same, terminal application only
 ```
 
 ## Compatibility notes
