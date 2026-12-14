@@ -40,6 +40,9 @@ msgstr "Riconnetti"
 msgid "Split"
 msgstr "Dividi"
 
+msgid "Actions"
+msgstr "Azioni"
+
 msgid "Split top and bottom"
 msgstr "Dividi sopra e sotto"
 
@@ -48,6 +51,9 @@ msgstr "Dividi affiancati"
 
 msgid "Merge panes"
 msgstr "Unisci i riquadri"
+
+msgid "Terminal"
+msgstr "Terminale"
 
 msgid "No open session"
 msgstr "Nessuna sessione aperta"
@@ -384,9 +390,6 @@ msgstr "Righe di scorrimento"
 
 msgid "Terminal type (TERM)"
 msgstr "Tipo di terminale (TERM)"
-
-msgid "Terminal"
-msgstr "Terminale"
 
 msgid "Custom colors"
 msgstr "Colori personalizzati"

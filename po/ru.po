@@ -40,6 +40,9 @@ msgstr "Переподключить"
 msgid "Split"
 msgstr "Разделить"
 
+msgid "Actions"
+msgstr "Действия"
+
 msgid "Split top and bottom"
 msgstr "Разделить сверху и снизу"
 
@@ -48,6 +51,9 @@ msgstr "Разделить рядом"
 
 msgid "Merge panes"
 msgstr "Объединить панели"
+
+msgid "Terminal"
+msgstr "Терминал"
 
 msgid "No open session"
 msgstr "Нет открытых сеансов"
@@ -384,9 +390,6 @@ msgstr "Строки прокрутки"
 
 msgid "Terminal type (TERM)"
 msgstr "Тип терминала (TERM)"
-
-msgid "Terminal"
-msgstr "Терминал"
 
 msgid "Custom colors"
 msgstr "Свои цвета"

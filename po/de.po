@@ -40,6 +40,9 @@ msgstr "Neu verbinden"
 msgid "Split"
 msgstr "Teilen"
 
+msgid "Actions"
+msgstr "Aktionen"
+
 msgid "Split top and bottom"
 msgstr "Oben und unten teilen"
 
@@ -48,6 +51,9 @@ msgstr "Nebeneinander teilen"
 
 msgid "Merge panes"
 msgstr "Bereiche zusammenführen"
+
+msgid "Terminal"
+msgstr "Terminal"
 
 msgid "No open session"
 msgstr "Keine offene Sitzung"
@@ -384,9 +390,6 @@ msgstr "Zeilen im Verlauf"
 
 msgid "Terminal type (TERM)"
 msgstr "Terminaltyp (TERM)"
-
-msgid "Terminal"
-msgstr "Terminal"
 
 msgid "Custom colors"
 msgstr "Eigene Farben"

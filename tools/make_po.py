@@ -139,6 +139,7 @@ TRANSLATIONS = {
     "No open session": ["Aucune session ouverte", "Keine offene Sitzung", "Nessuna sessione aperta", "열린 세션이 없습니다", "Brak otwartej sesji", "Nenhuma sessão aberta", "Нет открытых сеансов"],
     "Connections": ["Connexions", "Verbindungen", "Connessioni", "연결", "Połączenia", "Conexões", "Подключения"],
     "Select a connection and press Enter": ["Sélectionnez une connexion et appuyez sur Entrée", "Verbindung auswählen und Enter drücken", "Seleziona una connessione e premi Invio", "연결을 선택하고 Enter를 누르세요", "Wybierz połączenie i naciśnij Enter", "Selecione uma conexão e pressione Enter", "Выберите подключение и нажмите Enter"],
+    "Actions": ["Actions", "Aktionen", "Azioni", "동작", "Akcje", "Ações", "Действия"],
     "Reconnect": ["Reconnecter", "Neu verbinden", "Riconnetti", "다시 연결", "Połącz ponownie", "Reconectar", "Переподключить"],
     "Split": ["Scinder", "Teilen", "Dividi", "나누기", "Podziel", "Dividir", "Разделить"],
     "Arrows move · Enter open · h/l fold": ["Flèches : naviguer · Entrée : ouvrir · h/l : plier", "Pfeile: bewegen · Enter: öffnen · h/l: falten", "Frecce: sposta · Invio: apri · h/l: piega", "화살표: 이동 · Enter: 열기 · h/l: 접기", "Strzałki: ruch · Enter: otwórz · h/l: złóż", "Setas: mover · Enter: abrir · h/l: recolher", "Стрелки: выбор · Enter: открыть · h/l: свернуть"],

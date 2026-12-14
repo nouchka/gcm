@@ -40,6 +40,9 @@ msgstr "Reconnecter"
 msgid "Split"
 msgstr "Scinder"
 
+msgid "Actions"
+msgstr "Actions"
+
 msgid "Split top and bottom"
 msgstr "Scinder haut et bas"
 
@@ -48,6 +51,9 @@ msgstr "Scinder côte à côte"
 
 msgid "Merge panes"
 msgstr "Fusionner les panneaux"
+
+msgid "Terminal"
+msgstr "Terminal"
 
 msgid "No open session"
 msgstr "Aucune session ouverte"
@@ -384,9 +390,6 @@ msgstr "Lignes de défilement"
 
 msgid "Terminal type (TERM)"
 msgstr "Type de terminal (TERM)"
-
-msgid "Terminal"
-msgstr "Terminal"
 
 msgid "Custom colors"
 msgstr "Couleurs personnalisées"

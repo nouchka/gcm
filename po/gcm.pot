@@ -18,7 +18,7 @@ msgstr ""
 msgid "Could not open {name}: {error}"
 msgstr ""
 
-#: src/tui/mod.rs:616 src/tui/mod.rs:852 src/ui/mod.rs:325
+#: src/tui/mod.rs:616 src/tui/mod.rs:857 src/ui/mod.rs:325
 msgid "Local terminal"
 msgstr ""
 
@@ -34,87 +34,95 @@ msgstr ""
 msgid "Could not reload the configuration: {error}"
 msgstr ""
 
-#: src/tui/mod.rs:850 src/ui/mod.rs:115
+#: src/tui/mod.rs:855 src/ui/mod.rs:115
 msgid "Connect"
 msgstr ""
 
-#: src/tui/mod.rs:851
+#: src/tui/mod.rs:856
 msgid "Reconnect"
 msgstr ""
 
-#: src/tui/mod.rs:853
+#: src/tui/mod.rs:858
 msgid "Split"
 msgstr ""
 
-#: src/tui/mod.rs:889 src/ui/mod.rs:142
+#: src/tui/mod.rs:861
+msgid "Actions"
+msgstr ""
+
+#: src/tui/mod.rs:899 src/ui/mod.rs:142
 msgid "Split top and bottom"
 msgstr ""
 
-#: src/tui/mod.rs:890 src/ui/mod.rs:141
+#: src/tui/mod.rs:900 src/ui/mod.rs:141
 msgid "Split side by side"
 msgstr ""
 
-#: src/tui/mod.rs:891 src/ui/mod.rs:143
+#: src/tui/mod.rs:901 src/ui/mod.rs:143
 msgid "Merge panes"
 msgstr ""
 
-#: src/tui/mod.rs:954
+#: src/tui/mod.rs:955 src/ui/preferences.rs:42
+msgid "Terminal"
+msgstr ""
+
+#: src/tui/mod.rs:985
 msgid "No open session"
 msgstr ""
 
-#: src/tui/mod.rs:1045
+#: src/tui/mod.rs:1076
 msgid "Connections"
 msgstr ""
 
-#: src/tui/mod.rs:1055
+#: src/tui/mod.rs:1086
 msgid "Select a connection and press Enter"
 msgstr ""
 
-#: src/tui/mod.rs:1082
+#: src/tui/mod.rs:1113
 msgid "Arrows move · Enter open · h/l fold"
 msgstr ""
 
-#: src/tui/mod.rs:1085
+#: src/tui/mod.rs:1116
 msgid "{key} terminal"
 msgstr ""
 
-#: src/tui/mod.rs:1090 src/tui/mod.rs:1121 src/tui/mod.rs:1153
+#: src/tui/mod.rs:1121 src/tui/mod.rs:1152 src/tui/mod.rs:1184
 msgid "{key} quit"
 msgstr ""
 
-#: src/tui/mod.rs:1097
+#: src/tui/mod.rs:1128
 msgid "{key} top/bottom"
 msgstr ""
 
-#: src/tui/mod.rs:1102
+#: src/tui/mod.rs:1133
 msgid "{key} side by side"
 msgstr ""
 
-#: src/tui/mod.rs:1107
+#: src/tui/mod.rs:1138
 msgid "{key} merge"
 msgstr ""
 
-#: src/tui/mod.rs:1116
+#: src/tui/mod.rs:1147
 msgid "{key} pane"
 msgstr ""
 
-#: src/tui/mod.rs:1128
+#: src/tui/mod.rs:1159
 msgid "{key} sidebar"
 msgstr ""
 
-#: src/tui/mod.rs:1133
+#: src/tui/mod.rs:1164
 msgid "{key} local"
 msgstr ""
 
-#: src/tui/mod.rs:1138
+#: src/tui/mod.rs:1169
 msgid "{key} split"
 msgstr ""
 
-#: src/tui/mod.rs:1143
+#: src/tui/mod.rs:1174
 msgid "{key} next"
 msgstr ""
 
-#: src/tui/mod.rs:1148
+#: src/tui/mod.rs:1179
 msgid "{key} close"
 msgstr ""
 
@@ -504,10 +512,6 @@ msgstr ""
 
 #: src/ui/preferences.rs:39
 msgid "Terminal type (TERM)"
-msgstr ""
-
-#: src/ui/preferences.rs:42
-msgid "Terminal"
 msgstr ""
 
 #: src/ui/preferences.rs:48

@@ -40,6 +40,9 @@ msgstr "다시 연결"
 msgid "Split"
 msgstr "나누기"
 
+msgid "Actions"
+msgstr "동작"
+
 msgid "Split top and bottom"
 msgstr "상하로 나누기"
 
@@ -48,6 +51,9 @@ msgstr "좌우로 나누기"
 
 msgid "Merge panes"
 msgstr "창 합치기"
+
+msgid "Terminal"
+msgstr "터미널"
 
 msgid "No open session"
 msgstr "열린 세션이 없습니다"
@@ -384,9 +390,6 @@ msgstr "스크롤백 줄 수"
 
 msgid "Terminal type (TERM)"
 msgstr "터미널 유형 (TERM)"
-
-msgid "Terminal"
-msgstr "터미널"
 
 msgid "Custom colors"
 msgstr "사용자 지정 색상"

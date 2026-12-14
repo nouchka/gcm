@@ -40,6 +40,9 @@ msgstr "Reconectar"
 msgid "Split"
 msgstr "Dividir"
 
+msgid "Actions"
+msgstr "Ações"
+
 msgid "Split top and bottom"
 msgstr "Dividir em cima e embaixo"
 
@@ -48,6 +51,9 @@ msgstr "Dividir lado a lado"
 
 msgid "Merge panes"
 msgstr "Mesclar painéis"
+
+msgid "Terminal"
+msgstr "Terminal"
 
 msgid "No open session"
 msgstr "Nenhuma sessão aberta"
@@ -384,9 +390,6 @@ msgstr "Linhas de rolagem"
 
 msgid "Terminal type (TERM)"
 msgstr "Tipo de terminal (TERM)"
-
-msgid "Terminal"
-msgstr "Terminal"
 
 msgid "Custom colors"
 msgstr "Cores personalizadas"

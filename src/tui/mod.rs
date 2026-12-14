@@ -802,9 +802,14 @@ impl App {
         self.sidebar_divider = Some(body[1]);
         self.draw_sidebar(frame, body[0]);
 
-        let workspace = Layout::vertical([Constraint::Length(1), Constraint::Min(1)]).split(body[2]);
+        let workspace = Layout::vertical([
+            Constraint::Length(3),
+            Constraint::Length(1),
+            Constraint::Min(1),
+        ])
+        .split(body[2]);
         self.draw_toolbar(frame, workspace[0]);
-        let pane_area = workspace[1];
+        let pane_area = workspace[2];
         self.workspace_area = Some(pane_area);
         match self.split {
             None => self.draw_pane(frame, 0, pane_area),
@@ -852,8 +857,13 @@ impl App {
             (tr("Local terminal"), HitAction::Action(Action::NewLocal)),
             (tr("Split"), HitAction::SplitMenu),
         ];
-        let right = area.x.saturating_add(area.width);
-        let mut x = area.x;
+        let block = Block::bordered()
+            .title(tr("Actions"))
+            .border_style(Style::default().fg(Color::DarkGray));
+        let inner = block.inner(area);
+        frame.render_widget(block, area);
+        let right = inner.x.saturating_add(inner.width);
+        let mut x = inner.x;
         for (index, (label, action)) in buttons.iter().enumerate() {
             if index > 0 {
                 x = x.saturating_add(1);
@@ -872,7 +882,7 @@ impl App {
             } else {
                 Style::default().fg(Color::Black).bg(Color::Cyan).add_modifier(Modifier::BOLD)
             };
-            let rect = Rect::new(x, area.y, shown, 1);
+            let rect = Rect::new(x, inner.y, shown, 1);
             frame.render_widget(Paragraph::new(Span::styled(text, style)), rect);
             let hit = ButtonHit { area: rect, action: *action };
             self.button_hits.push(hit);
@@ -933,17 +943,38 @@ impl App {
         }
     }
 
-    /// Draws one pane: its tab bar, then its terminal, sized to fit.
+    /// Draws one pane inside a border: its tab bar, then its terminal, sized
+    /// to fit.
     fn draw_pane(&mut self, frame: &mut Frame, index: usize, area: ratatui::layout::Rect) {
-        let parts = Layout::vertical([Constraint::Length(1), Constraint::Min(1)]).split(area);
-        let (rows, cols) = (parts[1].height, parts[1].width);
+        let border = if self.focus == Focus::Terminal && index == self.pane {
+            Style::default().fg(Color::Cyan)
+        } else {
+            Style::default().fg(Color::DarkGray)
+        };
+        let block = Block::bordered()
+            .title(tr("Terminal"))
+            .border_style(border);
+        let inner = block.inner(area);
+        frame.render_widget(block, area);
+        self.pane_areas[index] = Some(area);
+        if inner.width == 0 || inner.height == 0 {
+            return;
+        }
+        let tabs_height = 1.min(inner.height);
+        let tabs_area = Rect::new(inner.x, inner.y, inner.width, tabs_height);
+        let term_area = Rect::new(
+            inner.x,
+            inner.y.saturating_add(tabs_height),
+            inner.width,
+            inner.height.saturating_sub(tabs_height),
+        );
+        let (rows, cols) = (term_area.height, term_area.width);
         for tab in &mut self.panes[index].tabs {
             tab.session.resize(rows, cols);
         }
         self.term_size[index] = (rows, cols);
-        self.draw_tabs(frame, index, parts[0]);
-        self.draw_terminal(frame, index, parts[1]);
-        self.pane_areas[index] = Some(area);
+        self.draw_tabs(frame, index, tabs_area);
+        self.draw_terminal(frame, index, term_area);
     }
 
     fn draw_tabs(&mut self, frame: &mut Frame, index: usize, area: ratatui::layout::Rect) {
@@ -1321,18 +1352,44 @@ mod tests {
         let first = lines[0];
         assert!(first.starts_with('┌'), "the sidebar does not start at the top: {first:?}");
         assert!(first.contains("Connections"), "{first:?}");
-        // The buttons sit on its right, the tab bar just below them.
+        // The actions box sits on its right, with the buttons inside it.
         let corner = first.find('┐').expect("the sidebar's right corner");
-        let connect = first[corner..]
-            .find(&tr("Connect"))
+        let actions = first[corner..]
+            .find(&tr("Actions"))
             .map(|index| index + corner)
-            .expect("the Connect button");
-        assert!(corner < connect, "the buttons are not on the right of the sidebar: {first:?}");
-        let tabs = lines[1].find(&tr("No open session")).expect("the empty tab bar");
-        let screen_divider = lines[1][..tabs]
+            .expect("the Actions box");
+        assert!(corner < actions, "the actions are not on the right of the sidebar: {first:?}");
+        let connect = lines[1].find(&tr("Connect")).expect("the Connect button");
+        let corner_column = first[..corner].chars().count();
+        let connect_column = lines[1][..connect].chars().count();
+        assert!(
+            corner_column < connect_column,
+            "the Connect button is not on the right of the sidebar: {:?}",
+            lines[1]
+        );
+        // The tab bar sits below the actions, to the right of the sidebar.
+        let tabs_line = lines
+            .iter()
+            .find(|line| line.contains(&tr("No open session")))
+            .expect("the empty tab bar");
+        let tabs = tabs_line.find(&tr("No open session")).expect("the empty tab bar");
+        let screen_divider = tabs_line[..tabs]
             .rfind('│')
-            .expect("the sidebar's right border");
-        assert!(screen_divider < tabs, "the tab bar is not on the right of the sidebar: {:?}", lines[1]);
+            .expect("the pane's left border");
+        assert!(screen_divider < tabs, "the tab bar is not on the right of the sidebar: {tabs_line:?}");
+    }
+
+    #[test]
+    fn the_actions_and_terminals_are_bordered() {
+        let mut app = app();
+        let content = screen(&mut app, 80, 20);
+        let lines: Vec<&str> = content.lines().collect();
+        assert!(lines[0].contains(&tr("Actions")), "missing the Actions frame: {:?}", lines[0]);
+        let terminal = lines
+            .iter()
+            .find(|line| line.contains(&tr("Terminal")))
+            .expect("the Terminal frame");
+        assert!(terminal.contains('┌'), "the terminal frame is not drawn: {terminal:?}");
     }
 
     #[test]
@@ -1342,7 +1399,13 @@ mod tests {
         app.panes[0].active = 1;
         let terminal = drawing(&mut app, 80, 12);
         let buffer = terminal.backend().buffer();
-        let row = 1;
+        let row = app
+            .tab_hits
+            .iter()
+            .find(|hit| hit.pane == 0 && hit.tab == 0)
+            .expect("the first tab")
+            .area
+            .y;
         let column = |needle: &str| {
             let width = needle.chars().count() as u16;
             (0..80u16)
@@ -1438,7 +1501,10 @@ mod tests {
         // The selected tab ("shell") moves into the right pane.
         app.split(Split::SideBySide);
         let content = screen(&mut app, 80, 12);
-        let row = content.lines().nth(1).expect("the tab row");
+        let row = content
+            .lines()
+            .find(|line| line.contains("web") && line.contains("shell"))
+            .expect("the tab row");
         let web = row.find("web").expect("the left pane's tab");
         let shell = row.find("shell").expect("the right pane's tab");
         assert!(web < shell, "the panes are not side by side: {row:?}");
