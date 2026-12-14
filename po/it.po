@@ -10,6 +10,99 @@ msgstr ""
 "Content-Type: text/plain; charset=UTF-8\n"
 "Content-Transfer-Encoding: 8bit\n"
 
+msgid "Could not load the local configuration: {error}"
+msgstr "Impossibile caricare la configurazione locale: {error}"
+
+msgid "(closed)"
+msgstr "(chiusa)"
+
+msgid "The session is still running"
+msgstr "La sessione è ancora attiva"
+
+msgid "Could not open {name}: {error}"
+msgstr "Impossibile aprire {name}: {error}"
+
+msgid "Local terminal"
+msgstr "Terminale locale"
+
+msgid "Open at least two sessions to split the view"
+msgstr "Apri almeno due sessioni per dividere la vista"
+
+msgid "Configuration reloaded"
+msgstr "Configurazione ricaricata"
+
+msgid "Could not reload the configuration: {error}"
+msgstr "Impossibile ricaricare la configurazione: {error}"
+
+msgid "Connect"
+msgstr "Connetti"
+
+msgid "Reconnect"
+msgstr "Riconnetti"
+
+msgid "Split"
+msgstr "Dividi"
+
+msgid "Actions"
+msgstr "Azioni"
+
+msgid "Split top and bottom"
+msgstr "Dividi sopra e sotto"
+
+msgid "Split side by side"
+msgstr "Dividi affiancati"
+
+msgid "Merge panes"
+msgstr "Unisci i riquadri"
+
+msgid "Terminal"
+msgstr "Terminale"
+
+msgid "No open session"
+msgstr "Nessuna sessione aperta"
+
+msgid "Connections"
+msgstr "Connessioni"
+
+msgid "Select a connection and press Enter"
+msgstr "Seleziona una connessione e premi Invio"
+
+msgid "Arrows move · Enter open · h/l fold"
+msgstr "Frecce: sposta · Invio: apri · h/l: piega"
+
+msgid "{key} terminal"
+msgstr "{key}: terminale"
+
+msgid "{key} quit"
+msgstr "{key}: esci"
+
+msgid "{key} top/bottom"
+msgstr "{key}: sopra/sotto"
+
+msgid "{key} side by side"
+msgstr "{key}: affiancati"
+
+msgid "{key} merge"
+msgstr "{key}: unisci"
+
+msgid "{key} pane"
+msgstr "{key}: riquadro"
+
+msgid "{key} sidebar"
+msgstr "{key}: barra laterale"
+
+msgid "{key} local"
+msgstr "{key}: terminale locale"
+
+msgid "{key} split"
+msgstr "{key}: dividi"
+
+msgid "{key} next"
+msgstr "{key}: scheda successiva"
+
+msgid "{key} close"
+msgstr "{key}: chiudi"
+
 msgid "Text color"
 msgstr "Colore del testo"
 
@@ -202,9 +295,6 @@ msgstr "Ancora nessuna connessione"
 msgid "Use the + button to add a connection."
 msgstr "Usa il pulsante + per aggiungere una connessione."
 
-msgid "Connect"
-msgstr "Connetti"
-
 msgid "Reconnect the selected tab (Ctrl+N)"
 msgstr "Riconnetti la scheda selezionata (Ctrl+N)"
 
@@ -222,15 +312,6 @@ msgstr "Preferenze"
 
 msgid "Cluster: send input to several sessions"
 msgstr "Cluster: invia l'input a più sessioni"
-
-msgid "Split side by side"
-msgstr "Dividi affiancati"
-
-msgid "Split top and bottom"
-msgstr "Dividi sopra e sotto"
-
-msgid "Merge panes"
-msgstr "Unisci i riquadri"
 
 msgid "Split the terminal area"
 msgstr "Dividi l'area dei terminali"
@@ -255,9 +336,6 @@ msgstr "Duplica"
 
 msgid "Delete"
 msgstr "Elimina"
-
-msgid "Local terminal"
-msgstr "Terminale locale"
 
 msgid "Reconnecting…"
 msgstr "Riconnessione…"
@@ -316,9 +394,6 @@ msgstr "Righe di scorrimento"
 msgid "Terminal type (TERM)"
 msgstr "Tipo di terminale (TERM)"
 
-msgid "Terminal"
-msgstr "Terminale"
-
 msgid "Custom colors"
 msgstr "Colori personalizzati"
 
@@ -337,20 +412,11 @@ msgstr "Cerca aggiornamenti all'avvio"
 msgid "Updates"
 msgstr "Aggiornamenti"
 
-msgid "(closed)"
-msgstr "(chiusa)"
-
 msgid "This tab has no connection to reopen"
 msgstr "Questa scheda non ha connessioni da riaprire"
 
-msgid "The session is still running"
-msgstr "La sessione è ancora attiva"
-
 msgid "{title} (failed: {error})"
 msgstr "{title} (errore: {error})"
-
-msgid "Open at least two sessions to split the view"
-msgstr "Apri almeno due sessioni per dividere la vista"
 
 msgid "This tab is already closed"
 msgstr "Questa scheda è già chiusa"

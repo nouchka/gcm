@@ -49,6 +49,10 @@ It uses GTK 4, libadwaita and VTE (GTK 4 flavour).
 - Configuration in `~/.gcm/gcm.conf`, read and written in the original format.
   Existing files keep working, and the original Python code can read files
   written by this version.
+- A terminal application, `gcm-tui`, with the grouped list on the left, tabs
+  on top and the sessions embedded in the terminal. It shares the
+  configuration and the session logic with the GTK application and does not
+  need GTK.
 
 ## Command line
 
@@ -61,6 +65,95 @@ gcm -g prod -g staging     # several groups
 The group is found by its full path (case is ignored when only one group matches). When GCM
 is already running, the connections open in its window. An unknown group is reported on the
 standard error and in the window.
+
+## Terminal application
+
+`gcm-tui` is the same connection manager without GTK:
+
+```bash
+gcm-tui
+```
+
+The sidebar lists the groups and connections of `~/.gcm/gcm.conf` and runs the
+whole height of the window. On its right, a toolbar has the same main controls
+as the GUI header (Connect, Reconnect, Local terminal and the Split menu), then
+each pane has its own tabs and the active session runs in a real
+pseudo-terminal below them (ssh, telnet and local shells, with auto-login and
+the commands sent after login).
+
+A project can also carry its own `.gcm.conf` in the folder where `gcm-tui` is
+started (same format as `~/.gcm/gcm.conf`). The sidebar is then split in two:
+the user's configuration stays on top, and the project's connections and groups
+are shown below in a section titled with the folder name. Local connections
+opened from it start in that folder. For example, to add a `build` connection
+that runs `make build` in the project:
+
+```ini
+[host 1]
+group = build
+name = build
+type = local
+commands = make build
+```
+
+Its connections are reloaded with F5, as the user configuration.
+
+- Up/Down move in the sidebar, Enter opens a connection or folds a group,
+  h/l fold and unfold a group.
+- F6 switches between the sidebar and the terminal.
+- F7 splits the terminal area top and bottom, F8 side by side, F9 puts every
+  tab back in one pane. Splitting moves the selected tab into the new pane;
+  Alt+Left/Right (or Up/Down) give the keyboard to the other pane.
+- Ctrl+N reconnects the selected tab once its session has ended.
+- Ctrl+T opens a local terminal, in the folder of the current one when there
+  is one. Ctrl+W closes the tab, Ctrl+Tab and Ctrl+Shift+Tab cycle through the
+  tabs, Alt+1..9 selects one.
+- Shift+PageUp/PageDown scroll the session; typing goes back to the bottom.
+- The toolbar buttons, the footer shortcuts and the Split menu entries are
+  clickable. The mouse selects a row or a tab with a click, opens a connection
+  with a double click, gives the keyboard to the clicked pane and scrolls the
+  sidebar or the session with the wheel. Drag the border between the sidebar
+  and the panes, or the divider between split panes, to resize them; drag a
+  tab to reorder it or move it into the other pane. Hold Shift while dragging
+  to select text in the outer terminal, as with other full-screen terminals.
+- Ctrl+Q quits.
+
+Shortcuts can be changed in `~/.config/gcm/tui-keys.conf`, one per line
+(`action = Key[, Key...]`, or `none` to unbind). Actions: `quit`, `connect`,
+`reconnect`, `new-local`, `close-tab`, `next-tab`, `previous-tab`,
+`select-tab-1` to `select-tab-9`, `toggle-sidebar`, `reload`, `split` (top and
+bottom), `split-side-by-side`, `merge-panes`, `focus-previous-pane`,
+`focus-next-pane`.
+Keys are written like `Ctrl+T`, `Alt+1` or `Shift+F3`. Both files are reloaded
+with F5. A terminal or multiplexer that runs `gcm-tui` may catch its own
+shortcuts first: remap those keys here, and in Orca for instance set
+"Shortcuts in terminal" to "Terminal first" or change its conflicting
+shortcuts. For example:
+
+```
+# ~/.config/gcm/tui-keys.conf
+new-local = F2
+close-tab = F4
+next-tab = F3
+previous-tab = Shift+F3
+```
+
+The TUI only reads the configuration: add and edit connections with `gcm` or
+by hand. It does not support session logging yet.
+
+`make install` and the Debian package install both `gcm` and `gcm-tui`.
+To build only the terminal application, without GTK:
+
+```bash
+cargo build --release --no-default-features --features tui
+```
+
+Its package, `gcm-tui`, needs nothing but libc, so it installs on machines
+without GTK, libadwaita or VTE:
+
+```bash
+make deb-tui                          # build/gcm-tui_<version>_<arch>.deb
+```
 
 ## Not yet ported
 
@@ -111,6 +204,7 @@ make build
 sudo make install PREFIX=/usr/local   # also installs the translations
 make deb                              # build/gcm_<version>_<arch>.deb
                                       # (DEB_VERSION=<v> overrides the version)
+make deb-tui                          # same, terminal application only
 ```
 
 ## Compatibility notes

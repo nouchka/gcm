@@ -49,6 +49,7 @@ test:
   script:
     - rustup component add clippy
     - cargo clippy --all-targets -- -D warnings
+    - cargo clippy --no-default-features --features tui --all-targets -- -D warnings
     - make check
   rules:
     - if: $CI_PIPELINE_SOURCE == "merge_request_event"
