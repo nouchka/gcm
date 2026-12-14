@@ -22,6 +22,7 @@ pub struct PtySession {
     writer: Box<dyn Write + Send>,
     master: Box<dyn MasterPty + Send>,
     child: Box<dyn Child + Send + Sync>,
+    pid: Option<u32>,
     output: Receiver<Vec<u8>>,
     autologin: AutoLogin,
     commands: Vec<(Instant, String)>,
@@ -31,18 +32,31 @@ pub struct PtySession {
 }
 
 impl PtySession {
-    pub fn spawn(host: &Host, term: &str, scrollback: usize, rows: u16, cols: u16) -> io::Result<Self> {
+    /// Starts `host` in `dir` when it is given (a local shell); the other kinds
+    /// ignore it.
+    pub fn spawn(
+        host: &Host,
+        term: &str,
+        scrollback: usize,
+        rows: u16,
+        cols: u16,
+        dir: Option<&std::path::Path>,
+    ) -> io::Result<Self> {
         let argv = build_command(host);
         let program = argv.first().ok_or_else(|| io::Error::new(io::ErrorKind::InvalidInput, "empty command"))?;
         let mut command = CommandBuilder::new(program);
         command.args(&argv[1..]);
         command.env("TERM", term);
+        if let Some(dir) = dir {
+            command.cwd(dir);
+        }
 
         let pty = native_pty_system();
         let pair = pty
             .openpty(PtySize { rows, cols, pixel_width: 0, pixel_height: 0 })
             .map_err(other)?;
         let child = pair.slave.spawn_command(command).map_err(other)?;
+        let pid = child.process_id();
         drop(pair.slave);
         let mut reader = pair.master.try_clone_reader().map_err(other)?;
         let writer = pair.master.take_writer().map_err(other)?;
@@ -77,6 +91,7 @@ impl PtySession {
             writer,
             master: pair.master,
             child,
+            pid,
             output,
             autologin: AutoLogin::new(host.user.clone(), host.password.clone()),
             commands,
@@ -88,6 +103,16 @@ impl PtySession {
 
     pub fn screen(&self) -> &vt100::Screen {
         self.parser.screen()
+    }
+
+    /// Folder of the shell still running, read from the process. None when it
+    /// has ended or the process is not visible.
+    pub fn cwd(&self) -> Option<std::path::PathBuf> {
+        if !self.running {
+            return None;
+        }
+        let pid = self.pid?;
+        std::fs::read_link(format!("/proc/{pid}/cwd")).ok()
     }
 
     /// Moves the view up (`delta` < 0) or down in the scrollback.

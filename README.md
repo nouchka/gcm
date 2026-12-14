@@ -74,16 +74,17 @@ standard error and in the window.
 gcm-tui
 ```
 
-The sidebar lists the groups and connections of `~/.gcm/gcm.conf`, the tabs on
-top hold the open sessions, and the active session runs in a real
-pseudo-terminal below them (ssh, telnet and local shells, with auto-login and
-the commands sent after login).
+The sidebar lists the groups and connections of `~/.gcm/gcm.conf` and runs the
+whole height of the window. On its right, the tabs hold the open sessions and
+the active session runs in a real pseudo-terminal below them (ssh, telnet and
+local shells, with auto-login and the commands sent after login).
 
 - Up/Down move in the sidebar, Enter opens a connection or folds a group,
   h/l fold and unfold a group.
 - F6 switches between the sidebar and the terminal.
-- Ctrl+T opens a local terminal, Ctrl+W closes the tab, Ctrl+Tab and
-  Ctrl+Shift+Tab cycle through the tabs, Alt+1..9 selects one.
+- Ctrl+T opens a local terminal, in the folder of the current one when there
+  is one. Ctrl+W closes the tab, Ctrl+Tab and Ctrl+Shift+Tab cycle through the
+  tabs, Alt+1..9 selects one.
 - Shift+PageUp/PageDown scroll the session; typing goes back to the bottom.
 - Ctrl+Q quits.
 

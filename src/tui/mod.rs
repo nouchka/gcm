@@ -1,5 +1,5 @@
-//! Terminal user interface: the connection tree on the left, one tab per
-//! session on top, and the active session's terminal below.
+//! Terminal user interface: the connection tree on the left, and on its right
+//! one tab per session above the active session's terminal.
 
 mod input;
 mod session;
@@ -34,6 +34,8 @@ struct Tab {
     title: String,
     session: session::PtySession,
     closed: bool,
+    /// Whether this tab is a shell on this machine, which has a folder.
+    local: bool,
 }
 
 struct App {
@@ -80,7 +82,7 @@ impl App {
             self.pump();
             let size = terminal.size()?;
             let rows = size.height.saturating_sub(2).max(1);
-            let cols = size.width.saturating_sub(sidebar_width(size.width)).max(1);
+            let cols = size.width.saturating_sub(sidebar_width(size.width) + 1).max(1);
             self.resize_sessions(rows, cols);
             self.sidebar.state.select(
                 if self.sidebar.rows.is_empty() { None } else { Some(self.sidebar.selected) },
@@ -237,6 +239,17 @@ impl App {
         });
     }
 
+    /// Folder in which a new local shell should start: the folder of the
+    /// selected local tab, else of the most recently opened local tab, else
+    /// the home folder. None when none of them is usable.
+    fn local_start_dir(&self) -> Option<PathBuf> {
+        let active = self.tabs.get(self.active).filter(|tab| tab.local).and_then(|tab| tab.session.cwd());
+        active
+            .or_else(|| self.tabs.iter().rev().filter(|tab| tab.local).find_map(|tab| tab.session.cwd()))
+            .or_else(|| std::env::var_os("HOME").map(PathBuf::from))
+            .filter(|dir| dir.is_dir())
+    }
+
     fn open_host_value(&mut self, host: Host) {
         let term = if host.term.trim().is_empty() {
             self.store.config.options.term_or_default()
@@ -245,9 +258,12 @@ impl App {
         };
         let scrollback = self.store.config.options.scrollback_or_default().max(100) as usize;
         let (rows, cols) = self.term_size;
-        match session::PtySession::spawn(&host, &term, scrollback, rows.max(1), cols.max(1)) {
+        let local = host.kind == LOCAL_KIND;
+        let start_dir = if local { self.local_start_dir() } else { None };
+        match session::PtySession::spawn(&host, &term, scrollback, rows.max(1), cols.max(1), start_dir.as_deref())
+        {
             Ok(session) => {
-                self.tabs.push(Tab { title: host.name.clone(), session, closed: false });
+                self.tabs.push(Tab { title: host.name.clone(), session, closed: false, local });
                 self.active = self.tabs.len() - 1;
                 self.focus = Focus::Terminal;
                 self.status = None;
@@ -298,22 +314,21 @@ impl App {
 
     fn draw(&mut self, frame: &mut Frame) {
         let area = frame.area();
-        let chunks = Layout::vertical([
-            Constraint::Length(1),
-            Constraint::Min(1),
-            Constraint::Length(1),
-        ])
-        .split(area);
-
-        self.draw_tabs(frame, chunks[0]);
+        let rows = Layout::vertical([Constraint::Min(1), Constraint::Length(1)]).split(area);
+        // The sidebar spans the whole height; the tabs and the terminal are
+        // stacked on its right.
         let body = Layout::horizontal([
             Constraint::Length(sidebar_width(area.width)),
+            Constraint::Length(1),
             Constraint::Min(10),
         ])
-        .split(chunks[1]);
+        .split(rows[0]);
+        let right = Layout::vertical([Constraint::Length(1), Constraint::Min(1)]).split(body[2]);
+
         self.draw_sidebar(frame, body[0]);
-        self.draw_terminal(frame, body[1]);
-        self.draw_footer(frame, chunks[2]);
+        self.draw_tabs(frame, right[0]);
+        self.draw_terminal(frame, right[1]);
+        self.draw_footer(frame, rows[1]);
     }
 
     fn draw_tabs(&self, frame: &mut Frame, area: ratatui::layout::Rect) {
@@ -324,13 +339,25 @@ impl App {
             );
             return;
         }
-        let titles: Vec<Line> =
-            self.tabs.iter().map(|tab| Line::from(format!(" {} ", tab.title))).collect();
+        let titles: Vec<Line> = self
+            .tabs
+            .iter()
+            .enumerate()
+            .map(|(index, tab)| {
+                Line::from(vec![
+                    Span::styled(format!(" {} ", index + 1), Style::default().fg(Color::DarkGray)),
+                    Span::styled(format!("{} ", tab.title), Style::default().fg(Color::Gray)),
+                ])
+            })
+            .collect();
         let tabs = Tabs::new(titles)
             .select(self.active)
-            .divider("│")
+            .divider(Span::styled("│", Style::default().fg(Color::DarkGray)))
             .highlight_style(
-                Style::default().fg(Color::Cyan).add_modifier(Modifier::BOLD | Modifier::UNDERLINED),
+                Style::default()
+                    .fg(Color::Black)
+                    .bg(Color::Cyan)
+                    .add_modifier(Modifier::BOLD),
             );
         frame.render_widget(tabs, area);
     }
@@ -469,3 +496,80 @@ fn color(color: vt100::Color) -> Color {
         vt100::Color::Rgb(r, g, b) => Color::Rgb(r, g, b),
     }
 }
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+    use ratatui::backend::TestBackend;
+
+    fn app() -> App {
+        let dir = std::env::temp_dir().join(format!(
+            "gcm-tui-test-{}-{:?}",
+            std::process::id(),
+            std::thread::current().id()
+        ));
+        let store = Store::open(&dir).expect("a configuration");
+        App::new(dir, store)
+    }
+
+    fn drawing(app: &mut App, width: u16, height: u16) -> ratatui::Terminal<TestBackend> {
+        let mut terminal =
+            ratatui::Terminal::new(TestBackend::new(width, height)).expect("a test terminal");
+        terminal.draw(|frame| app.draw(frame)).expect("a frame");
+        terminal
+    }
+
+    fn screen(app: &mut App, width: u16, height: u16) -> String {
+        let terminal = drawing(app, width, height);
+        let buffer = terminal.backend().buffer();
+        (0..height)
+            .map(|y| (0..width).map(|x| buffer[(x, y)].symbol()).collect::<String>())
+            .collect::<Vec<_>>()
+            .join("\n")
+    }
+
+    fn local_tab(name: &str) -> Tab {
+        let host = Host { name: name.into(), kind: LOCAL_KIND.into(), ..Host::default() };
+        let session = session::PtySession::spawn(&host, "xterm-256color", 100, 10, 40, None)
+            .expect("a local shell");
+        Tab { title: host.name.clone(), session, closed: false, local: true }
+    }
+
+    #[test]
+    fn the_sidebar_starts_at_the_top_and_the_tabs_sit_on_its_right() {
+        let mut app = app();
+        let content = screen(&mut app, 80, 20);
+        let first = content.lines().next().expect("a first line");
+        // The sidebar's frame: it leaves no empty row above.
+        assert!(first.starts_with('┌'), "the sidebar does not start at the top: {first:?}");
+        assert!(first.contains("Connections"), "{first:?}");
+        // Its right side is taken by the tab bar, not by the sidebar.
+        let tabs = first.find(&tr("No open session")).expect("the empty tab bar");
+        let corner = first.find('┐').expect("the sidebar's right corner");
+        assert!(corner < tabs, "the tab bar is not on the right of the sidebar: {first:?}");
+    }
+
+    #[test]
+    fn the_selected_tab_stands_out() {
+        let mut app = app();
+        app.tabs = vec![local_tab("shell"), local_tab("web")];
+        app.active = 1;
+        let terminal = drawing(&mut app, 80, 12);
+        let buffer = terminal.backend().buffer();
+        let column = |needle: &str| {
+            let width = needle.chars().count() as u16;
+            (0..80u16)
+                .find(|&x| {
+                    let text: String =
+                        (x..x + width).map(|x| buffer[(x, 0)].symbol()).collect();
+                    text == needle
+                })
+                .unwrap_or_else(|| panic!("{needle:?} is not in the tab bar"))
+        };
+        let shell = column("shell");
+        let web = column("web");
+        assert_eq!(buffer[(web, 0)].bg, Color::Cyan, "the selected tab is not highlighted");
+        assert_eq!(buffer[(shell, 0)].bg, Color::Reset, "an unselected tab is highlighted");
+    }
+}
+
