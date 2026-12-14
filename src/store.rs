@@ -34,6 +34,13 @@ impl Store {
         self.dir.join(CONFIG_FILE_NAME)
     }
 
+    /// Loads another configuration file, such as a project's `.gcm.conf`,
+    /// with the same password key as the user's configuration.
+    pub fn load_config(&self, path: &Path) -> io::Result<Config> {
+        config::load(path, &self.material)
+            .map_err(|e| io::Error::new(io::ErrorKind::InvalidData, e.to_string()))
+    }
+
     /// Directory for session logs: `[options] log-path` when set (with a
     /// leading `~` expanded), else `<config dir>/logs`.
     pub fn log_dir(&self) -> PathBuf {

@@ -3,6 +3,7 @@
 
 mod input;
 mod keys;
+mod local;
 mod session;
 mod sidebar;
 
@@ -44,6 +45,8 @@ struct Tab {
     closed: bool,
     /// Whether this tab is a shell on this machine, which has a folder.
     local: bool,
+    /// Folder of a local shell opened from the project configuration.
+    work_dir: Option<PathBuf>,
 }
 
 /// Two panes: side by side, or one above the other.
@@ -100,6 +103,10 @@ enum Drag {
 struct App {
     conf_dir: PathBuf,
     keys_path: PathBuf,
+    /// Directory in which the terminal application was started.
+    launch_dir: Option<PathBuf>,
+    /// Index of the first connection added from `.gcm.conf`.
+    local_hosts_start: Option<usize>,
     store: Store,
     sidebar: sidebar::Sidebar,
     /// One pane, or two when the area is split.
@@ -144,19 +151,27 @@ pub fn run() -> io::Result<()> {
         ratatui::restore();
         return Err(error);
     }
-    let result = App::new(conf_dir, keys_path, store).run(&mut terminal);
+    let launch_dir = std::env::current_dir().ok();
+    let result = App::new(conf_dir, keys_path, store, launch_dir).run(&mut terminal);
     let _ = execute!(io::stdout(), DisableMouseCapture);
     ratatui::restore();
     result
 }
 
 impl App {
-    fn new(conf_dir: PathBuf, keys_path: PathBuf, store: Store) -> Self {
+    fn new(
+        conf_dir: PathBuf,
+        keys_path: PathBuf,
+        store: Store,
+        launch_dir: Option<PathBuf>,
+    ) -> Self {
         let sidebar = sidebar::Sidebar::new(&store.config);
         let keys = Keymap::load(&keys_path);
-        App {
+        let mut app = App {
             conf_dir,
             keys_path,
+            launch_dir,
+            local_hosts_start: None,
             store,
             sidebar,
             panes: [Pane::default(), Pane::default()],
@@ -183,7 +198,30 @@ impl App {
             split_menu: false,
             last_click: None,
             status: None,
+        };
+        if let Err(error) = app.load_local() {
+            app.status = Some(tr_args("Could not load the local configuration: {error}", &[("error", &error)]));
         }
+        app.sidebar.rebuild(&app.store.config);
+        app
+    }
+
+    /// Loads `.gcm.conf` from the launch directory, when there is one, and adds
+    /// its connections under the `local` group of the current configuration.
+    fn load_local(&mut self) -> Result<(), String> {
+        self.local_hosts_start = None;
+        let Some(dir) = self.launch_dir.clone() else { return Ok(()) };
+        let path = dir.join(local::FILE_NAME);
+        if !path.exists() {
+            return Ok(());
+        }
+        let local = self.store.load_config(&path).map_err(|error| error.to_string())?;
+        let start = self.store.config.hosts.len();
+        local::merge(&mut self.store.config, local);
+        if self.store.config.hosts.len() > start {
+            self.local_hosts_start = Some(start);
+        }
+        Ok(())
     }
 
     fn run(mut self, terminal: &mut Terminal) -> io::Result<()> {
@@ -556,7 +594,11 @@ impl App {
 
     fn open_host(&mut self, index: usize) {
         let Some(host) = self.store.config.hosts.get(index).cloned() else { return };
-        self.open_host_value(self.store.config.expanded_host(&host));
+        let project_dir = self
+            .local_hosts_start
+            .filter(|start| index >= *start)
+            .and_then(|_| self.launch_dir.clone());
+        self.open_host_value(self.store.config.expanded_host(&host), project_dir);
     }
 
     /// Connects the connection selected in the sidebar, as the GUI's Connect button.
@@ -584,7 +626,12 @@ impl App {
         };
         let scrollback = self.store.config.options.scrollback_or_default().max(100) as usize;
         let (rows, cols) = self.term_size[index];
-        let start_dir = if local { self.local_start_dir() } else { None };
+        let work_dir = tab.work_dir.clone().filter(|dir| dir.is_dir());
+        let start_dir = if local {
+            work_dir.clone().or_else(|| self.local_start_dir())
+        } else {
+            None
+        };
         let name = host.name.clone();
         match session::PtySession::spawn(
             &host,
@@ -612,11 +659,14 @@ impl App {
     }
 
     fn open_local(&mut self) {
-        self.open_host_value(Host {
-            name: tr("Local terminal"),
-            kind: LOCAL_KIND.to_owned(),
-            ..Host::default()
-        });
+        self.open_host_value(
+            Host {
+                name: tr("Local terminal"),
+                kind: LOCAL_KIND.to_owned(),
+                ..Host::default()
+            },
+            None,
+        );
     }
 
     /// Folder in which a new local shell should start: the folder of the
@@ -638,7 +688,7 @@ impl App {
             .filter(|dir| dir.is_dir())
     }
 
-    fn open_host_value(&mut self, host: Host) {
+    fn open_host_value(&mut self, host: Host, project_dir: Option<PathBuf>) {
         let term = if host.term.trim().is_empty() {
             self.store.config.options.term_or_default()
         } else {
@@ -648,7 +698,12 @@ impl App {
         let index = self.focused_pane();
         let (rows, cols) = self.term_size[index];
         let local = host.kind == LOCAL_KIND;
-        let start_dir = if local { self.local_start_dir() } else { None };
+        let project_dir = project_dir.filter(|dir| dir.is_dir());
+        let start_dir = if local {
+            project_dir.clone().or_else(|| self.local_start_dir())
+        } else {
+            None
+        };
         let name = host.name.clone();
         match session::PtySession::spawn(&host, &term, scrollback, rows.max(1), cols.max(1), start_dir.as_deref())
         {
@@ -660,6 +715,7 @@ impl App {
                     session,
                     closed: false,
                     local,
+                    work_dir: if local { project_dir } else { None },
                 });
                 pane.active = pane.tabs.len() - 1;
                 self.focus = Focus::Terminal;
@@ -760,8 +816,12 @@ impl App {
         match Store::open(&self.conf_dir) {
             Ok(store) => {
                 self.store = store;
+                let local_error = self.load_local().err();
                 self.sidebar.rebuild(&self.store.config);
-                self.status = Some(tr("Configuration reloaded"));
+                self.status = Some(match local_error {
+                    Some(error) => tr_args("Could not load the local configuration: {error}", &[("error", &error)]),
+                    None => tr("Configuration reloaded"),
+                });
             }
             Err(e) => {
                 self.status =
@@ -1311,7 +1371,7 @@ mod tests {
         ));
         let keys_path = dir.join(keys::FILE_NAME);
         let store = Store::open(&dir).expect("a configuration");
-        App::new(dir, keys_path, store)
+        App::new(dir, keys_path, store, None)
     }
 
     fn drawing(app: &mut App, width: u16, height: u16) -> ratatui::Terminal<TestBackend> {
@@ -1340,6 +1400,7 @@ mod tests {
             session,
             closed: false,
             local: true,
+            work_dir: None,
         }
     }
 
@@ -1492,6 +1553,62 @@ mod tests {
         app.handle_key(KeyEvent::new(KeyCode::F(10), KeyModifiers::NONE));
         assert!(app.quit);
         std::fs::remove_file(&app.keys_path).unwrap();
+    }
+
+    #[test]
+    fn a_project_config_is_loaded_under_local_from_the_launch_directory() {
+        let root = std::env::temp_dir().join(format!(
+            "gcm-tui-local-test-{}-{:?}",
+            std::process::id(),
+            std::thread::current().id()
+        ));
+        let _ = std::fs::remove_dir_all(&root);
+        let conf_dir = root.join("home/.gcm");
+        let project = root.join("project");
+        std::fs::create_dir_all(&conf_dir).unwrap();
+        std::fs::create_dir_all(&project).unwrap();
+        std::fs::write(
+            conf_dir.join(crate::config::CONFIG_FILE_NAME),
+            "[options]\nversion = 1\nterm = xterm-256color\n\n[host 1]\ngroup = home\nname = server\ntype = ssh\n",
+        )
+        .unwrap();
+        std::fs::write(
+            project.join(local::FILE_NAME),
+            "[host 1]\ngroup = build\nname = build\ntype = local\ncommands = make build\n",
+        )
+        .unwrap();
+
+        let keys_path = root.join(keys::FILE_NAME);
+        let store = Store::open(&conf_dir).expect("a configuration");
+        let mut app = App::new(conf_dir, keys_path, store, Some(project.clone()));
+
+        let labels: Vec<String> =
+            app.sidebar.rows.iter().map(|row| row.label.clone()).collect();
+        assert_eq!(labels, ["home", "server", "local", "build", "build"]);
+        assert_eq!(app.local_hosts_start, Some(1));
+        let build = app
+            .sidebar
+            .rows
+            .iter()
+            .find(|row| row.label == "build" && matches!(row.kind, NodeKind::Host(_)))
+            .expect("the local build connection");
+        let NodeKind::Host(index) = build.kind else { unreachable!() };
+        assert_eq!(app.store.config.hosts[index].commands, "make build");
+
+        app.open_host(index);
+        let tab = app.panes[0].tabs.last().expect("the build tab");
+        assert_eq!(tab.work_dir.as_deref(), Some(project.as_path()));
+        let mut cwd = None;
+        for _ in 0..50 {
+            cwd = tab.session.cwd();
+            if cwd.as_deref() == Some(project.as_path()) {
+                break;
+            }
+            std::thread::sleep(std::time::Duration::from_millis(20));
+        }
+        assert_eq!(cwd.as_deref(), Some(project.as_path()));
+        drop(app);
+        let _ = std::fs::remove_dir_all(&root);
     }
 
     #[test]

@@ -6,123 +6,127 @@ msgstr ""
 "Content-Transfer-Encoding: 8bit\n"
 "Language: \n"
 
-#: src/tui/mod.rs:216 src/ui/terminal_tab.rs:126
+#: src/tui/mod.rs:203 src/tui/mod.rs:823
+msgid "Could not load the local configuration: {error}"
+msgstr ""
+
+#: src/tui/mod.rs:253 src/ui/terminal_tab.rs:126
 msgid "(closed)"
 msgstr ""
 
-#: src/tui/mod.rs:575 src/ui/terminal_tab.rs:182
+#: src/tui/mod.rs:616 src/ui/terminal_tab.rs:182
 msgid "The session is still running"
 msgstr ""
 
-#: src/tui/mod.rs:606 src/tui/mod.rs:669
+#: src/tui/mod.rs:652 src/tui/mod.rs:726
 msgid "Could not open {name}: {error}"
 msgstr ""
 
-#: src/tui/mod.rs:616 src/tui/mod.rs:857 src/ui/mod.rs:325
+#: src/tui/mod.rs:663 src/tui/mod.rs:918 src/ui/mod.rs:325
 msgid "Local terminal"
 msgstr ""
 
-#: src/tui/mod.rs:710 src/ui/workspace.rs:122 src/ui/workspace.rs:182
+#: src/tui/mod.rs:767 src/ui/workspace.rs:122 src/ui/workspace.rs:182
 msgid "Open at least two sessions to split the view"
 msgstr ""
 
-#: src/tui/mod.rs:764
+#: src/tui/mod.rs:824
 msgid "Configuration reloaded"
 msgstr ""
 
-#: src/tui/mod.rs:768
+#: src/tui/mod.rs:829
 msgid "Could not reload the configuration: {error}"
 msgstr ""
 
-#: src/tui/mod.rs:855 src/ui/mod.rs:115
+#: src/tui/mod.rs:916 src/ui/mod.rs:115
 msgid "Connect"
 msgstr ""
 
-#: src/tui/mod.rs:856
+#: src/tui/mod.rs:917
 msgid "Reconnect"
 msgstr ""
 
-#: src/tui/mod.rs:858
+#: src/tui/mod.rs:919
 msgid "Split"
 msgstr ""
 
-#: src/tui/mod.rs:861
+#: src/tui/mod.rs:922
 msgid "Actions"
 msgstr ""
 
-#: src/tui/mod.rs:899 src/ui/mod.rs:142
+#: src/tui/mod.rs:960 src/ui/mod.rs:142
 msgid "Split top and bottom"
 msgstr ""
 
-#: src/tui/mod.rs:900 src/ui/mod.rs:141
+#: src/tui/mod.rs:961 src/ui/mod.rs:141
 msgid "Split side by side"
 msgstr ""
 
-#: src/tui/mod.rs:901 src/ui/mod.rs:143
+#: src/tui/mod.rs:962 src/ui/mod.rs:143
 msgid "Merge panes"
 msgstr ""
 
-#: src/tui/mod.rs:955 src/ui/preferences.rs:42
+#: src/tui/mod.rs:1016 src/ui/preferences.rs:42
 msgid "Terminal"
 msgstr ""
 
-#: src/tui/mod.rs:985
+#: src/tui/mod.rs:1046
 msgid "No open session"
 msgstr ""
 
-#: src/tui/mod.rs:1076
+#: src/tui/mod.rs:1137
 msgid "Connections"
 msgstr ""
 
-#: src/tui/mod.rs:1086
+#: src/tui/mod.rs:1147
 msgid "Select a connection and press Enter"
 msgstr ""
 
-#: src/tui/mod.rs:1113
+#: src/tui/mod.rs:1174
 msgid "Arrows move · Enter open · h/l fold"
 msgstr ""
 
-#: src/tui/mod.rs:1116
+#: src/tui/mod.rs:1177
 msgid "{key} terminal"
 msgstr ""
 
-#: src/tui/mod.rs:1121 src/tui/mod.rs:1152 src/tui/mod.rs:1184
+#: src/tui/mod.rs:1182 src/tui/mod.rs:1213 src/tui/mod.rs:1245
 msgid "{key} quit"
 msgstr ""
 
-#: src/tui/mod.rs:1128
+#: src/tui/mod.rs:1189
 msgid "{key} top/bottom"
 msgstr ""
 
-#: src/tui/mod.rs:1133
+#: src/tui/mod.rs:1194
 msgid "{key} side by side"
 msgstr ""
 
-#: src/tui/mod.rs:1138
+#: src/tui/mod.rs:1199
 msgid "{key} merge"
 msgstr ""
 
-#: src/tui/mod.rs:1147
+#: src/tui/mod.rs:1208
 msgid "{key} pane"
 msgstr ""
 
-#: src/tui/mod.rs:1159
+#: src/tui/mod.rs:1220
 msgid "{key} sidebar"
 msgstr ""
 
-#: src/tui/mod.rs:1164
+#: src/tui/mod.rs:1225
 msgid "{key} local"
 msgstr ""
 
-#: src/tui/mod.rs:1169
+#: src/tui/mod.rs:1230
 msgid "{key} split"
 msgstr ""
 
-#: src/tui/mod.rs:1174
+#: src/tui/mod.rs:1235
 msgid "{key} next"
 msgstr ""
 
-#: src/tui/mod.rs:1179
+#: src/tui/mod.rs:1240
 msgid "{key} close"
 msgstr ""
 

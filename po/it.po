@@ -10,6 +10,9 @@ msgstr ""
 "Content-Type: text/plain; charset=UTF-8\n"
 "Content-Transfer-Encoding: 8bit\n"
 
+msgid "Could not load the local configuration: {error}"
+msgstr "Impossibile caricare la configurazione locale: {error}"
+
 msgid "(closed)"
 msgstr "(chiusa)"
 
