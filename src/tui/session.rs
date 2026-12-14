@@ -115,7 +115,7 @@ impl PtySession {
         std::fs::read_link(format!("/proc/{pid}/cwd")).ok()
     }
 
-    /// Moves the view up (`delta` < 0) or down in the scrollback.
+    /// Moves the view up (`delta` > 0) or down in the scrollback.
     pub fn scroll(&mut self, delta: isize) {
         let current = self.parser.screen().scrollback() as isize;
         self.parser.set_scrollback((current + delta).max(0) as usize);

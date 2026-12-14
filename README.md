@@ -89,6 +89,10 @@ local shells, with auto-login and the commands sent after login).
   is one. Ctrl+W closes the tab, Ctrl+Tab and Ctrl+Shift+Tab cycle through the
   tabs, Alt+1..9 selects one.
 - Shift+PageUp/PageDown scroll the session; typing goes back to the bottom.
+- The mouse selects a row or a tab with a click, opens a connection with a
+  double click, gives the keyboard to the clicked pane and scrolls the sidebar
+  or the session with the wheel. Hold Shift while dragging to select text in
+  the outer terminal, as with other full-screen terminals.
 - Ctrl+Q quits.
 
 Shortcuts can be changed in `~/.config/gcm/tui-keys.conf`, one per line

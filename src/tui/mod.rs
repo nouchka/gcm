@@ -8,10 +8,14 @@ mod sidebar;
 
 use std::io;
 use std::path::PathBuf;
-use std::time::Duration;
+use std::time::{Duration, Instant};
 
-use crossterm::event::{self, Event, KeyCode, KeyEvent, KeyEventKind, KeyModifiers};
-use ratatui::layout::{Alignment, Constraint, Layout};
+use crossterm::event::{
+    self, DisableMouseCapture, EnableMouseCapture, Event, KeyCode, KeyEvent, KeyEventKind,
+    KeyModifiers, MouseButton, MouseEvent, MouseEventKind,
+};
+use crossterm::execute;
+use ratatui::layout::{Alignment, Constraint, Layout, Rect};
 use ratatui::style::{Color, Modifier, Style};
 use ratatui::text::{Line, Span};
 use ratatui::widgets::{Block, List, ListItem, Paragraph, Tabs};
@@ -53,6 +57,13 @@ struct Pane {
     active: usize,
 }
 
+#[derive(Debug, Clone, Copy)]
+struct TabHit {
+    pane: usize,
+    tab: usize,
+    area: Rect,
+}
+
 struct App {
     conf_dir: PathBuf,
     keys_path: PathBuf,
@@ -68,6 +79,11 @@ struct App {
     quit: bool,
     /// Size of each pane's terminal, as last drawn, in rows and columns.
     term_size: [(u16, u16); 2],
+    /// Areas of the last frame, for mouse hit testing.
+    sidebar_area: Option<Rect>,
+    pane_areas: [Option<Rect>; 2],
+    tab_hits: Vec<TabHit>,
+    last_click: Option<(Instant, u16, u16)>,
     status: Option<String>,
 }
 
@@ -77,7 +93,12 @@ pub fn run() -> io::Result<()> {
     let keys_path = keys::default_path().unwrap_or_else(|| conf_dir.join(keys::FILE_NAME));
     let store = Store::open(&conf_dir).map_err(io::Error::other)?;
     let mut terminal = ratatui::try_init()?;
+    if let Err(error) = execute!(io::stdout(), EnableMouseCapture) {
+        ratatui::restore();
+        return Err(error);
+    }
     let result = App::new(conf_dir, keys_path, store).run(&mut terminal);
+    let _ = execute!(io::stdout(), DisableMouseCapture);
     ratatui::restore();
     result
 }
@@ -98,6 +119,10 @@ impl App {
             keys,
             quit: false,
             term_size: [(24, 80), (24, 80)],
+            sidebar_area: None,
+            pane_areas: [None, None],
+            tab_hits: Vec::new(),
+            last_click: None,
             status: None,
         }
     }
@@ -112,6 +137,7 @@ impl App {
             if event::poll(Duration::from_millis(50))? {
                 match event::read()? {
                     Event::Key(key) if key.kind != KeyEventKind::Release => self.handle_key(key),
+                    Event::Mouse(mouse) => self.handle_mouse(mouse),
                     Event::Resize(..) => {}
                     _ => {}
                 }
@@ -203,6 +229,90 @@ impl App {
         }
     }
 
+    fn handle_mouse(&mut self, mouse: MouseEvent) {
+        match mouse.kind {
+            MouseEventKind::Down(MouseButton::Left) => {
+                let now = Instant::now();
+                let double = self.last_click.is_some_and(|(at, column, row)| {
+                    column == mouse.column && row == mouse.row && now.duration_since(at) < Duration::from_millis(400)
+                });
+                self.last_click = Some((now, mouse.column, mouse.row));
+                self.click_at(mouse.column, mouse.row, double);
+            }
+            MouseEventKind::ScrollUp => self.scroll_at(mouse.column, mouse.row, 3),
+            MouseEventKind::ScrollDown => self.scroll_at(mouse.column, mouse.row, -3),
+            _ => {}
+        }
+    }
+
+    fn click_at(&mut self, column: u16, row: u16, double: bool) {
+        if let Some(area) = self.sidebar_area {
+            if contains(area, column, row)
+                && column > area.x
+                && column + 1 < area.x.saturating_add(area.width)
+                && row > area.y
+                && row + 1 < area.y.saturating_add(area.height)
+            {
+                let index = self.sidebar.state.offset() + (row - area.y - 1) as usize;
+                if index < self.sidebar.rows.len() {
+                    self.sidebar.selected = index;
+                    self.focus = Focus::Sidebar;
+                    self.status = None;
+                    if double {
+                        self.activate();
+                    }
+                }
+                return;
+            }
+        }
+        if let Some(hit) = self
+            .tab_hits
+            .iter()
+            .find(|hit| contains(hit.area, column, row))
+            .copied()
+        {
+            self.pane = hit.pane;
+            self.panes[hit.pane].active = hit.tab;
+            self.focus = Focus::Terminal;
+            self.status = None;
+            return;
+        }
+        for index in 0..2 {
+            if index == 1 && self.split.is_none() {
+                continue;
+            }
+            let Some(area) = self.pane_areas[index] else { continue };
+            if contains(area, column, row) {
+                self.pane = index;
+                self.focus = Focus::Terminal;
+                self.status = None;
+                return;
+            }
+        }
+    }
+
+    fn scroll_at(&mut self, column: u16, row: u16, delta: isize) {
+        if let Some(area) = self.sidebar_area {
+            if contains(area, column, row) {
+                self.sidebar.move_selection(-delta);
+                return;
+            }
+        }
+        for index in 0..2 {
+            if index == 1 && self.split.is_none() {
+                continue;
+            }
+            let Some(area) = self.pane_areas[index] else { continue };
+            if contains(area, column, row) {
+                let pane = &mut self.panes[index];
+                if let Some(tab) = pane.tabs.get_mut(pane.active) {
+                    tab.session.scroll(delta);
+                }
+                return;
+            }
+        }
+    }
+
     fn handle_sidebar_key(&mut self, key: KeyEvent) {
         match key.code {
             KeyCode::Up => self.sidebar.move_selection(-1),
@@ -223,8 +333,8 @@ impl App {
         let pane = &mut self.panes[self.pane];
         if key.modifiers.contains(KeyModifiers::SHIFT) {
             let delta = match key.code {
-                KeyCode::PageUp => Some(-10),
-                KeyCode::PageDown => Some(10),
+                KeyCode::PageUp => Some(10),
+                KeyCode::PageDown => Some(-10),
                 _ => None,
             };
             if let Some(delta) = delta {
@@ -417,6 +527,9 @@ impl App {
 
     fn draw(&mut self, frame: &mut Frame) {
         let area = frame.area();
+        self.sidebar_area = None;
+        self.pane_areas = [None, None];
+        self.tab_hits.clear();
         let rows = Layout::vertical([Constraint::Min(1), Constraint::Length(1)]).split(area);
         // The sidebar spans the whole height; the panes are on its right.
         let body = Layout::horizontal([
@@ -459,28 +572,58 @@ impl App {
         self.term_size[index] = (rows, cols);
         self.draw_tabs(frame, index, parts[0]);
         self.draw_terminal(frame, index, parts[1]);
+        self.pane_areas[index] = Some(area);
     }
 
-    fn draw_tabs(&self, frame: &mut Frame, index: usize, area: ratatui::layout::Rect) {
-        let pane = &self.panes[index];
-        if pane.tabs.is_empty() {
-            frame.render_widget(
-                Paragraph::new(tr("No open session")).style(Style::default().fg(Color::DarkGray)),
-                area,
-            );
-            return;
+    fn draw_tabs(&mut self, frame: &mut Frame, index: usize, area: ratatui::layout::Rect) {
+        let (titles, active) = {
+            let pane = &self.panes[index];
+            if pane.tabs.is_empty() {
+                frame.render_widget(
+                    Paragraph::new(tr("No open session")).style(Style::default().fg(Color::DarkGray)),
+                    area,
+                );
+                return;
+            }
+            let titles: Vec<Line> = pane
+                .tabs
+                .iter()
+                .enumerate()
+                .map(|(tab_index, tab)| {
+                    Line::from(vec![
+                        Span::styled(format!(" {} ", tab_index + 1), Style::default().fg(Color::DarkGray)),
+                        Span::styled(format!("{} ", tab.title), Style::default().fg(Color::Gray)),
+                    ])
+                })
+                .collect();
+            (titles, pane.active)
+        };
+        let right = area.x.saturating_add(area.width);
+        let mut x = area.x;
+        for (tab_index, title) in titles.iter().enumerate() {
+            if x >= right {
+                break;
+            }
+            let start = x;
+            // `Tabs` pads each title with one space on both sides.
+            let title_start = x.saturating_add(1);
+            let title_width = title.width() as u16;
+            let mut end = title_start.saturating_add(title_width).saturating_add(1).min(right);
+            if tab_index + 1 < titles.len() {
+                end = end.min(right);
+            }
+            if end > start {
+                self.tab_hits.push(TabHit {
+                    pane: index,
+                    tab: tab_index,
+                    area: Rect::new(start, area.y, end - start, 1),
+                });
+            }
+            x = end;
+            if x < right && tab_index + 1 < titles.len() {
+                x = x.saturating_add(1); // divider
+            }
         }
-        let titles: Vec<Line> = pane
-            .tabs
-            .iter()
-            .enumerate()
-            .map(|(index, tab)| {
-                Line::from(vec![
-                    Span::styled(format!(" {} ", index + 1), Style::default().fg(Color::DarkGray)),
-                    Span::styled(format!("{} ", tab.title), Style::default().fg(Color::Gray)),
-                ])
-            })
-            .collect();
         // The other pane's tabs stay dim when it does not have the keyboard.
         let highlight = if index == self.pane {
             Style::default().fg(Color::Black).bg(Color::Cyan).add_modifier(Modifier::BOLD)
@@ -488,7 +631,7 @@ impl App {
             Style::default().fg(Color::White).bg(Color::DarkGray)
         };
         let tabs = Tabs::new(titles)
-            .select(pane.active)
+            .select(active)
             .divider(Span::styled("│", Style::default().fg(Color::DarkGray)))
             .highlight_style(highlight);
         frame.render_widget(tabs, area);
@@ -531,6 +674,7 @@ impl App {
             .block(Block::bordered().title(tr("Connections")).border_style(border))
             .highlight_style(Style::default().add_modifier(Modifier::REVERSED));
         frame.render_stateful_widget(list, area, &mut self.sidebar.state);
+        self.sidebar_area = Some(area);
     }
 
     fn draw_terminal(&self, frame: &mut Frame, index: usize, area: ratatui::layout::Rect) {
@@ -612,6 +756,13 @@ impl App {
             area,
         );
     }
+}
+
+fn contains(area: Rect, column: u16, row: u16) -> bool {
+    column >= area.x
+        && column < area.x.saturating_add(area.width)
+        && row >= area.y
+        && row < area.y.saturating_add(area.height)
 }
 
 fn sidebar_width(width: u16) -> u16 {
@@ -830,6 +981,143 @@ mod tests {
         let web = first.find("web").expect("the left pane's tab");
         let shell = first.find("shell").expect("the right pane's tab");
         assert!(web < shell, "the panes are not side by side: {first:?}");
+    }
+
+    fn click(app: &mut App, column: u16, row: u16) {
+        app.handle_mouse(MouseEvent {
+            kind: MouseEventKind::Down(MouseButton::Left),
+            column,
+            row,
+            modifiers: KeyModifiers::NONE,
+        });
+    }
+
+    fn click_center(app: &mut App, area: Rect) {
+        click(app, area.x + area.width / 2, area.y + area.height / 2);
+    }
+
+    #[test]
+    fn clicking_a_tab_selects_it_and_its_pane() {
+        let mut app = app();
+        app.panes[0].tabs = vec![local_tab("shell"), local_tab("web")];
+        app.split(Split::SideBySide);
+        drawing(&mut app, 100, 12);
+        assert_eq!(app.pane, 1, "splitting gives the keyboard to the new pane");
+        let left = app
+            .tab_hits
+            .iter()
+            .find(|hit| hit.pane == 0 && hit.tab == 0)
+            .copied()
+            .expect("the left pane's tab");
+        let right = app
+            .tab_hits
+            .iter()
+            .find(|hit| hit.pane == 1 && hit.tab == 0)
+            .copied()
+            .expect("the right pane's tab");
+        click_center(&mut app, left.area);
+        assert_eq!(app.pane, 0);
+        assert_eq!(app.focus, Focus::Terminal);
+        click_center(&mut app, right.area);
+        assert_eq!(app.pane, 1);
+        assert_eq!(app.focus, Focus::Terminal);
+    }
+
+    #[test]
+    fn clicking_a_sidebar_row_selects_it_and_a_double_click_opens_it() {
+        let mut app = app();
+        app.store.config.hosts = vec![
+            Host { name: "first".into(), kind: LOCAL_KIND.into(), ..Host::default() },
+            Host { name: "second".into(), kind: LOCAL_KIND.into(), ..Host::default() },
+        ];
+        app.sidebar = sidebar::Sidebar::new(&app.store.config);
+        drawing(&mut app, 80, 20);
+        let area = app.sidebar_area.expect("the sidebar was drawn");
+        let column = area.x + 2;
+        // The first row is under the top border, the second one just below it.
+        let row = area.y + 2;
+        click(&mut app, column, row);
+        assert_eq!(app.sidebar.selected, 1);
+        assert_eq!(app.focus, Focus::Sidebar);
+        assert!(app.panes[0].tabs.is_empty());
+        click(&mut app, column, row);
+        assert_eq!(app.panes[0].tabs.len(), 1);
+        assert_eq!(app.panes[0].tabs[0].title, "second");
+        assert_eq!(app.focus, Focus::Terminal);
+    }
+
+    #[test]
+    fn the_wheel_moves_in_the_sidebar_and_focuses_a_pane() {
+        let mut app = app();
+        app.store.config.hosts = vec![
+            Host { name: "first".into(), ..Host::default() },
+            Host { name: "second".into(), ..Host::default() },
+            Host { name: "third".into(), ..Host::default() },
+        ];
+        app.sidebar = sidebar::Sidebar::new(&app.store.config);
+        app.panes[0].tabs = vec![local_tab("shell"), local_tab("web")];
+        app.split(Split::SideBySide);
+        drawing(&mut app, 100, 12);
+        let area = app.sidebar_area.expect("the sidebar was drawn");
+        app.handle_mouse(MouseEvent {
+            kind: MouseEventKind::ScrollDown,
+            column: area.x + 2,
+            row: area.y + 2,
+            modifiers: KeyModifiers::NONE,
+        });
+        assert_eq!(app.sidebar.selected, 2);
+        app.handle_mouse(MouseEvent {
+            kind: MouseEventKind::ScrollUp,
+            column: area.x + 2,
+            row: area.y + 2,
+            modifiers: KeyModifiers::NONE,
+        });
+        assert_eq!(app.sidebar.selected, 0);
+        let left = app.pane_areas[0].expect("the left pane was drawn");
+        click_center(&mut app, left);
+        assert_eq!(app.focus, Focus::Terminal);
+        app.handle_mouse(MouseEvent {
+            kind: MouseEventKind::ScrollUp,
+            column: left.x + 2,
+            row: left.y + 2,
+            modifiers: KeyModifiers::NONE,
+        });
+        assert_eq!(app.pane, 0);
+    }
+
+    #[test]
+    fn the_wheel_scrolls_the_session() {
+        let mut app = app();
+        app.panes[0].tabs = vec![local_tab("shell")];
+        app.panes[0].tabs[0].session.send(b"seq 1 100\n");
+        let deadline = Instant::now() + Duration::from_secs(3);
+        while !app.panes[0].tabs[0]
+            .session
+            .screen()
+            .contents()
+            .lines()
+            .any(|line| line.trim() == "100")
+        {
+            app.panes[0].tabs[0].session.pump();
+            assert!(Instant::now() < deadline, "the shell did not print its output");
+            std::thread::sleep(Duration::from_millis(20));
+        }
+        drawing(&mut app, 80, 12);
+        let area = app.pane_areas[0].expect("the pane was drawn");
+        app.handle_mouse(MouseEvent {
+            kind: MouseEventKind::ScrollUp,
+            column: area.x + 2,
+            row: area.y + 2,
+            modifiers: KeyModifiers::NONE,
+        });
+        assert_eq!(app.panes[0].tabs[0].session.screen().scrollback(), 3);
+        app.handle_mouse(MouseEvent {
+            kind: MouseEventKind::ScrollDown,
+            column: area.x + 2,
+            row: area.y + 2,
+            modifiers: KeyModifiers::NONE,
+        });
+        assert_eq!(app.panes[0].tabs[0].session.screen().scrollback(), 0);
     }
 }
 
