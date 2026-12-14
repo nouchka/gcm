@@ -82,10 +82,11 @@ pseudo-terminal below them (ssh, telnet and local shells, with auto-login and
 the commands sent after login).
 
 A project can also carry its own `.gcm.conf` in the folder where `gcm-tui` is
-started (same format as `~/.gcm/gcm.conf`). Its connections and groups are
-added to the sidebar under a top-level `local` group, after the user's own
-entries, and local connections opened from it start in that folder. For
-example, to add a `build` connection that runs `make build` in the project:
+started (same format as `~/.gcm/gcm.conf`). The sidebar is then split in two:
+the user's configuration stays on top, and the project's connections and groups
+are shown below in a section titled with the folder name. Local connections
+opened from it start in that folder. For example, to add a `build` connection
+that runs `make build` in the project:
 
 ```ini
 [host 1]
