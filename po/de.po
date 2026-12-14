@@ -10,6 +10,33 @@ msgstr ""
 "Content-Type: text/plain; charset=UTF-8\n"
 "Content-Transfer-Encoding: 8bit\n"
 
+msgid "Local terminal"
+msgstr "Lokales Terminal"
+
+msgid "Could not open {name}: {error}"
+msgstr "{name} konnte nicht geöffnet werden: {error}"
+
+msgid "Configuration reloaded"
+msgstr "Konfiguration neu geladen"
+
+msgid "Could not reload the configuration: {error}"
+msgstr "Konfiguration konnte nicht neu geladen werden: {error}"
+
+msgid "No open session"
+msgstr "Keine offene Sitzung"
+
+msgid "Connections"
+msgstr "Verbindungen"
+
+msgid "Select a connection and press Enter"
+msgstr "Verbindung auswählen und Enter drücken"
+
+msgid "Arrows move · Enter open · h/l fold · F6 terminal · Ctrl+Q quit"
+msgstr "Pfeile: bewegen · Enter: öffnen · h/l: falten · F6: Terminal · Strg+Q: beenden"
+
+msgid "F6 sidebar · Ctrl+T local · Ctrl+Tab next · Ctrl+W close · Ctrl+Q quit"
+msgstr "F6: Seitenleiste · Strg+T: lokales Terminal · Strg+Tab: nächster Tab · Strg+W: schließen · Strg+Q: beenden"
+
 msgid "Text color"
 msgstr "Textfarbe"
 
@@ -255,9 +282,6 @@ msgstr "Duplizieren"
 
 msgid "Delete"
 msgstr "Löschen"
-
-msgid "Local terminal"
-msgstr "Lokales Terminal"
 
 msgid "Reconnecting…"
 msgstr "Verbindung wird wiederhergestellt…"

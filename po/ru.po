@@ -10,6 +10,33 @@ msgstr ""
 "Content-Type: text/plain; charset=UTF-8\n"
 "Content-Transfer-Encoding: 8bit\n"
 
+msgid "Local terminal"
+msgstr "Локальный терминал"
+
+msgid "Could not open {name}: {error}"
+msgstr "Не удалось открыть {name}: {error}"
+
+msgid "Configuration reloaded"
+msgstr "Конфигурация перезагружена"
+
+msgid "Could not reload the configuration: {error}"
+msgstr "Не удалось перезагрузить конфигурацию: {error}"
+
+msgid "No open session"
+msgstr "Нет открытых сеансов"
+
+msgid "Connections"
+msgstr "Подключения"
+
+msgid "Select a connection and press Enter"
+msgstr "Выберите подключение и нажмите Enter"
+
+msgid "Arrows move · Enter open · h/l fold · F6 terminal · Ctrl+Q quit"
+msgstr "Стрелки: выбор · Enter: открыть · h/l: свернуть · F6: терминал · Ctrl+Q: выход"
+
+msgid "F6 sidebar · Ctrl+T local · Ctrl+Tab next · Ctrl+W close · Ctrl+Q quit"
+msgstr "F6: боковая панель · Ctrl+T: локальный терминал · Ctrl+Tab: следующая вкладка · Ctrl+W: закрыть · Ctrl+Q: выход"
+
 msgid "Text color"
 msgstr "Цвет текста"
 
@@ -255,9 +282,6 @@ msgstr "Дублировать"
 
 msgid "Delete"
 msgstr "Удалить"
-
-msgid "Local terminal"
-msgstr "Локальный терминал"
 
 msgid "Reconnecting…"
 msgstr "Переподключение…"
