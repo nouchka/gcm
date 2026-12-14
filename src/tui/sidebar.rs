@@ -3,7 +3,11 @@
 
 use std::collections::HashSet;
 
-use ratatui::widgets::ListState;
+use ratatui::layout::Rect;
+use ratatui::style::{Color, Modifier, Style};
+use ratatui::text::{Line, Span};
+use ratatui::widgets::{Block, List, ListItem, ListState};
+use ratatui::Frame;
 
 use crate::config::Config;
 use crate::hosts::{normalize_group, NodeKind, TreeRow};
@@ -44,6 +48,41 @@ impl Sidebar {
             }
         }
         self.clamp();
+    }
+
+    /// Draws this tree inside a bordered list, highlighting the active row.
+    pub fn draw(&mut self, frame: &mut Frame, area: Rect, title: &str, border: Style) {
+        let items: Vec<ListItem> = self
+            .rows
+            .iter()
+            .map(|row| {
+                let indent = "  ".repeat(row.depth);
+                match row.kind {
+                    NodeKind::Group => {
+                        let arrow = if self.is_folded(&row.path) { "▸" } else { "▾" };
+                        ListItem::new(Line::from(vec![
+                            Span::raw(indent),
+                            Span::styled(format!("{arrow} "), Style::default().fg(Color::Cyan)),
+                            Span::styled(row.label.clone(), Style::default().add_modifier(Modifier::BOLD)),
+                            Span::styled(
+                                format!(" ({})", row.count),
+                                Style::default().fg(Color::DarkGray),
+                            ),
+                        ]))
+                    }
+                    NodeKind::Host(_) => ListItem::new(Line::from(vec![
+                        Span::raw(indent),
+                        Span::raw("  "),
+                        Span::raw(row.label.clone()),
+                    ])),
+                }
+            })
+            .collect();
+        self.state.select(if self.rows.is_empty() { None } else { Some(self.selected) });
+        let list = List::new(items)
+            .block(Block::bordered().title(title).border_style(border))
+            .highlight_style(Style::default().add_modifier(Modifier::REVERSED));
+        frame.render_stateful_widget(list, area, &mut self.state);
     }
 
     pub fn selected_row(&self) -> Option<&TreeRow> {

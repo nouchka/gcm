@@ -19,10 +19,10 @@ use crossterm::execute;
 use ratatui::layout::{Alignment, Constraint, Layout, Rect};
 use ratatui::style::{Color, Modifier, Style};
 use ratatui::text::{Line, Span};
-use ratatui::widgets::{Block, Clear, List, ListItem, Paragraph, Tabs};
+use ratatui::widgets::{Block, Clear, Paragraph, Tabs};
 use ratatui::Frame;
 
-use crate::config::{self, Host};
+use crate::config::{self, Config, Host};
 use crate::hosts::NodeKind;
 use crate::i18n::{tr, tr_args};
 use crate::session::LOCAL_KIND;
@@ -35,6 +35,31 @@ type Terminal = ratatui::DefaultTerminal;
 enum Focus {
     Sidebar,
     Terminal,
+}
+
+/// The two parts of the sidebar: the user's configuration and the project's.
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+enum SidebarSection {
+    User,
+    Project,
+}
+
+impl SidebarSection {
+    fn from_index(index: usize) -> Self {
+        if index == 0 {
+            SidebarSection::User
+        } else {
+            SidebarSection::Project
+        }
+    }
+}
+
+struct Project {
+    dir: PathBuf,
+    /// Folder name shown as the title of the project's sidebar section.
+    name: String,
+    config: Config,
+    sidebar: sidebar::Sidebar,
 }
 
 struct Tab {
@@ -90,6 +115,7 @@ struct FooterHit {
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 enum Drag {
     ResizeSidebar,
+    ResizeSidebarSplit,
     ResizePane,
     Tab {
         pane: usize,
@@ -105,10 +131,14 @@ struct App {
     keys_path: PathBuf,
     /// Directory in which the terminal application was started.
     launch_dir: Option<PathBuf>,
-    /// Index of the first connection added from `.gcm.conf`.
-    local_hosts_start: Option<usize>,
     store: Store,
     sidebar: sidebar::Sidebar,
+    /// Configuration read from `.gcm.conf` in the launch directory.
+    project: Option<Project>,
+    /// Sidebar part that receives keyboard input and the highlight.
+    sidebar_section: SidebarSection,
+    /// Share of the sidebar height given to the user's configuration.
+    sidebar_split_ratio: f32,
     /// One pane, or two when the area is split.
     panes: [Pane; 2],
     /// The pane that has the keyboard.
@@ -125,8 +155,9 @@ struct App {
     /// Size of each pane's terminal, as last drawn, in rows and columns.
     term_size: [(u16, u16); 2],
     /// Areas of the last frame, for mouse hit testing.
-    sidebar_area: Option<Rect>,
+    sidebar_areas: [Option<Rect>; 2],
     sidebar_divider: Option<Rect>,
+    sidebar_split_area: Option<Rect>,
     body_area: Option<Rect>,
     workspace_area: Option<Rect>,
     divider_area: Option<Rect>,
@@ -171,9 +202,11 @@ impl App {
             conf_dir,
             keys_path,
             launch_dir,
-            local_hosts_start: None,
             store,
             sidebar,
+            project: None,
+            sidebar_section: SidebarSection::User,
+            sidebar_split_ratio: 0.5,
             panes: [Pane::default(), Pane::default()],
             pane: 0,
             split: None,
@@ -184,8 +217,9 @@ impl App {
             keys,
             quit: false,
             term_size: [(24, 80), (24, 80)],
-            sidebar_area: None,
+            sidebar_areas: [None, None],
             sidebar_divider: None,
+            sidebar_split_area: None,
             body_area: None,
             workspace_area: None,
             divider_area: None,
@@ -206,30 +240,31 @@ impl App {
         app
     }
 
-    /// Loads `.gcm.conf` from the launch directory, when there is one, and adds
-    /// its connections under the `local` group of the current configuration.
+    /// Loads `.gcm.conf` from the launch directory, when there is one, for the
+    /// bottom part of the sidebar.
     fn load_local(&mut self) -> Result<(), String> {
-        self.local_hosts_start = None;
+        self.project = None;
+        if self.sidebar_section == SidebarSection::Project {
+            self.sidebar_section = SidebarSection::User;
+        }
         let Some(dir) = self.launch_dir.clone() else { return Ok(()) };
         let path = dir.join(local::FILE_NAME);
         if !path.exists() {
             return Ok(());
         }
-        let local = self.store.load_config(&path).map_err(|error| error.to_string())?;
-        let start = self.store.config.hosts.len();
-        local::merge(&mut self.store.config, local);
-        if self.store.config.hosts.len() > start {
-            self.local_hosts_start = Some(start);
+        let config = self.store.load_config(&path).map_err(|error| error.to_string())?;
+        if config.hosts.is_empty() {
+            return Ok(());
         }
+        let sidebar = sidebar::Sidebar::new(&config);
+        let name = local::folder_name(&dir);
+        self.project = Some(Project { dir, name, config, sidebar });
         Ok(())
     }
 
     fn run(mut self, terminal: &mut Terminal) -> io::Result<()> {
         loop {
             self.pump();
-            self.sidebar.state.select(
-                if self.sidebar.rows.is_empty() { None } else { Some(self.sidebar.selected) },
-            );
             terminal.draw(|frame| self.draw(frame))?;
             if event::poll(Duration::from_millis(50))? {
                 match event::read()? {
@@ -362,22 +397,42 @@ impl App {
                 return;
             }
         }
+        if let Some(divider) = self.sidebar_split_area {
+            if contains(divider, column, row) {
+                self.drag = Some(Drag::ResizeSidebarSplit);
+                return;
+            }
+        }
         if let Some(divider) = self.divider_area {
             if near_divider(divider, column, row) {
                 self.drag = Some(Drag::ResizePane);
                 return;
             }
         }
-        if let Some(area) = self.sidebar_area {
+        for index in 0..2 {
+            if index == 1 && self.project.is_none() {
+                continue;
+            }
+            let Some(area) = self.sidebar_areas[index] else { continue };
             if contains(area, column, row)
                 && column > area.x
                 && column + 1 < area.x.saturating_add(area.width)
                 && row > area.y
                 && row + 1 < area.y.saturating_add(area.height)
             {
-                let index = self.sidebar.state.offset() + (row - area.y - 1) as usize;
-                if index < self.sidebar.rows.len() {
-                    self.sidebar.selected = index;
+                let section = SidebarSection::from_index(index);
+                let row_index = (row - area.y - 1) as usize;
+                let mut selected = None;
+                {
+                    let sidebar = self.sidebar_mut(section);
+                    let target = sidebar.state.offset() + row_index;
+                    if target < sidebar.rows.len() {
+                        sidebar.selected = target;
+                        selected = Some(());
+                    }
+                }
+                if selected.is_some() {
+                    self.sidebar_section = section;
                     self.focus = Focus::Sidebar;
                     self.status = None;
                     if double {
@@ -428,6 +483,20 @@ impl App {
                     let min = 10.min(max).max(1);
                     let desired = column.saturating_sub(body.x).clamp(min, max);
                     self.sidebar_cols = Some(desired);
+                }
+            }
+            Some(Drag::ResizeSidebarSplit) => {
+                if let (Some(top), Some(bottom)) = (self.sidebar_areas[0], self.sidebar_areas[1]) {
+                    let available = top
+                        .height
+                        .saturating_add(1)
+                        .saturating_add(bottom.height)
+                        .saturating_sub(1);
+                    if available > 1 {
+                        let position = row.saturating_sub(top.y).min(available);
+                        self.sidebar_split_ratio =
+                            (f32::from(position) / f32::from(available)).clamp(0.1, 0.9);
+                    }
                 }
             }
             Some(Drag::ResizePane) => {
@@ -516,9 +585,15 @@ impl App {
     }
 
     fn scroll_at(&mut self, column: u16, row: u16, delta: isize) {
-        if let Some(area) = self.sidebar_area {
+        for index in 0..2 {
+            if index == 1 && self.project.is_none() {
+                continue;
+            }
+            let Some(area) = self.sidebar_areas[index] else { continue };
             if contains(area, column, row) {
-                self.sidebar.move_selection(-delta);
+                let section = SidebarSection::from_index(index);
+                self.sidebar_section = section;
+                self.sidebar_mut(section).move_selection(-delta);
                 return;
             }
         }
@@ -537,17 +612,66 @@ impl App {
         }
     }
 
+    fn sidebar_for(&self, section: SidebarSection) -> &sidebar::Sidebar {
+        match section {
+            SidebarSection::Project => match &self.project {
+                Some(project) => &project.sidebar,
+                None => &self.sidebar,
+            },
+            SidebarSection::User => &self.sidebar,
+        }
+    }
+
+    fn sidebar_mut(&mut self, section: SidebarSection) -> &mut sidebar::Sidebar {
+        match section {
+            SidebarSection::Project => match self.project.as_mut() {
+                Some(project) => &mut project.sidebar,
+                None => &mut self.sidebar,
+            },
+            SidebarSection::User => &mut self.sidebar,
+        }
+    }
+
+    fn active_sidebar_mut(&mut self) -> &mut sidebar::Sidebar {
+        let section = self.sidebar_section;
+        self.sidebar_mut(section)
+    }
+
+    /// Moves within the active sidebar section, crossing into the other one
+    /// when going past its end.
+    fn move_sidebar_selection(&mut self, delta: isize) {
+        if delta == 1 && self.sidebar_section == SidebarSection::User {
+            let at_end = self.sidebar.rows.is_empty()
+                || self.sidebar.selected + 1 >= self.sidebar.rows.len();
+            if at_end && self.project.is_some() {
+                self.sidebar_section = SidebarSection::Project;
+                if let Some(project) = self.project.as_mut() {
+                    project.sidebar.select_first();
+                }
+                return;
+            }
+        } else if delta == -1 && self.sidebar_section == SidebarSection::Project {
+            let at_start = self.project.as_ref().is_some_and(|p| p.sidebar.selected == 0);
+            if at_start {
+                self.sidebar_section = SidebarSection::User;
+                self.sidebar.select_last();
+                return;
+            }
+        }
+        self.active_sidebar_mut().move_selection(delta);
+    }
+
     fn handle_sidebar_key(&mut self, key: KeyEvent) {
         match key.code {
-            KeyCode::Up => self.sidebar.move_selection(-1),
-            KeyCode::Down => self.sidebar.move_selection(1),
-            KeyCode::PageUp => self.sidebar.move_selection(-10),
-            KeyCode::PageDown => self.sidebar.move_selection(10),
-            KeyCode::Home => self.sidebar.select_first(),
-            KeyCode::End => self.sidebar.select_last(),
+            KeyCode::Up => self.move_sidebar_selection(-1),
+            KeyCode::Down => self.move_sidebar_selection(1),
+            KeyCode::PageUp => self.active_sidebar_mut().move_selection(-10),
+            KeyCode::PageDown => self.active_sidebar_mut().move_selection(10),
+            KeyCode::Home => self.active_sidebar_mut().select_first(),
+            KeyCode::End => self.active_sidebar_mut().select_last(),
             KeyCode::Enter => self.activate(),
-            KeyCode::Right | KeyCode::Char('l') => self.sidebar.fold_selected(false),
-            KeyCode::Left | KeyCode::Char('h') => self.sidebar.fold_selected(true),
+            KeyCode::Right | KeyCode::Char('l') => self.active_sidebar_mut().fold_selected(false),
+            KeyCode::Left | KeyCode::Char('h') => self.active_sidebar_mut().fold_selected(true),
             KeyCode::Tab if !self.panes[self.pane].tabs.is_empty() => self.focus = Focus::Terminal,
             _ => {}
         }
@@ -585,27 +709,40 @@ impl App {
     }
 
     fn activate(&mut self) {
-        let Some(row) = self.sidebar.selected_row().cloned() else { return };
+        let section = self.sidebar_section;
+        let Some(row) = self.sidebar_for(section).selected_row().cloned() else { return };
         match row.kind {
-            NodeKind::Group => self.sidebar.toggle(&row.path),
-            NodeKind::Host(index) => self.open_host(index),
+            NodeKind::Group => self.sidebar_mut(section).toggle(&row.path),
+            NodeKind::Host(index) => match section {
+                SidebarSection::User => self.open_host(index),
+                SidebarSection::Project => self.open_project_host(index),
+            },
         }
     }
 
     fn open_host(&mut self, index: usize) {
         let Some(host) = self.store.config.hosts.get(index).cloned() else { return };
-        let project_dir = self
-            .local_hosts_start
-            .filter(|start| index >= *start)
-            .and_then(|_| self.launch_dir.clone());
-        self.open_host_value(self.store.config.expanded_host(&host), project_dir);
+        self.open_host_value(self.store.config.expanded_host(&host), None);
+    }
+
+    /// Opens a connection of the project's `.gcm.conf`, in its folder.
+    fn open_project_host(&mut self, index: usize) {
+        let Some(project) = self.project.as_ref() else { return };
+        let Some(host) = project.config.hosts.get(index).cloned() else { return };
+        let host = project.config.expanded_host(&host);
+        let dir = project.dir.clone();
+        self.open_host_value(host, Some(dir));
     }
 
     /// Connects the connection selected in the sidebar, as the GUI's Connect button.
     fn connect_selected(&mut self) {
-        let Some(row) = self.sidebar.selected_row().cloned() else { return };
+        let section = self.sidebar_section;
+        let Some(row) = self.sidebar_for(section).selected_row().cloned() else { return };
         if let NodeKind::Host(index) = row.kind {
-            self.open_host(index);
+            match section {
+                SidebarSection::User => self.open_host(index),
+                SidebarSection::Project => self.open_project_host(index),
+            }
         }
     }
 
@@ -832,8 +969,9 @@ impl App {
 
     fn draw(&mut self, frame: &mut Frame) {
         let area = frame.area();
-        self.sidebar_area = None;
+        self.sidebar_areas = [None, None];
         self.sidebar_divider = None;
+        self.sidebar_split_area = None;
         self.body_area = None;
         self.workspace_area = None;
         self.divider_area = None;
@@ -1100,43 +1238,58 @@ impl App {
     }
 
     fn draw_sidebar(&mut self, frame: &mut Frame, area: ratatui::layout::Rect) {
-        let items: Vec<ListItem> = self
-            .sidebar
-            .rows
-            .iter()
-            .map(|row| {
-                let indent = "  ".repeat(row.depth);
-                match row.kind {
-                    NodeKind::Group => {
-                        let arrow = if self.sidebar.is_folded(&row.path) { "▸" } else { "▾" };
-                        ListItem::new(Line::from(vec![
-                            Span::raw(indent),
-                            Span::styled(format!("{arrow} "), Style::default().fg(Color::Cyan)),
-                            Span::styled(row.label.clone(), Style::default().add_modifier(Modifier::BOLD)),
-                            Span::styled(
-                                format!(" ({})", row.count),
-                                Style::default().fg(Color::DarkGray),
-                            ),
-                        ]))
-                    }
-                    NodeKind::Host(_) => ListItem::new(Line::from(vec![
-                        Span::raw(indent),
-                        Span::raw("  "),
-                        Span::raw(row.label.clone()),
-                    ])),
-                }
-            })
-            .collect();
+        let has_project = self.project.is_some();
+        if has_project && area.height >= 3 {
+            let available = area.height.saturating_sub(1);
+            let top = ((f32::from(available) * self.sidebar_split_ratio).round() as u16)
+                .clamp(1.min(available), available.saturating_sub(1).max(1.min(available)));
+            let halves = Layout::vertical([
+                Constraint::Length(top),
+                Constraint::Length(1),
+                Constraint::Min(1),
+            ])
+            .split(area);
+            self.sidebar_split_area = Some(halves[1]);
+            let user_border = if self.focus == Focus::Sidebar
+                && self.sidebar_section == SidebarSection::User
+            {
+                Color::Cyan
+            } else {
+                Color::DarkGray
+            };
+            self.sidebar.draw(
+                frame,
+                halves[0],
+                &tr("Connections"),
+                Style::default().fg(user_border),
+            );
+            self.sidebar_areas[0] = Some(halves[0]);
+            let project_border = if self.focus == Focus::Sidebar
+                && self.sidebar_section == SidebarSection::Project
+            {
+                Color::Cyan
+            } else {
+                Color::DarkGray
+            };
+            if let Some(project) = self.project.as_mut() {
+                let title = project.name.clone();
+                project.sidebar.draw(
+                    frame,
+                    halves[2],
+                    &title,
+                    Style::default().fg(project_border),
+                );
+            }
+            self.sidebar_areas[1] = Some(halves[2]);
+            return;
+        }
         let border = if self.focus == Focus::Sidebar {
-            Style::default().fg(Color::Cyan)
+            Color::Cyan
         } else {
-            Style::default().fg(Color::DarkGray)
+            Color::DarkGray
         };
-        let list = List::new(items)
-            .block(Block::bordered().title(tr("Connections")).border_style(border))
-            .highlight_style(Style::default().add_modifier(Modifier::REVERSED));
-        frame.render_stateful_widget(list, area, &mut self.sidebar.state);
-        self.sidebar_area = Some(area);
+        self.sidebar.draw(frame, area, &tr("Connections"), Style::default().fg(border));
+        self.sidebar_areas[0] = Some(area);
     }
 
     fn draw_terminal(&self, frame: &mut Frame, index: usize, area: ratatui::layout::Rect) {
@@ -1404,6 +1557,34 @@ mod tests {
         }
     }
 
+    fn app_with_project(project_name: &str) -> (App, PathBuf, PathBuf) {
+        let root = std::env::temp_dir().join(format!(
+            "gcm-tui-project-test-{}-{:?}-{project_name}",
+            std::process::id(),
+            std::thread::current().id()
+        ));
+        let _ = std::fs::remove_dir_all(&root);
+        let conf_dir = root.join("home/.gcm");
+        let project = root.join(project_name);
+        std::fs::create_dir_all(&conf_dir).unwrap();
+        std::fs::create_dir_all(&project).unwrap();
+        std::fs::write(
+            conf_dir.join(crate::config::CONFIG_FILE_NAME),
+            "[options]\nversion = 1\nterm = xterm-256color\n\n[host 1]\ngroup = home\nname = server\ntype = ssh\n",
+        )
+        .unwrap();
+        std::fs::write(
+            project.join(local::FILE_NAME),
+            "[host 1]\ngroup = build\nname = build\ntype = local\ncommands = make build\n",
+        )
+        .unwrap();
+
+        let keys_path = root.join(keys::FILE_NAME);
+        let store = Store::open(&conf_dir).expect("a configuration");
+        let app = App::new(conf_dir, keys_path, store, Some(project.clone()));
+        (app, root, project)
+    }
+
     #[test]
     fn the_sidebar_starts_at_the_top_and_the_tabs_sit_on_its_right() {
         let mut app = app();
@@ -1556,57 +1737,80 @@ mod tests {
     }
 
     #[test]
-    fn a_project_config_is_loaded_under_local_from_the_launch_directory() {
-        let root = std::env::temp_dir().join(format!(
-            "gcm-tui-local-test-{}-{:?}",
-            std::process::id(),
-            std::thread::current().id()
-        ));
-        let _ = std::fs::remove_dir_all(&root);
-        let conf_dir = root.join("home/.gcm");
-        let project = root.join("project");
-        std::fs::create_dir_all(&conf_dir).unwrap();
-        std::fs::create_dir_all(&project).unwrap();
-        std::fs::write(
-            conf_dir.join(crate::config::CONFIG_FILE_NAME),
-            "[options]\nversion = 1\nterm = xterm-256color\n\n[host 1]\ngroup = home\nname = server\ntype = ssh\n",
-        )
-        .unwrap();
-        std::fs::write(
-            project.join(local::FILE_NAME),
-            "[host 1]\ngroup = build\nname = build\ntype = local\ncommands = make build\n",
-        )
-        .unwrap();
-
-        let keys_path = root.join(keys::FILE_NAME);
-        let store = Store::open(&conf_dir).expect("a configuration");
-        let mut app = App::new(conf_dir, keys_path, store, Some(project.clone()));
+    fn a_project_config_is_loaded_in_a_section_named_after_its_folder() {
+        let (mut app, root, project_dir) = app_with_project("project");
 
         let labels: Vec<String> =
             app.sidebar.rows.iter().map(|row| row.label.clone()).collect();
-        assert_eq!(labels, ["home", "server", "local", "build", "build"]);
-        assert_eq!(app.local_hosts_start, Some(1));
-        let build = app
+        assert_eq!(labels, ["home", "server"]);
+        let project = app.project.as_ref().expect("the project section");
+        assert_eq!(project.name, "project");
+        let labels: Vec<String> =
+            project.sidebar.rows.iter().map(|row| row.label.clone()).collect();
+        assert_eq!(labels, ["build", "build"]);
+        let build = project
             .sidebar
             .rows
             .iter()
             .find(|row| row.label == "build" && matches!(row.kind, NodeKind::Host(_)))
             .expect("the local build connection");
         let NodeKind::Host(index) = build.kind else { unreachable!() };
-        assert_eq!(app.store.config.hosts[index].commands, "make build");
+        assert_eq!(project.config.hosts[index].commands, "make build");
 
-        app.open_host(index);
+        app.open_project_host(index);
         let tab = app.panes[0].tabs.last().expect("the build tab");
-        assert_eq!(tab.work_dir.as_deref(), Some(project.as_path()));
+        assert_eq!(tab.work_dir.as_deref(), Some(project_dir.as_path()));
         let mut cwd = None;
         for _ in 0..50 {
             cwd = tab.session.cwd();
-            if cwd.as_deref() == Some(project.as_path()) {
+            if cwd.as_deref() == Some(project_dir.as_path()) {
                 break;
             }
             std::thread::sleep(std::time::Duration::from_millis(20));
         }
-        assert_eq!(cwd.as_deref(), Some(project.as_path()));
+        assert_eq!(cwd.as_deref(), Some(project_dir.as_path()));
+        drop(app);
+        let _ = std::fs::remove_dir_all(&root);
+    }
+
+    #[test]
+    fn the_sidebar_is_split_into_the_user_and_project_parts() {
+        let (mut app, root, project_dir) = app_with_project("monprojet");
+        let content = screen(&mut app, 100, 24);
+        let lines: Vec<&str> = content.lines().collect();
+        let top_title = lines
+            .iter()
+            .position(|line| line.contains(&tr("Connections")))
+            .expect("the user section");
+        let project_title = lines
+            .iter()
+            .position(|line| line.contains("monprojet"))
+            .expect("the project section");
+        assert!(top_title < project_title, "the project section is not below: {content}");
+        let top = app.sidebar_areas[0].expect("the user sidebar");
+        let bottom = app.sidebar_areas[1].expect("the project sidebar");
+        assert!(top.y < bottom.y);
+        assert!(app.sidebar_split_area.is_some());
+
+        // Keyboard moves through the top section then into the bottom one.
+        app.handle_key(KeyEvent::new(KeyCode::Down, KeyModifiers::NONE));
+        assert_eq!(app.sidebar.selected, 1);
+        app.handle_key(KeyEvent::new(KeyCode::Down, KeyModifiers::NONE));
+        assert_eq!(app.sidebar_section, SidebarSection::Project);
+        assert_eq!(
+            app.project.as_ref().unwrap().sidebar.selected_row().map(|row| row.label.as_str()),
+            Some("build")
+        );
+
+        // Double-clicking the build connection opens it in the project folder.
+        let column = bottom.x + 2;
+        let row = bottom.y + 2;
+        click(&mut app, column, row);
+        click(&mut app, column, row);
+        let tab = app.panes[0].tabs.last().expect("the build tab");
+        assert_eq!(tab.title, "build");
+        assert_eq!(tab.work_dir.as_deref(), Some(project_dir.as_path()));
+        assert_eq!(app.focus, Focus::Terminal);
         drop(app);
         let _ = std::fs::remove_dir_all(&root);
     }
@@ -1676,7 +1880,7 @@ mod tests {
         ];
         app.sidebar = sidebar::Sidebar::new(&app.store.config);
         drawing(&mut app, 80, 20);
-        let area = app.sidebar_area.expect("the sidebar was drawn");
+        let area = app.sidebar_areas[0].expect("the sidebar was drawn");
         let column = area.x + 2;
         // The first row is under the top border, the second one just below it.
         let row = area.y + 2;
@@ -1702,7 +1906,7 @@ mod tests {
         app.panes[0].tabs = vec![local_tab("shell"), local_tab("web")];
         app.split(Split::SideBySide);
         drawing(&mut app, 100, 12);
-        let area = app.sidebar_area.expect("the sidebar was drawn");
+        let area = app.sidebar_areas[0].expect("the sidebar was drawn");
         app.handle_mouse(MouseEvent {
             kind: MouseEventKind::ScrollDown,
             column: area.x + 2,
