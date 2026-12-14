@@ -10,11 +10,17 @@ msgstr ""
 "Content-Type: text/plain; charset=UTF-8\n"
 "Content-Transfer-Encoding: 8bit\n"
 
+msgid "(closed)"
+msgstr "(닫힘)"
+
 msgid "Local terminal"
 msgstr "로컬 터미널"
 
 msgid "Could not open {name}: {error}"
 msgstr "{name}을(를) 열 수 없습니다: {error}"
+
+msgid "Open at least two sessions to split the view"
+msgstr "화면을 나누려면 세션을 두 개 이상 여세요"
 
 msgid "Configuration reloaded"
 msgstr "설정을 다시 불러왔습니다"
@@ -34,8 +40,11 @@ msgstr "연결을 선택하고 Enter를 누르세요"
 msgid "Arrows move · Enter open · h/l fold · F6 terminal · Ctrl+Q quit"
 msgstr "화살표: 이동 · Enter: 열기 · h/l: 접기 · F6: 터미널 · Ctrl+Q: 종료"
 
-msgid "F6 sidebar · Ctrl+T local · Ctrl+Tab next · Ctrl+W close · Ctrl+Q quit"
-msgstr "F6: 사이드바 · Ctrl+T: 로컬 터미널 · Ctrl+Tab: 다음 탭 · Ctrl+W: 닫기 · Ctrl+Q: 종료"
+msgid "F7/F8 orientation · F9 merge · Alt+arrows pane · Ctrl+Q quit"
+msgstr "F7/F8: 방향 · F9: 합치기 · Alt+화살표: 분할 창 · Ctrl+Q: 종료"
+
+msgid "F6 sidebar · Ctrl+T local · F7 split · Ctrl+Tab next · Ctrl+W close · Ctrl+Q quit"
+msgstr "F6: 사이드바 · Ctrl+T: 로컬 터미널 · F7: 화면 나누기 · Ctrl+Tab: 다음 탭 · Ctrl+W: 닫기 · Ctrl+Q: 종료"
 
 msgid "Text color"
 msgstr "글자색"
@@ -361,9 +370,6 @@ msgstr "시작 시 업데이트 확인"
 msgid "Updates"
 msgstr "업데이트"
 
-msgid "(closed)"
-msgstr "(닫힘)"
-
 msgid "This tab has no connection to reopen"
 msgstr "이 탭에는 다시 열 연결이 없습니다"
 
@@ -372,9 +378,6 @@ msgstr "세션이 아직 실행 중입니다"
 
 msgid "{title} (failed: {error})"
 msgstr "{title} (실패: {error})"
-
-msgid "Open at least two sessions to split the view"
-msgstr "화면을 나누려면 세션을 두 개 이상 여세요"
 
 msgid "This tab is already closed"
 msgstr "이 탭은 이미 닫혔습니다"

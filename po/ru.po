@@ -10,11 +10,17 @@ msgstr ""
 "Content-Type: text/plain; charset=UTF-8\n"
 "Content-Transfer-Encoding: 8bit\n"
 
+msgid "(closed)"
+msgstr "(закрыта)"
+
 msgid "Local terminal"
 msgstr "Локальный терминал"
 
 msgid "Could not open {name}: {error}"
 msgstr "Не удалось открыть {name}: {error}"
+
+msgid "Open at least two sessions to split the view"
+msgstr "Откройте не менее двух сеансов, чтобы разделить вид"
 
 msgid "Configuration reloaded"
 msgstr "Конфигурация перезагружена"
@@ -34,8 +40,11 @@ msgstr "Выберите подключение и нажмите Enter"
 msgid "Arrows move · Enter open · h/l fold · F6 terminal · Ctrl+Q quit"
 msgstr "Стрелки: выбор · Enter: открыть · h/l: свернуть · F6: терминал · Ctrl+Q: выход"
 
-msgid "F6 sidebar · Ctrl+T local · Ctrl+Tab next · Ctrl+W close · Ctrl+Q quit"
-msgstr "F6: боковая панель · Ctrl+T: локальный терминал · Ctrl+Tab: следующая вкладка · Ctrl+W: закрыть · Ctrl+Q: выход"
+msgid "F7/F8 orientation · F9 merge · Alt+arrows pane · Ctrl+Q quit"
+msgstr "F7/F8: расположение · F9: объединить · Alt+стрелки: панель · Ctrl+Q: выход"
+
+msgid "F6 sidebar · Ctrl+T local · F7 split · Ctrl+Tab next · Ctrl+W close · Ctrl+Q quit"
+msgstr "F6: боковая панель · Ctrl+T: локальный терминал · F7: разделить · Ctrl+Tab: следующая вкладка · Ctrl+W: закрыть · Ctrl+Q: выход"
 
 msgid "Text color"
 msgstr "Цвет текста"
@@ -361,9 +370,6 @@ msgstr "Проверять обновления при запуске"
 msgid "Updates"
 msgstr "Обновления"
 
-msgid "(closed)"
-msgstr "(закрыта)"
-
 msgid "This tab has no connection to reopen"
 msgstr "У этой вкладки нет подключения для повторного открытия"
 
@@ -372,9 +378,6 @@ msgstr "Сеанс всё ещё работает"
 
 msgid "{title} (failed: {error})"
 msgstr "{title} (ошибка: {error})"
-
-msgid "Open at least two sessions to split the view"
-msgstr "Откройте не менее двух сеансов, чтобы разделить вид"
 
 msgid "This tab is already closed"
 msgstr "Эта вкладка уже закрыта"

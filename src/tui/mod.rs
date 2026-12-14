@@ -1,5 +1,5 @@
-//! Terminal user interface: the connection tree on the left, and on its right
-//! one tab per session above the active session's terminal.
+//! Terminal user interface: the connection tree on the left and, on its right,
+//! one or two panes, each with its tabs above the active session's terminal.
 
 mod input;
 mod session;
@@ -38,16 +38,32 @@ struct Tab {
     local: bool,
 }
 
+/// Two panes: side by side, or one above the other.
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+enum Split {
+    SideBySide,
+    Stacked,
+}
+
+#[derive(Default)]
+struct Pane {
+    tabs: Vec<Tab>,
+    active: usize,
+}
+
 struct App {
     conf_dir: PathBuf,
     store: Store,
     sidebar: sidebar::Sidebar,
-    tabs: Vec<Tab>,
-    active: usize,
+    /// One pane, or two when the area is split.
+    panes: [Pane; 2],
+    /// The pane that has the keyboard.
+    pane: usize,
+    split: Option<Split>,
     focus: Focus,
     quit: bool,
-    /// Size of the terminal area, in rows and columns.
-    term_size: (u16, u16),
+    /// Size of each pane's terminal, as last drawn, in rows and columns.
+    term_size: [(u16, u16); 2],
     status: Option<String>,
 }
 
@@ -68,11 +84,12 @@ impl App {
             conf_dir,
             store,
             sidebar,
-            tabs: Vec::new(),
-            active: 0,
+            panes: [Pane::default(), Pane::default()],
+            pane: 0,
+            split: None,
             focus: Focus::Sidebar,
             quit: false,
-            term_size: (24, 80),
+            term_size: [(24, 80), (24, 80)],
             status: None,
         }
     }
@@ -80,10 +97,6 @@ impl App {
     fn run(mut self, terminal: &mut Terminal) -> io::Result<()> {
         loop {
             self.pump();
-            let size = terminal.size()?;
-            let rows = size.height.saturating_sub(2).max(1);
-            let cols = size.width.saturating_sub(sidebar_width(size.width) + 1).max(1);
-            self.resize_sessions(rows, cols);
             self.sidebar.state.select(
                 if self.sidebar.rows.is_empty() { None } else { Some(self.sidebar.selected) },
             );
@@ -102,22 +115,14 @@ impl App {
     }
 
     fn pump(&mut self) {
-        for tab in &mut self.tabs {
-            tab.session.pump();
-            if !tab.session.running && !tab.closed {
-                tab.closed = true;
-                tab.title = format!("{} {}", tab.title, tr("(closed)"));
+        for pane in &mut self.panes {
+            for tab in &mut pane.tabs {
+                tab.session.pump();
+                if !tab.session.running && !tab.closed {
+                    tab.closed = true;
+                    tab.title = format!("{} {}", tab.title, tr("(closed)"));
+                }
             }
-        }
-    }
-
-    fn resize_sessions(&mut self, rows: u16, cols: u16) {
-        if (rows, cols) == self.term_size {
-            return;
-        }
-        self.term_size = (rows, cols);
-        for tab in &mut self.tabs {
-            tab.session.resize(rows, cols);
         }
     }
 
@@ -149,10 +154,19 @@ impl App {
             }
             KeyCode::Char(c @ '1'..='9') if alt => {
                 let index = c.to_digit(10).unwrap_or(1) as usize - 1;
-                if index < self.tabs.len() {
-                    self.active = index;
+                let pane = &mut self.panes[self.pane];
+                if index < pane.tabs.len() {
+                    pane.active = index;
                     self.focus = Focus::Terminal;
                 }
+                return;
+            }
+            KeyCode::Left | KeyCode::Up if alt => {
+                self.focus_pane(-1);
+                return;
+            }
+            KeyCode::Right | KeyCode::Down if alt => {
+                self.focus_pane(1);
                 return;
             }
             KeyCode::F(5) => {
@@ -161,6 +175,18 @@ impl App {
             }
             KeyCode::F(6) => {
                 self.toggle_focus();
+                return;
+            }
+            KeyCode::F(7) => {
+                self.split(Split::SideBySide);
+                return;
+            }
+            KeyCode::F(8) => {
+                self.split(Split::Stacked);
+                return;
+            }
+            KeyCode::F(9) => {
+                self.unsplit();
                 return;
             }
             _ => {}
@@ -183,12 +209,13 @@ impl App {
             KeyCode::Enter => self.activate(),
             KeyCode::Right | KeyCode::Char('l') => self.sidebar.fold_selected(false),
             KeyCode::Left | KeyCode::Char('h') => self.sidebar.fold_selected(true),
-            KeyCode::Tab if !self.tabs.is_empty() => self.focus = Focus::Terminal,
+            KeyCode::Tab if !self.panes[self.pane].tabs.is_empty() => self.focus = Focus::Terminal,
             _ => {}
         }
     }
 
     fn handle_terminal_key(&mut self, key: KeyEvent) {
+        let pane = &mut self.panes[self.pane];
         if key.modifiers.contains(KeyModifiers::SHIFT) {
             let delta = match key.code {
                 KeyCode::PageUp => Some(-10),
@@ -196,14 +223,14 @@ impl App {
                 _ => None,
             };
             if let Some(delta) = delta {
-                if let Some(tab) = self.tabs.get_mut(self.active) {
+                if let Some(tab) = pane.tabs.get_mut(pane.active) {
                     tab.session.scroll(delta);
                 }
                 return;
             }
         }
         if let Some(bytes) = input::key_bytes(key) {
-            if let Some(tab) = self.tabs.get_mut(self.active) {
+            if let Some(tab) = pane.tabs.get_mut(pane.active) {
                 // Typing goes back to the live screen, as in a terminal.
                 tab.session.scroll_to_bottom();
                 tab.session.send(&bytes);
@@ -213,7 +240,7 @@ impl App {
 
     fn toggle_focus(&mut self) {
         self.focus = match self.focus {
-            Focus::Sidebar if !self.tabs.is_empty() => Focus::Terminal,
+            Focus::Sidebar if !self.panes[self.pane].tabs.is_empty() => Focus::Terminal,
             _ => Focus::Sidebar,
         };
     }
@@ -243,9 +270,17 @@ impl App {
     /// selected local tab, else of the most recently opened local tab, else
     /// the home folder. None when none of them is usable.
     fn local_start_dir(&self) -> Option<PathBuf> {
-        let active = self.tabs.get(self.active).filter(|tab| tab.local).and_then(|tab| tab.session.cwd());
-        active
-            .or_else(|| self.tabs.iter().rev().filter(|tab| tab.local).find_map(|tab| tab.session.cwd()))
+        let pane = &self.panes[self.pane];
+        let focused =
+            pane.tabs.get(pane.active).filter(|tab| tab.local).and_then(|tab| tab.session.cwd());
+        focused
+            .or_else(|| {
+                self.panes
+                    .iter()
+                    .flat_map(|pane| pane.tabs.iter().rev())
+                    .filter(|tab| tab.local)
+                    .find_map(|tab| tab.session.cwd())
+            })
             .or_else(|| std::env::var_os("HOME").map(PathBuf::from))
             .filter(|dir| dir.is_dir())
     }
@@ -257,14 +292,16 @@ impl App {
             host.term.clone()
         };
         let scrollback = self.store.config.options.scrollback_or_default().max(100) as usize;
-        let (rows, cols) = self.term_size;
+        let index = self.focused_pane();
+        let (rows, cols) = self.term_size[index];
         let local = host.kind == LOCAL_KIND;
         let start_dir = if local { self.local_start_dir() } else { None };
         match session::PtySession::spawn(&host, &term, scrollback, rows.max(1), cols.max(1), start_dir.as_deref())
         {
             Ok(session) => {
-                self.tabs.push(Tab { title: host.name.clone(), session, closed: false, local });
-                self.active = self.tabs.len() - 1;
+                let pane = &mut self.panes[index];
+                pane.tabs.push(Tab { title: host.name.clone(), session, closed: false, local });
+                pane.active = pane.tabs.len() - 1;
                 self.focus = Focus::Terminal;
                 self.status = None;
             }
@@ -277,23 +314,83 @@ impl App {
         }
     }
 
-    fn close_tab(&mut self) {
-        if self.tabs.is_empty() {
-            return;
-        }
-        self.tabs.remove(self.active);
-        if self.tabs.is_empty() {
-            self.active = 0;
-            self.focus = Focus::Sidebar;
+    /// The pane that receives new tabs and keys: the second one only exists
+    /// when the area is split.
+    fn focused_pane(&self) -> usize {
+        if self.split.is_some() {
+            self.pane
         } else {
-            self.active = self.active.min(self.tabs.len() - 1);
+            0
         }
     }
 
+    fn close_tab(&mut self) {
+        let pane = &mut self.panes[self.pane];
+        if pane.tabs.is_empty() {
+            return;
+        }
+        pane.tabs.remove(pane.active);
+        if pane.tabs.is_empty() {
+            if self.split.is_some() {
+                self.unsplit();
+            } else {
+                self.focus = Focus::Sidebar;
+            }
+        } else {
+            pane.active = pane.active.min(pane.tabs.len() - 1);
+        }
+    }
+
+    /// Splits the area in two panes, moving the selected tab into the new one;
+    /// when it is already split, only changes the layout. Needs two sessions.
+    fn split(&mut self, layout: Split) {
+        if self.split.is_none() {
+            let pane = &mut self.panes[0];
+            if pane.tabs.len() < 2 {
+                self.status = Some(tr("Open at least two sessions to split the view"));
+                return;
+            }
+            let tab = pane.tabs.remove(pane.active);
+            pane.active = pane.active.min(pane.tabs.len() - 1);
+            self.panes[1] = Pane { tabs: vec![tab], active: 0 };
+            self.pane = 1;
+        }
+        self.split = Some(layout);
+        self.focus = Focus::Terminal;
+        self.status = None;
+    }
+
+    /// Puts every tab back in the first pane and removes the second.
+    fn unsplit(&mut self) {
+        if self.split.is_none() {
+            return;
+        }
+        let second = std::mem::take(&mut self.panes[1].tabs);
+        let second_active = self.panes[1].active;
+        let follow_second = self.pane == 1 || self.panes[0].tabs.is_empty();
+        let offset = self.panes[0].tabs.len();
+        self.panes[0].tabs.extend(second);
+        if follow_second && !self.panes[0].tabs.is_empty() {
+            self.panes[0].active = offset + second_active;
+        }
+        self.panes[0].active = self.panes[0].active.min(self.panes[0].tabs.len().saturating_sub(1));
+        self.panes[1] = Pane::default();
+        self.split = None;
+        self.pane = 0;
+    }
+
+    fn focus_pane(&mut self, delta: isize) {
+        if self.split.is_none() {
+            return;
+        }
+        self.pane = (self.pane as isize + delta).rem_euclid(self.panes.len() as isize) as usize;
+        self.focus = Focus::Terminal;
+    }
+
     fn cycle_tab(&mut self, delta: isize) {
-        let len = self.tabs.len();
-        if len > 1 {
-            self.active = (self.active as isize + delta).rem_euclid(len as isize) as usize;
+        let pane = &mut self.panes[self.pane];
+        if pane.tabs.len() > 1 {
+            pane.active = (pane.active as isize + delta).rem_euclid(pane.tabs.len() as isize) as usize;
             self.focus = Focus::Terminal;
         }
     }
@@ -315,31 +412,59 @@ impl App {
     fn draw(&mut self, frame: &mut Frame) {
         let area = frame.area();
         let rows = Layout::vertical([Constraint::Min(1), Constraint::Length(1)]).split(area);
-        // The sidebar spans the whole height; the tabs and the terminal are
-        // stacked on its right.
+        // The sidebar spans the whole height; the panes are on its right.
         let body = Layout::horizontal([
             Constraint::Length(sidebar_width(area.width)),
             Constraint::Length(1),
             Constraint::Min(10),
         ])
         .split(rows[0]);
-        let right = Layout::vertical([Constraint::Length(1), Constraint::Min(1)]).split(body[2]);
-
         self.draw_sidebar(frame, body[0]);
-        self.draw_tabs(frame, right[0]);
-        self.draw_terminal(frame, right[1]);
+
+        match self.split {
+            None => self.draw_pane(frame, 0, body[2]),
+            Some(Split::SideBySide) => {
+                let width = body[2].width.saturating_sub(1);
+                let columns =
+                    Layout::horizontal([Constraint::Length(width / 2), Constraint::Length(1), Constraint::Min(10)])
+                        .split(body[2]);
+                self.draw_pane(frame, 0, columns[0]);
+                self.draw_pane(frame, 1, columns[2]);
+            }
+            Some(Split::Stacked) => {
+                let height = body[2].height.saturating_sub(1);
+                let halves =
+                    Layout::vertical([Constraint::Length(height / 2), Constraint::Length(1), Constraint::Min(1)])
+                        .split(body[2]);
+                self.draw_pane(frame, 0, halves[0]);
+                self.draw_pane(frame, 1, halves[2]);
+            }
+        }
         self.draw_footer(frame, rows[1]);
     }
 
-    fn draw_tabs(&self, frame: &mut Frame, area: ratatui::layout::Rect) {
-        if self.tabs.is_empty() {
+    /// Draws one pane: its tab bar, then its terminal, sized to fit.
+    fn draw_pane(&mut self, frame: &mut Frame, index: usize, area: ratatui::layout::Rect) {
+        let parts = Layout::vertical([Constraint::Length(1), Constraint::Min(1)]).split(area);
+        let (rows, cols) = (parts[1].height, parts[1].width);
+        for tab in &mut self.panes[index].tabs {
+            tab.session.resize(rows, cols);
+        }
+        self.term_size[index] = (rows, cols);
+        self.draw_tabs(frame, index, parts[0]);
+        self.draw_terminal(frame, index, parts[1]);
+    }
+
+    fn draw_tabs(&self, frame: &mut Frame, index: usize, area: ratatui::layout::Rect) {
+        let pane = &self.panes[index];
+        if pane.tabs.is_empty() {
             frame.render_widget(
                 Paragraph::new(tr("No open session")).style(Style::default().fg(Color::DarkGray)),
                 area,
             );
             return;
         }
-        let titles: Vec<Line> = self
+        let titles: Vec<Line> = pane
             .tabs
             .iter()
             .enumerate()
@@ -350,15 +475,16 @@ impl App {
                 ])
             })
             .collect();
+        // The other pane's tabs stay dim when it does not have the keyboard.
+        let highlight = if index == self.pane {
+            Style::default().fg(Color::Black).bg(Color::Cyan).add_modifier(Modifier::BOLD)
+        } else {
+            Style::default().fg(Color::White).bg(Color::DarkGray)
+        };
         let tabs = Tabs::new(titles)
-            .select(self.active)
+            .select(pane.active)
             .divider(Span::styled("│", Style::default().fg(Color::DarkGray)))
-            .highlight_style(
-                Style::default()
-                    .fg(Color::Black)
-                    .bg(Color::Cyan)
-                    .add_modifier(Modifier::BOLD),
-            );
+            .highlight_style(highlight);
         frame.render_widget(tabs, area);
     }
 
@@ -401,8 +527,9 @@ impl App {
         frame.render_stateful_widget(list, area, &mut self.sidebar.state);
     }
 
-    fn draw_terminal(&self, frame: &mut Frame, area: ratatui::layout::Rect) {
-        let Some(tab) = self.tabs.get(self.active) else {
+    fn draw_terminal(&self, frame: &mut Frame, index: usize, area: ratatui::layout::Rect) {
+        let pane = &self.panes[index];
+        let Some(tab) = pane.tabs.get(pane.active) else {
             frame.render_widget(
                 Paragraph::new(tr("Select a connection and press Enter"))
                     .alignment(Alignment::Center)
@@ -414,6 +541,7 @@ impl App {
         let screen = tab.session.screen();
         draw_screen(frame, area, screen);
         if self.focus == Focus::Terminal
+            && index == self.pane
             && tab.session.running
             && !screen.hide_cursor()
             && screen.scrollback() == 0
@@ -431,7 +559,10 @@ impl App {
             None if self.focus == Focus::Sidebar => {
                 tr("Arrows move · Enter open · h/l fold · F6 terminal · Ctrl+Q quit")
             }
-            None => tr("F6 sidebar · Ctrl+T local · Ctrl+Tab next · Ctrl+W close · Ctrl+Q quit"),
+            None if self.split.is_some() => {
+                tr("F7/F8 orientation · F9 merge · Alt+arrows pane · Ctrl+Q quit")
+            }
+            None => tr("F6 sidebar · Ctrl+T local · F7 split · Ctrl+Tab next · Ctrl+W close · Ctrl+Q quit"),
         };
         frame.render_widget(
             Paragraph::new(text).style(Style::default().fg(Color::DarkGray)),
@@ -552,8 +683,8 @@ mod tests {
     #[test]
     fn the_selected_tab_stands_out() {
         let mut app = app();
-        app.tabs = vec![local_tab("shell"), local_tab("web")];
-        app.active = 1;
+        app.panes[0].tabs = vec![local_tab("shell"), local_tab("web")];
+        app.panes[0].active = 1;
         let terminal = drawing(&mut app, 80, 12);
         let buffer = terminal.backend().buffer();
         let column = |needle: &str| {
@@ -570,6 +701,76 @@ mod tests {
         let web = column("web");
         assert_eq!(buffer[(web, 0)].bg, Color::Cyan, "the selected tab is not highlighted");
         assert_eq!(buffer[(shell, 0)].bg, Color::Reset, "an unselected tab is highlighted");
+    }
+
+    #[test]
+    fn a_split_needs_two_sessions() {
+        let mut app = app();
+        app.panes[0].tabs = vec![local_tab("shell")];
+        app.split(Split::SideBySide);
+        assert_eq!(app.split, None);
+        assert_eq!(app.status.as_deref(), Some(tr("Open at least two sessions to split the view").as_str()));
+    }
+
+    #[test]
+    fn splitting_moves_the_selected_tab_into_the_second_pane() {
+        let mut app = app();
+        app.panes[0].tabs = vec![local_tab("shell"), local_tab("web")];
+        app.panes[0].active = 1;
+        app.split(Split::SideBySide);
+        assert_eq!(app.split, Some(Split::SideBySide));
+        assert_eq!(app.pane, 1);
+        assert_eq!(app.panes[1].tabs.len(), 1);
+        assert_eq!(app.panes[1].tabs[0].title, "web");
+        assert_eq!(app.panes[0].tabs.len(), 1);
+        assert_eq!(app.panes[0].tabs[0].title, "shell");
+        // Changing the layout keeps both panes as they are.
+        app.split(Split::Stacked);
+        assert_eq!(app.split, Some(Split::Stacked));
+        assert_eq!(app.panes[1].tabs[0].title, "web");
+    }
+
+    #[test]
+    fn merging_puts_every_tab_back_in_the_first_pane() {
+        let mut app = app();
+        app.panes[0].tabs = vec![local_tab("shell"), local_tab("db")];
+        app.panes[0].active = 1;
+        app.split(Split::SideBySide);
+        app.unsplit();
+        assert_eq!(app.split, None);
+        assert_eq!(app.pane, 0);
+        let titles: Vec<&str> = app.panes[0].tabs.iter().map(|tab| tab.title.as_str()).collect();
+        assert_eq!(titles, ["shell", "db"]);
+        // The tab that was selected in the second pane stays selected.
+        assert_eq!(app.panes[0].active, 1);
+    }
+
+    #[test]
+    fn closing_the_last_tab_of_a_pane_merges_the_other_one() {
+        let mut app = app();
+        app.panes[0].tabs = vec![local_tab("shell"), local_tab("web")];
+        app.panes[0].active = 0;
+        app.split(Split::Stacked);
+        // The selected tab of the first pane ("shell") moved to the second.
+        assert_eq!(app.panes[1].tabs[0].title, "shell");
+        app.close_tab();
+        assert_eq!(app.split, None);
+        assert_eq!(app.panes[0].tabs.len(), 1);
+        assert_eq!(app.panes[0].tabs[0].title, "web");
+        assert_eq!(app.focus, Focus::Terminal);
+    }
+
+    #[test]
+    fn both_panes_are_drawn_side_by_side() {
+        let mut app = app();
+        app.panes[0].tabs = vec![local_tab("shell"), local_tab("web")];
+        // The selected tab ("shell") moves into the right pane.
+        app.split(Split::SideBySide);
+        let content = screen(&mut app, 80, 12);
+        let first = content.lines().next().expect("a first line");
+        let web = first.find("web").expect("the left pane's tab");
+        let shell = first.find("shell").expect("the right pane's tab");
+        assert!(web < shell, "the panes are not side by side: {first:?}");
     }
 }
 

@@ -10,11 +10,17 @@ msgstr ""
 "Content-Type: text/plain; charset=UTF-8\n"
 "Content-Transfer-Encoding: 8bit\n"
 
+msgid "(closed)"
+msgstr "(chiusa)"
+
 msgid "Local terminal"
 msgstr "Terminale locale"
 
 msgid "Could not open {name}: {error}"
 msgstr "Impossibile aprire {name}: {error}"
+
+msgid "Open at least two sessions to split the view"
+msgstr "Apri almeno due sessioni per dividere la vista"
 
 msgid "Configuration reloaded"
 msgstr "Configurazione ricaricata"
@@ -34,8 +40,11 @@ msgstr "Seleziona una connessione e premi Invio"
 msgid "Arrows move · Enter open · h/l fold · F6 terminal · Ctrl+Q quit"
 msgstr "Frecce: sposta · Invio: apri · h/l: piega · F6: terminale · Ctrl+Q: esci"
 
-msgid "F6 sidebar · Ctrl+T local · Ctrl+Tab next · Ctrl+W close · Ctrl+Q quit"
-msgstr "F6: barra laterale · Ctrl+T: terminale locale · Ctrl+Tab: scheda successiva · Ctrl+W: chiudi · Ctrl+Q: esci"
+msgid "F7/F8 orientation · F9 merge · Alt+arrows pane · Ctrl+Q quit"
+msgstr "F7/F8: orientamento · F9: unisci · Alt+frecce: riquadro · Ctrl+Q: esci"
+
+msgid "F6 sidebar · Ctrl+T local · F7 split · Ctrl+Tab next · Ctrl+W close · Ctrl+Q quit"
+msgstr "F6: barra laterale · Ctrl+T: terminale locale · F7: dividi · Ctrl+Tab: scheda successiva · Ctrl+W: chiudi · Ctrl+Q: esci"
 
 msgid "Text color"
 msgstr "Colore del testo"
@@ -361,9 +370,6 @@ msgstr "Cerca aggiornamenti all'avvio"
 msgid "Updates"
 msgstr "Aggiornamenti"
 
-msgid "(closed)"
-msgstr "(chiusa)"
-
 msgid "This tab has no connection to reopen"
 msgstr "Questa scheda non ha connessioni da riaprire"
 
@@ -372,9 +378,6 @@ msgstr "La sessione è ancora attiva"
 
 msgid "{title} (failed: {error})"
 msgstr "{title} (errore: {error})"
-
-msgid "Open at least two sessions to split the view"
-msgstr "Apri almeno due sessioni per dividere la vista"
 
 msgid "This tab is already closed"
 msgstr "Questa scheda è già chiusa"

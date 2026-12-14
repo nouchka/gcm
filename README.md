@@ -75,13 +75,16 @@ gcm-tui
 ```
 
 The sidebar lists the groups and connections of `~/.gcm/gcm.conf` and runs the
-whole height of the window. On its right, the tabs hold the open sessions and
-the active session runs in a real pseudo-terminal below them (ssh, telnet and
+whole height of the window. On its right, each pane has its own tabs, and the
+active session runs in a real pseudo-terminal below them (ssh, telnet and
 local shells, with auto-login and the commands sent after login).
 
 - Up/Down move in the sidebar, Enter opens a connection or folds a group,
   h/l fold and unfold a group.
 - F6 switches between the sidebar and the terminal.
+- F7 splits the terminal area side by side, F8 one above the other, F9 puts
+  every tab back in one pane. Splitting moves the selected tab into the new
+  pane; Alt+Left/Right (or Up/Down) give the keyboard to the other pane.
 - Ctrl+T opens a local terminal, in the folder of the current one when there
   is one. Ctrl+W closes the tab, Ctrl+Tab and Ctrl+Shift+Tab cycle through the
   tabs, Alt+1..9 selects one.
@@ -89,7 +92,7 @@ local shells, with auto-login and the commands sent after login).
 - Ctrl+Q quits.
 
 The TUI only reads the configuration: add and edit connections with `gcm` or
-by hand. It does not support split panes or session logging yet.
+by hand. It does not support session logging yet.
 
 `make install` and the Debian package install both `gcm` and `gcm-tui`.
 To build only the terminal application, without GTK:
