@@ -81,6 +81,22 @@ each pane has its own tabs and the active session runs in a real
 pseudo-terminal below them (ssh, telnet and local shells, with auto-login and
 the commands sent after login).
 
+A project can also carry its own `.gcm.conf` in the folder where `gcm-tui` is
+started (same format as `~/.gcm/gcm.conf`). Its connections and groups are
+added to the sidebar under a top-level `local` group, after the user's own
+entries, and local connections opened from it start in that folder. For
+example, to add a `build` connection that runs `make build` in the project:
+
+```ini
+[host 1]
+group = build
+name = build
+type = local
+commands = make build
+```
+
+Its connections are reloaded with F5, as the user configuration.
+
 - Up/Down move in the sidebar, Enter opens a connection or folds a group,
   h/l fold and unfold a group.
 - F6 switches between the sidebar and the terminal.
