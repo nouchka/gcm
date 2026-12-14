@@ -13,11 +13,14 @@ msgstr ""
 msgid "(closed)"
 msgstr "(zamknięta)"
 
-msgid "Local terminal"
-msgstr "Terminal lokalny"
+msgid "The session is still running"
+msgstr "Sesja nadal działa"
 
 msgid "Could not open {name}: {error}"
 msgstr "Nie można otworzyć {name}: {error}"
+
+msgid "Local terminal"
+msgstr "Terminal lokalny"
 
 msgid "Open at least two sessions to split the view"
 msgstr "Otwórz co najmniej dwie sesje, aby podzielić widok"
@@ -28,6 +31,24 @@ msgstr "Konfiguracja przeładowana"
 msgid "Could not reload the configuration: {error}"
 msgstr "Nie można przeładować konfiguracji: {error}"
 
+msgid "Connect"
+msgstr "Połącz"
+
+msgid "Reconnect"
+msgstr "Połącz ponownie"
+
+msgid "Split"
+msgstr "Podziel"
+
+msgid "Split top and bottom"
+msgstr "Podziel góra i dół"
+
+msgid "Split side by side"
+msgstr "Podziel obok siebie"
+
+msgid "Merge panes"
+msgstr "Scal panele"
+
 msgid "No open session"
 msgstr "Brak otwartej sesji"
 
@@ -37,14 +58,41 @@ msgstr "Połączenia"
 msgid "Select a connection and press Enter"
 msgstr "Wybierz połączenie i naciśnij Enter"
 
-msgid "Arrows move · Enter open · h/l fold · {terminal} terminal · {quit} quit"
-msgstr "Strzałki: ruch · Enter: otwórz · h/l: złóż · {terminal}: terminal · {quit}: wyjście"
+msgid "Arrows move · Enter open · h/l fold"
+msgstr "Strzałki: ruch · Enter: otwórz · h/l: złóż"
 
-msgid "{split} orientation · {merge} merge · {pane} pane · {quit} quit"
-msgstr "{split}: układ · {merge}: połącz · {pane}: panel · {quit}: wyjście"
+msgid "{key} terminal"
+msgstr "{key}: terminal"
 
-msgid "{sidebar} sidebar · {local} local · {split} split · {next} next · {close} close · {quit} quit"
-msgstr "{sidebar}: panel boczny · {local}: terminal lokalny · {split}: podziel · {next}: następna karta · {close}: zamknij · {quit}: wyjście"
+msgid "{key} quit"
+msgstr "{key}: wyjście"
+
+msgid "{key} top/bottom"
+msgstr "{key}: góra/dół"
+
+msgid "{key} side by side"
+msgstr "{key}: obok siebie"
+
+msgid "{key} merge"
+msgstr "{key}: połącz"
+
+msgid "{key} pane"
+msgstr "{key}: panel"
+
+msgid "{key} sidebar"
+msgstr "{key}: panel boczny"
+
+msgid "{key} local"
+msgstr "{key}: terminal lokalny"
+
+msgid "{key} split"
+msgstr "{key}: podziel"
+
+msgid "{key} next"
+msgstr "{key}: następna karta"
+
+msgid "{key} close"
+msgstr "{key}: zamknij"
 
 msgid "Text color"
 msgstr "Kolor tekstu"
@@ -238,9 +286,6 @@ msgstr "Brak połączeń"
 msgid "Use the + button to add a connection."
 msgstr "Użyj przycisku +, aby dodać połączenie."
 
-msgid "Connect"
-msgstr "Połącz"
-
 msgid "Reconnect the selected tab (Ctrl+N)"
 msgstr "Połącz ponownie wybraną kartę (Ctrl+N)"
 
@@ -258,15 +303,6 @@ msgstr "Preferencje"
 
 msgid "Cluster: send input to several sessions"
 msgstr "Klaster: wysyłaj dane do wielu sesji"
-
-msgid "Split side by side"
-msgstr "Podziel obok siebie"
-
-msgid "Split top and bottom"
-msgstr "Podziel góra i dół"
-
-msgid "Merge panes"
-msgstr "Scal panele"
 
 msgid "Split the terminal area"
 msgstr "Podziel obszar terminali"
@@ -372,9 +408,6 @@ msgstr "Aktualizacje"
 
 msgid "This tab has no connection to reopen"
 msgstr "Ta karta nie ma połączenia do ponownego otwarcia"
-
-msgid "The session is still running"
-msgstr "Sesja nadal działa"
 
 msgid "{title} (failed: {error})"
 msgstr "{title} (błąd: {error})"

@@ -75,31 +75,38 @@ gcm-tui
 ```
 
 The sidebar lists the groups and connections of `~/.gcm/gcm.conf` and runs the
-whole height of the window. On its right, each pane has its own tabs, and the
-active session runs in a real pseudo-terminal below them (ssh, telnet and
-local shells, with auto-login and the commands sent after login).
+whole height of the window. On its right, a toolbar has the same main controls
+as the GUI header (Connect, Reconnect, Local terminal and the Split menu), then
+each pane has its own tabs and the active session runs in a real
+pseudo-terminal below them (ssh, telnet and local shells, with auto-login and
+the commands sent after login).
 
 - Up/Down move in the sidebar, Enter opens a connection or folds a group,
   h/l fold and unfold a group.
 - F6 switches between the sidebar and the terminal.
-- F7 splits the terminal area side by side, F8 one above the other, F9 puts
-  every tab back in one pane. Splitting moves the selected tab into the new
-  pane; Alt+Left/Right (or Up/Down) give the keyboard to the other pane.
+- F7 splits the terminal area top and bottom, F8 side by side, F9 puts every
+  tab back in one pane. Splitting moves the selected tab into the new pane;
+  Alt+Left/Right (or Up/Down) give the keyboard to the other pane.
+- Ctrl+N reconnects the selected tab once its session has ended.
 - Ctrl+T opens a local terminal, in the folder of the current one when there
   is one. Ctrl+W closes the tab, Ctrl+Tab and Ctrl+Shift+Tab cycle through the
   tabs, Alt+1..9 selects one.
 - Shift+PageUp/PageDown scroll the session; typing goes back to the bottom.
-- The mouse selects a row or a tab with a click, opens a connection with a
-  double click, gives the keyboard to the clicked pane and scrolls the sidebar
-  or the session with the wheel. Hold Shift while dragging to select text in
-  the outer terminal, as with other full-screen terminals.
+- The toolbar buttons, the footer shortcuts and the Split menu entries are
+  clickable. The mouse selects a row or a tab with a click, opens a connection
+  with a double click, gives the keyboard to the clicked pane and scrolls the
+  sidebar or the session with the wheel. Drag the border between the sidebar
+  and the panes, or the divider between split panes, to resize them; drag a
+  tab to reorder it or move it into the other pane. Hold Shift while dragging
+  to select text in the outer terminal, as with other full-screen terminals.
 - Ctrl+Q quits.
 
 Shortcuts can be changed in `~/.config/gcm/tui-keys.conf`, one per line
-(`action = Key[, Key...]`, or `none` to unbind). Actions: `quit`,
-`new-local`, `close-tab`, `next-tab`, `previous-tab`, `select-tab-1` to
-`select-tab-9`, `toggle-sidebar`, `reload`, `split-side-by-side`,
-`split-stacked`, `merge-panes`, `focus-previous-pane`, `focus-next-pane`.
+(`action = Key[, Key...]`, or `none` to unbind). Actions: `quit`, `connect`,
+`reconnect`, `new-local`, `close-tab`, `next-tab`, `previous-tab`,
+`select-tab-1` to `select-tab-9`, `toggle-sidebar`, `reload`, `split` (top and
+bottom), `split-side-by-side`, `merge-panes`, `focus-previous-pane`,
+`focus-next-pane`.
 Keys are written like `Ctrl+T`, `Alt+1` or `Shift+F3`. Both files are reloaded
 with F5. A terminal or multiplexer that runs `gcm-tui` may catch its own
 shortcuts first: remap those keys here, and in Orca for instance set

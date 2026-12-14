@@ -19,6 +19,8 @@ pub fn default_path() -> Option<PathBuf> {
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub enum Action {
     Quit,
+    Connect,
+    Reconnect,
     NewLocal,
     CloseTab,
     NextTab,
@@ -48,14 +50,15 @@ impl Default for Keymap {
         let key = |code, mods| Binding { code, mods };
         let mut bindings = vec![
             (Action::Quit, vec![key(KeyCode::Char('q'), KeyModifiers::CONTROL)]),
+            (Action::Reconnect, vec![key(KeyCode::Char('n'), KeyModifiers::CONTROL)]),
             (Action::NewLocal, vec![key(KeyCode::Char('t'), KeyModifiers::CONTROL)]),
             (Action::CloseTab, vec![key(KeyCode::Char('w'), KeyModifiers::CONTROL)]),
             (Action::NextTab, vec![key(KeyCode::Tab, KeyModifiers::CONTROL)]),
             (Action::PreviousTab, vec![key(KeyCode::Tab, KeyModifiers::CONTROL | KeyModifiers::SHIFT)]),
             (Action::ToggleSidebar, vec![key(KeyCode::F(6), KeyModifiers::NONE)]),
             (Action::Reload, vec![key(KeyCode::F(5), KeyModifiers::NONE)]),
-            (Action::SplitSideBySide, vec![key(KeyCode::F(7), KeyModifiers::NONE)]),
-            (Action::SplitStacked, vec![key(KeyCode::F(8), KeyModifiers::NONE)]),
+            (Action::SplitStacked, vec![key(KeyCode::F(7), KeyModifiers::NONE)]),
+            (Action::SplitSideBySide, vec![key(KeyCode::F(8), KeyModifiers::NONE)]),
             (Action::Unsplit, vec![key(KeyCode::F(9), KeyModifiers::NONE)]),
             (
                 Action::FocusPanePrevious,
@@ -210,14 +213,16 @@ fn parse_action(name: &str) -> Option<Action> {
     let lower = name.trim().to_ascii_lowercase();
     match lower.as_str() {
         "quit" => Some(Action::Quit),
+        "connect" => Some(Action::Connect),
+        "reconnect" => Some(Action::Reconnect),
         "new-local" => Some(Action::NewLocal),
         "close-tab" => Some(Action::CloseTab),
         "next-tab" => Some(Action::NextTab),
         "previous-tab" => Some(Action::PreviousTab),
         "toggle-sidebar" => Some(Action::ToggleSidebar),
         "reload" => Some(Action::Reload),
+        "split" | "split-stacked" => Some(Action::SplitStacked),
         "split-side-by-side" => Some(Action::SplitSideBySide),
-        "split-stacked" => Some(Action::SplitStacked),
         "merge-panes" => Some(Action::Unsplit),
         "focus-previous-pane" => Some(Action::FocusPanePrevious),
         "focus-next-pane" => Some(Action::FocusPaneNext),
@@ -298,11 +303,13 @@ mod tests {
         let keymap = Keymap::default();
         let cases = [
             (event(KeyCode::Char('q'), KeyModifiers::CONTROL), Action::Quit),
+            (event(KeyCode::Char('n'), KeyModifiers::CONTROL), Action::Reconnect),
             (event(KeyCode::Char('t'), KeyModifiers::CONTROL), Action::NewLocal),
             (event(KeyCode::Char('w'), KeyModifiers::CONTROL), Action::CloseTab),
             (event(KeyCode::Tab, KeyModifiers::CONTROL), Action::NextTab),
             (event(KeyCode::BackTab, KeyModifiers::CONTROL), Action::PreviousTab),
-            (event(KeyCode::F(7), KeyModifiers::NONE), Action::SplitSideBySide),
+            (event(KeyCode::F(7), KeyModifiers::NONE), Action::SplitStacked),
+            (event(KeyCode::F(8), KeyModifiers::NONE), Action::SplitSideBySide),
             (event(KeyCode::Char('3'), KeyModifiers::ALT), Action::SelectTab(3)),
             (event(KeyCode::Up, KeyModifiers::ALT), Action::FocusPanePrevious),
             (event(KeyCode::Right, KeyModifiers::ALT), Action::FocusPaneNext),

@@ -13,11 +13,14 @@ msgstr ""
 msgid "(closed)"
 msgstr "(닫힘)"
 
-msgid "Local terminal"
-msgstr "로컬 터미널"
+msgid "The session is still running"
+msgstr "세션이 아직 실행 중입니다"
 
 msgid "Could not open {name}: {error}"
 msgstr "{name}을(를) 열 수 없습니다: {error}"
+
+msgid "Local terminal"
+msgstr "로컬 터미널"
 
 msgid "Open at least two sessions to split the view"
 msgstr "화면을 나누려면 세션을 두 개 이상 여세요"
@@ -28,6 +31,24 @@ msgstr "설정을 다시 불러왔습니다"
 msgid "Could not reload the configuration: {error}"
 msgstr "설정을 다시 불러올 수 없습니다: {error}"
 
+msgid "Connect"
+msgstr "연결"
+
+msgid "Reconnect"
+msgstr "다시 연결"
+
+msgid "Split"
+msgstr "나누기"
+
+msgid "Split top and bottom"
+msgstr "상하로 나누기"
+
+msgid "Split side by side"
+msgstr "좌우로 나누기"
+
+msgid "Merge panes"
+msgstr "창 합치기"
+
 msgid "No open session"
 msgstr "열린 세션이 없습니다"
 
@@ -37,14 +58,41 @@ msgstr "연결"
 msgid "Select a connection and press Enter"
 msgstr "연결을 선택하고 Enter를 누르세요"
 
-msgid "Arrows move · Enter open · h/l fold · {terminal} terminal · {quit} quit"
-msgstr "화살표: 이동 · Enter: 열기 · h/l: 접기 · {terminal}: 터미널 · {quit}: 종료"
+msgid "Arrows move · Enter open · h/l fold"
+msgstr "화살표: 이동 · Enter: 열기 · h/l: 접기"
 
-msgid "{split} orientation · {merge} merge · {pane} pane · {quit} quit"
-msgstr "{split}: 방향 · {merge}: 합치기 · {pane}: 분할 창 · {quit}: 종료"
+msgid "{key} terminal"
+msgstr "{key}: 터미널"
 
-msgid "{sidebar} sidebar · {local} local · {split} split · {next} next · {close} close · {quit} quit"
-msgstr "{sidebar}: 사이드바 · {local}: 로컬 터미널 · {split}: 화면 나누기 · {next}: 다음 탭 · {close}: 닫기 · {quit}: 종료"
+msgid "{key} quit"
+msgstr "{key}: 종료"
+
+msgid "{key} top/bottom"
+msgstr "{key}: 상/하"
+
+msgid "{key} side by side"
+msgstr "{key}: 좌우"
+
+msgid "{key} merge"
+msgstr "{key}: 합치기"
+
+msgid "{key} pane"
+msgstr "{key}: 분할 창"
+
+msgid "{key} sidebar"
+msgstr "{key}: 사이드바"
+
+msgid "{key} local"
+msgstr "{key}: 로컬 터미널"
+
+msgid "{key} split"
+msgstr "{key}: 화면 나누기"
+
+msgid "{key} next"
+msgstr "{key}: 다음 탭"
+
+msgid "{key} close"
+msgstr "{key}: 닫기"
 
 msgid "Text color"
 msgstr "글자색"
@@ -238,9 +286,6 @@ msgstr "아직 연결이 없습니다"
 msgid "Use the + button to add a connection."
 msgstr "+ 버튼을 눌러 연결을 추가하세요."
 
-msgid "Connect"
-msgstr "연결"
-
 msgid "Reconnect the selected tab (Ctrl+N)"
 msgstr "선택한 탭 다시 연결 (Ctrl+N)"
 
@@ -258,15 +303,6 @@ msgstr "환경설정"
 
 msgid "Cluster: send input to several sessions"
 msgstr "클러스터: 여러 세션에 입력 보내기"
-
-msgid "Split side by side"
-msgstr "좌우로 나누기"
-
-msgid "Split top and bottom"
-msgstr "상하로 나누기"
-
-msgid "Merge panes"
-msgstr "창 합치기"
 
 msgid "Split the terminal area"
 msgstr "터미널 영역 나누기"
@@ -372,9 +408,6 @@ msgstr "업데이트"
 
 msgid "This tab has no connection to reopen"
 msgstr "이 탭에는 다시 열 연결이 없습니다"
-
-msgid "The session is still running"
-msgstr "세션이 아직 실행 중입니다"
 
 msgid "{title} (failed: {error})"
 msgstr "{title} (실패: {error})"

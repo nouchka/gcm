@@ -13,11 +13,14 @@ msgstr ""
 msgid "(closed)"
 msgstr "(fechada)"
 
-msgid "Local terminal"
-msgstr "Terminal local"
+msgid "The session is still running"
+msgstr "A sessão ainda está em execução"
 
 msgid "Could not open {name}: {error}"
 msgstr "Não foi possível abrir {name}: {error}"
+
+msgid "Local terminal"
+msgstr "Terminal local"
 
 msgid "Open at least two sessions to split the view"
 msgstr "Abra pelo menos duas sessões para dividir a visualização"
@@ -28,6 +31,24 @@ msgstr "Configuração recarregada"
 msgid "Could not reload the configuration: {error}"
 msgstr "Não foi possível recarregar a configuração: {error}"
 
+msgid "Connect"
+msgstr "Conectar"
+
+msgid "Reconnect"
+msgstr "Reconectar"
+
+msgid "Split"
+msgstr "Dividir"
+
+msgid "Split top and bottom"
+msgstr "Dividir em cima e embaixo"
+
+msgid "Split side by side"
+msgstr "Dividir lado a lado"
+
+msgid "Merge panes"
+msgstr "Mesclar painéis"
+
 msgid "No open session"
 msgstr "Nenhuma sessão aberta"
 
@@ -37,14 +58,41 @@ msgstr "Conexões"
 msgid "Select a connection and press Enter"
 msgstr "Selecione uma conexão e pressione Enter"
 
-msgid "Arrows move · Enter open · h/l fold · {terminal} terminal · {quit} quit"
-msgstr "Setas: mover · Enter: abrir · h/l: recolher · {terminal}: terminal · {quit}: sair"
+msgid "Arrows move · Enter open · h/l fold"
+msgstr "Setas: mover · Enter: abrir · h/l: recolher"
 
-msgid "{split} orientation · {merge} merge · {pane} pane · {quit} quit"
-msgstr "{split}: orientação · {merge}: juntar · {pane}: painel · {quit}: sair"
+msgid "{key} terminal"
+msgstr "{key}: terminal"
 
-msgid "{sidebar} sidebar · {local} local · {split} split · {next} next · {close} close · {quit} quit"
-msgstr "{sidebar}: barra lateral · {local}: terminal local · {split}: dividir · {next}: próxima aba · {close}: fechar · {quit}: sair"
+msgid "{key} quit"
+msgstr "{key}: sair"
+
+msgid "{key} top/bottom"
+msgstr "{key}: cima/baixo"
+
+msgid "{key} side by side"
+msgstr "{key}: lado a lado"
+
+msgid "{key} merge"
+msgstr "{key}: juntar"
+
+msgid "{key} pane"
+msgstr "{key}: painel"
+
+msgid "{key} sidebar"
+msgstr "{key}: barra lateral"
+
+msgid "{key} local"
+msgstr "{key}: terminal local"
+
+msgid "{key} split"
+msgstr "{key}: dividir"
+
+msgid "{key} next"
+msgstr "{key}: próxima aba"
+
+msgid "{key} close"
+msgstr "{key}: fechar"
 
 msgid "Text color"
 msgstr "Cor do texto"
@@ -238,9 +286,6 @@ msgstr "Nenhuma conexão ainda"
 msgid "Use the + button to add a connection."
 msgstr "Use o botão + para adicionar uma conexão."
 
-msgid "Connect"
-msgstr "Conectar"
-
 msgid "Reconnect the selected tab (Ctrl+N)"
 msgstr "Reconectar a aba selecionada (Ctrl+N)"
 
@@ -258,15 +303,6 @@ msgstr "Preferências"
 
 msgid "Cluster: send input to several sessions"
 msgstr "Cluster: enviar entrada para várias sessões"
-
-msgid "Split side by side"
-msgstr "Dividir lado a lado"
-
-msgid "Split top and bottom"
-msgstr "Dividir em cima e embaixo"
-
-msgid "Merge panes"
-msgstr "Mesclar painéis"
 
 msgid "Split the terminal area"
 msgstr "Dividir a área dos terminais"
@@ -372,9 +408,6 @@ msgstr "Atualizações"
 
 msgid "This tab has no connection to reopen"
 msgstr "Esta aba não tem conexão para reabrir"
-
-msgid "The session is still running"
-msgstr "A sessão ainda está em execução"
 
 msgid "{title} (failed: {error})"
 msgstr "{title} (falhou: {error})"

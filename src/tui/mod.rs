@@ -18,7 +18,7 @@ use crossterm::execute;
 use ratatui::layout::{Alignment, Constraint, Layout, Rect};
 use ratatui::style::{Color, Modifier, Style};
 use ratatui::text::{Line, Span};
-use ratatui::widgets::{Block, List, ListItem, Paragraph, Tabs};
+use ratatui::widgets::{Block, Clear, List, ListItem, Paragraph, Tabs};
 use ratatui::Frame;
 
 use crate::config::{self, Host};
@@ -38,6 +38,8 @@ enum Focus {
 
 struct Tab {
     title: String,
+    /// The connection this tab was opened for, to reconnect it later.
+    host: Host,
     session: session::PtySession,
     closed: bool,
     /// Whether this tab is a shell on this machine, which has a folder.
@@ -64,6 +66,37 @@ struct TabHit {
     area: Rect,
 }
 
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+enum HitAction {
+    Action(Action),
+    SplitMenu,
+}
+
+#[derive(Debug, Clone, Copy)]
+struct ButtonHit {
+    area: Rect,
+    action: HitAction,
+}
+
+#[derive(Debug, Clone, Copy)]
+struct FooterHit {
+    area: Rect,
+    action: Action,
+}
+
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+enum Drag {
+    ResizeSidebar,
+    ResizePane,
+    Tab {
+        pane: usize,
+        tab: usize,
+        start_column: u16,
+        start_row: u16,
+        moved: bool,
+    },
+}
+
 struct App {
     conf_dir: PathBuf,
     keys_path: PathBuf,
@@ -74,6 +107,11 @@ struct App {
     /// The pane that has the keyboard.
     pane: usize,
     split: Option<Split>,
+    /// Share of the space given to the first pane, dragged with the mouse.
+    split_ratio: f32,
+    /// Width of the sidebar when the user dragged its edge.
+    sidebar_cols: Option<u16>,
+    drag: Option<Drag>,
     focus: Focus,
     keys: Keymap,
     quit: bool,
@@ -81,8 +119,17 @@ struct App {
     term_size: [(u16, u16); 2],
     /// Areas of the last frame, for mouse hit testing.
     sidebar_area: Option<Rect>,
+    sidebar_divider: Option<Rect>,
+    body_area: Option<Rect>,
+    workspace_area: Option<Rect>,
+    divider_area: Option<Rect>,
     pane_areas: [Option<Rect>; 2],
     tab_hits: Vec<TabHit>,
+    button_hits: Vec<ButtonHit>,
+    footer_hits: Vec<FooterHit>,
+    split_button_area: Option<Rect>,
+    menu_hits: Vec<ButtonHit>,
+    split_menu: bool,
     last_click: Option<(Instant, u16, u16)>,
     status: Option<String>,
 }
@@ -115,13 +162,25 @@ impl App {
             panes: [Pane::default(), Pane::default()],
             pane: 0,
             split: None,
+            split_ratio: 0.5,
+            sidebar_cols: None,
+            drag: None,
             focus: Focus::Sidebar,
             keys,
             quit: false,
             term_size: [(24, 80), (24, 80)],
             sidebar_area: None,
+            sidebar_divider: None,
+            body_area: None,
+            workspace_area: None,
+            divider_area: None,
             pane_areas: [None, None],
             tab_hits: Vec::new(),
+            button_hits: Vec::new(),
+            footer_hits: Vec::new(),
+            split_button_area: None,
+            menu_hits: Vec::new(),
+            split_menu: false,
             last_click: None,
             status: None,
         }
@@ -161,66 +220,15 @@ impl App {
     }
 
     fn handle_key(&mut self, key: KeyEvent) {
-        if let Some(action) = self.keys.action_for(key) {
-            match action {
-                Action::Quit => {
-                    self.quit = true;
-                    return;
-                }
-                Action::NewLocal => {
-                    self.open_local();
-                    return;
-                }
-                Action::CloseTab => {
-                    self.close_tab();
-                    return;
-                }
-                Action::NextTab => {
-                    self.cycle_tab(1);
-                    return;
-                }
-                Action::PreviousTab => {
-                    self.cycle_tab(-1);
-                    return;
-                }
-                Action::SelectTab(n) => {
-                    let index = n as usize - 1;
-                    let pane = &mut self.panes[self.pane];
-                    if index < pane.tabs.len() {
-                        pane.active = index;
-                        self.focus = Focus::Terminal;
-                    }
-                    return;
-                }
-                Action::ToggleSidebar => {
-                    self.toggle_focus();
-                    return;
-                }
-                Action::Reload => {
-                    self.reload();
-                    return;
-                }
-                Action::SplitSideBySide => {
-                    self.split(Split::SideBySide);
-                    return;
-                }
-                Action::SplitStacked => {
-                    self.split(Split::Stacked);
-                    return;
-                }
-                Action::Unsplit => {
-                    self.unsplit();
-                    return;
-                }
-                Action::FocusPanePrevious => {
-                    self.focus_pane(-1);
-                    return;
-                }
-                Action::FocusPaneNext => {
-                    self.focus_pane(1);
-                    return;
-                }
+        if self.split_menu {
+            self.split_menu = false;
+            if key.code == KeyCode::Esc {
+                return;
             }
+        }
+        if let Some(action) = self.keys.action_for(key) {
+            self.run_action(action);
+            return;
         }
 
         match self.focus {
@@ -229,16 +237,48 @@ impl App {
         }
     }
 
+    fn run_action(&mut self, action: Action) {
+        match action {
+            Action::Quit => self.quit = true,
+            Action::Connect => self.connect_selected(),
+            Action::Reconnect => self.reconnect(),
+            Action::NewLocal => self.open_local(),
+            Action::CloseTab => self.close_tab(),
+            Action::NextTab => self.cycle_tab(1),
+            Action::PreviousTab => self.cycle_tab(-1),
+            Action::SelectTab(n) => {
+                let index = n as usize - 1;
+                let pane = &mut self.panes[self.pane];
+                if index < pane.tabs.len() {
+                    pane.active = index;
+                    self.focus = Focus::Terminal;
+                }
+            }
+            Action::ToggleSidebar => self.toggle_focus(),
+            Action::Reload => self.reload(),
+            Action::SplitSideBySide => self.split(Split::SideBySide),
+            Action::SplitStacked => self.split(Split::Stacked),
+            Action::Unsplit => self.unsplit(),
+            Action::FocusPanePrevious => self.focus_pane(-1),
+            Action::FocusPaneNext => self.focus_pane(1),
+        }
+    }
+
     fn handle_mouse(&mut self, mouse: MouseEvent) {
         match mouse.kind {
             MouseEventKind::Down(MouseButton::Left) => {
                 let now = Instant::now();
                 let double = self.last_click.is_some_and(|(at, column, row)| {
-                    column == mouse.column && row == mouse.row && now.duration_since(at) < Duration::from_millis(400)
+                    column == mouse.column
+                        && row == mouse.row
+                        && now.duration_since(at) < Duration::from_millis(400)
                 });
                 self.last_click = Some((now, mouse.column, mouse.row));
+                self.drag = None;
                 self.click_at(mouse.column, mouse.row, double);
             }
+            MouseEventKind::Drag(MouseButton::Left) => self.drag_at(mouse.column, mouse.row),
+            MouseEventKind::Up(MouseButton::Left) => self.release_at(mouse.column, mouse.row),
             MouseEventKind::ScrollUp => self.scroll_at(mouse.column, mouse.row, 3),
             MouseEventKind::ScrollDown => self.scroll_at(mouse.column, mouse.row, -3),
             _ => {}
@@ -246,6 +286,50 @@ impl App {
     }
 
     fn click_at(&mut self, column: u16, row: u16, double: bool) {
+        if self.split_menu {
+            if let Some(hit) =
+                self.menu_hits.iter().find(|hit| contains(hit.area, column, row)).copied()
+            {
+                self.split_menu = false;
+                if let HitAction::Action(action) = hit.action {
+                    self.run_action(action);
+                }
+                return;
+            }
+            self.split_menu = false;
+            if self.button_hits.iter().any(|hit| {
+                hit.action == HitAction::SplitMenu && contains(hit.area, column, row)
+            }) {
+                return;
+            }
+        }
+        if let Some(hit) =
+            self.footer_hits.iter().find(|hit| contains(hit.area, column, row)).copied()
+        {
+            self.run_action(hit.action);
+            return;
+        }
+        if let Some(hit) =
+            self.button_hits.iter().find(|hit| contains(hit.area, column, row)).copied()
+        {
+            match hit.action {
+                HitAction::Action(action) => self.run_action(action),
+                HitAction::SplitMenu => self.split_menu = !self.split_menu,
+            }
+            return;
+        }
+        if let Some(divider) = self.sidebar_divider {
+            if near_vertical_line(divider, column, row) {
+                self.drag = Some(Drag::ResizeSidebar);
+                return;
+            }
+        }
+        if let Some(divider) = self.divider_area {
+            if near_divider(divider, column, row) {
+                self.drag = Some(Drag::ResizePane);
+                return;
+            }
+        }
         if let Some(area) = self.sidebar_area {
             if contains(area, column, row)
                 && column > area.x
@@ -275,6 +359,13 @@ impl App {
             self.panes[hit.pane].active = hit.tab;
             self.focus = Focus::Terminal;
             self.status = None;
+            self.drag = Some(Drag::Tab {
+                pane: hit.pane,
+                tab: hit.tab,
+                start_column: column,
+                start_row: row,
+                moved: false,
+            });
             return;
         }
         for index in 0..2 {
@@ -288,6 +379,101 @@ impl App {
                 self.status = None;
                 return;
             }
+        }
+    }
+
+    fn drag_at(&mut self, column: u16, row: u16) {
+        match self.drag {
+            Some(Drag::ResizeSidebar) => {
+                if let Some(body) = self.body_area {
+                    let max = body.width.saturating_sub(11).max(1);
+                    let min = 10.min(max).max(1);
+                    let desired = column.saturating_sub(body.x).clamp(min, max);
+                    self.sidebar_cols = Some(desired);
+                }
+            }
+            Some(Drag::ResizePane) => {
+                if let (Some(split), Some(area)) = (self.split, self.workspace_area) {
+                    let (position, span) = match split {
+                        Split::SideBySide => (column.saturating_sub(area.x), area.width.saturating_sub(1)),
+                        Split::Stacked => (row.saturating_sub(area.y), area.height.saturating_sub(1)),
+                    };
+                    if span > 0 {
+                        self.split_ratio = (f32::from(position) / f32::from(span)).clamp(0.1, 0.9);
+                    }
+                }
+            }
+            Some(Drag::Tab { .. }) => {
+                if let Some(Drag::Tab { start_column, start_row, moved, .. }) = self.drag.as_mut() {
+                    if column != *start_column || row != *start_row {
+                        *moved = true;
+                    }
+                }
+            }
+            None => {}
+        }
+    }
+
+    fn release_at(&mut self, column: u16, row: u16) {
+        if let Some(Drag::Tab { pane, tab, moved: true, .. }) = self.drag.take() {
+            self.drop_tab(pane, tab, column, row);
+        } else {
+            self.drag = None;
+        }
+    }
+
+    /// Moves a dragged tab before the tab under the pointer, or at the end of
+    /// the pane under it. Dropping the last tab of a pane merges the panes.
+    fn drop_tab(&mut self, from_pane: usize, from_tab: usize, column: u16, row: u16) {
+        let target = if let Some(hit) =
+            self.tab_hits.iter().find(|hit| contains(hit.area, column, row)).copied()
+        {
+            Some((hit.pane, hit.tab))
+        } else {
+            (0..2).find_map(|index| {
+                if index == 1 && self.split.is_none() {
+                    return None;
+                }
+                let area = self.pane_areas[index]?;
+                contains(area, column, row).then_some((index, self.panes[index].tabs.len()))
+            })
+        };
+        let Some((to_pane, to_tab)) = target else { return };
+        if from_tab >= self.panes[from_pane].tabs.len() {
+            return;
+        }
+        if from_pane == to_pane {
+            let len = self.panes[from_pane].tabs.len();
+            let to = to_tab.min(len);
+            if from_tab == to {
+                return;
+            }
+            let insert = if from_tab < to { to - 1 } else { to };
+            if insert == from_tab {
+                return;
+            }
+            let tab = self.panes[from_pane].tabs.remove(from_tab);
+            self.panes[from_pane].tabs.insert(insert, tab);
+            self.panes[from_pane].active = insert;
+            self.pane = from_pane;
+            self.focus = Focus::Terminal;
+            self.status = None;
+            return;
+        }
+        let tab = self.panes[from_pane].tabs.remove(from_tab);
+        let source = &mut self.panes[from_pane];
+        if source.active >= source.tabs.len() {
+            source.active = source.tabs.len().saturating_sub(1);
+        }
+        let dest_len = self.panes[to_pane].tabs.len();
+        let index = to_tab.min(dest_len);
+        self.panes[to_pane].tabs.insert(index, tab);
+        self.panes[to_pane].active = index;
+        self.pane = to_pane;
+        self.focus = Focus::Terminal;
+        self.status = None;
+        if self.panes[from_pane].tabs.is_empty() {
+            self.unsplit();
         }
     }
 
@@ -373,6 +559,58 @@ impl App {
         self.open_host_value(self.store.config.expanded_host(&host));
     }
 
+    /// Connects the connection selected in the sidebar, as the GUI's Connect button.
+    fn connect_selected(&mut self) {
+        let Some(row) = self.sidebar.selected_row().cloned() else { return };
+        if let NodeKind::Host(index) = row.kind {
+            self.open_host(index);
+        }
+    }
+
+    fn reconnect(&mut self) {
+        let index = self.pane;
+        let tab_index = self.panes[index].active;
+        let Some(tab) = self.panes[index].tabs.get(tab_index) else { return };
+        if tab.session.running {
+            self.status = Some(tr("The session is still running"));
+            return;
+        }
+        let host = tab.host.clone();
+        let local = tab.local;
+        let term = if host.term.trim().is_empty() {
+            self.store.config.options.term_or_default()
+        } else {
+            host.term.clone()
+        };
+        let scrollback = self.store.config.options.scrollback_or_default().max(100) as usize;
+        let (rows, cols) = self.term_size[index];
+        let start_dir = if local { self.local_start_dir() } else { None };
+        let name = host.name.clone();
+        match session::PtySession::spawn(
+            &host,
+            &term,
+            scrollback,
+            rows.max(1),
+            cols.max(1),
+            start_dir.as_deref(),
+        ) {
+            Ok(session) => {
+                let tab = &mut self.panes[index].tabs[tab_index];
+                tab.session = session;
+                tab.title = name;
+                tab.closed = false;
+                self.focus = Focus::Terminal;
+                self.status = None;
+            }
+            Err(error) => {
+                self.status = Some(tr_args("Could not open {name}: {error}", &[
+                    ("name", &name),
+                    ("error", &error.to_string()),
+                ]));
+            }
+        }
+    }
+
     fn open_local(&mut self) {
         self.open_host_value(Host {
             name: tr("Local terminal"),
@@ -411,18 +649,25 @@ impl App {
         let (rows, cols) = self.term_size[index];
         let local = host.kind == LOCAL_KIND;
         let start_dir = if local { self.local_start_dir() } else { None };
+        let name = host.name.clone();
         match session::PtySession::spawn(&host, &term, scrollback, rows.max(1), cols.max(1), start_dir.as_deref())
         {
             Ok(session) => {
                 let pane = &mut self.panes[index];
-                pane.tabs.push(Tab { title: host.name.clone(), session, closed: false, local });
+                pane.tabs.push(Tab {
+                    title: name,
+                    host,
+                    session,
+                    closed: false,
+                    local,
+                });
                 pane.active = pane.tabs.len() - 1;
                 self.focus = Focus::Terminal;
                 self.status = None;
             }
             Err(e) => {
                 self.status = Some(tr_args("Could not open {name}: {error}", &[
-                    ("name", &host.name),
+                    ("name", &name),
                     ("error", &e.to_string()),
                 ]));
             }
@@ -528,38 +773,164 @@ impl App {
     fn draw(&mut self, frame: &mut Frame) {
         let area = frame.area();
         self.sidebar_area = None;
+        self.sidebar_divider = None;
+        self.body_area = None;
+        self.workspace_area = None;
+        self.divider_area = None;
         self.pane_areas = [None, None];
         self.tab_hits.clear();
+        self.button_hits.clear();
+        self.footer_hits.clear();
+        self.menu_hits.clear();
+        self.split_button_area = None;
+
         let rows = Layout::vertical([Constraint::Min(1), Constraint::Length(1)]).split(area);
-        // The sidebar spans the whole height; the panes are on its right.
+        let max_sidebar = area.width.saturating_sub(11).max(1);
+        let sidebar = self
+            .sidebar_cols
+            .map(|cols| cols.clamp(1, max_sidebar))
+            .unwrap_or_else(|| sidebar_width(area.width).min(max_sidebar));
+        // The sidebar spans the whole height; the buttons, tabs and panes are on
+        // its right.
         let body = Layout::horizontal([
-            Constraint::Length(sidebar_width(area.width)),
+            Constraint::Length(sidebar),
             Constraint::Length(1),
             Constraint::Min(10),
         ])
         .split(rows[0]);
+        self.body_area = Some(rows[0]);
+        self.sidebar_divider = Some(body[1]);
         self.draw_sidebar(frame, body[0]);
 
+        let workspace = Layout::vertical([Constraint::Length(1), Constraint::Min(1)]).split(body[2]);
+        self.draw_toolbar(frame, workspace[0]);
+        let pane_area = workspace[1];
+        self.workspace_area = Some(pane_area);
         match self.split {
-            None => self.draw_pane(frame, 0, body[2]),
+            None => self.draw_pane(frame, 0, pane_area),
             Some(Split::SideBySide) => {
-                let width = body[2].width.saturating_sub(1);
-                let columns =
-                    Layout::horizontal([Constraint::Length(width / 2), Constraint::Length(1), Constraint::Min(10)])
-                        .split(body[2]);
+                let available = pane_area.width.saturating_sub(1);
+                let min = 10.min(available / 2);
+                let left = ((f32::from(available) * self.split_ratio).round() as u16)
+                    .clamp(min, available.saturating_sub(10).max(min));
+                let columns = Layout::horizontal([
+                    Constraint::Length(left),
+                    Constraint::Length(1),
+                    Constraint::Min(1),
+                ])
+                .split(pane_area);
+                self.divider_area = Some(columns[1]);
                 self.draw_pane(frame, 0, columns[0]);
                 self.draw_pane(frame, 1, columns[2]);
             }
             Some(Split::Stacked) => {
-                let height = body[2].height.saturating_sub(1);
-                let halves =
-                    Layout::vertical([Constraint::Length(height / 2), Constraint::Length(1), Constraint::Min(1)])
-                        .split(body[2]);
+                let available = pane_area.height.saturating_sub(1);
+                let top = ((f32::from(available) * self.split_ratio).round() as u16)
+                    .clamp(1.min(available), available.saturating_sub(1).max(1.min(available)));
+                let halves = Layout::vertical([
+                    Constraint::Length(top),
+                    Constraint::Length(1),
+                    Constraint::Min(1),
+                ])
+                .split(pane_area);
+                self.divider_area = Some(halves[1]);
                 self.draw_pane(frame, 0, halves[0]);
                 self.draw_pane(frame, 1, halves[2]);
             }
         }
         self.draw_footer(frame, rows[1]);
+        if self.split_menu {
+            self.draw_split_menu(frame);
+        }
+    }
+
+    /// Draws the row of buttons above the panes, like the GUI header.
+    fn draw_toolbar(&mut self, frame: &mut Frame, area: Rect) {
+        let buttons = [
+            (tr("Connect"), HitAction::Action(Action::Connect)),
+            (tr("Reconnect"), HitAction::Action(Action::Reconnect)),
+            (tr("Local terminal"), HitAction::Action(Action::NewLocal)),
+            (tr("Split"), HitAction::SplitMenu),
+        ];
+        let right = area.x.saturating_add(area.width);
+        let mut x = area.x;
+        for (index, (label, action)) in buttons.iter().enumerate() {
+            if index > 0 {
+                x = x.saturating_add(1);
+            }
+            if x >= right {
+                break;
+            }
+            let text = format!(" {label} ");
+            let width = Span::raw(text.as_str()).width() as u16;
+            let shown = width.min(right - x);
+            if shown == 0 {
+                break;
+            }
+            let style = if *action == HitAction::SplitMenu && self.split_menu {
+                Style::default().fg(Color::Black).bg(Color::Yellow).add_modifier(Modifier::BOLD)
+            } else {
+                Style::default().fg(Color::Black).bg(Color::Cyan).add_modifier(Modifier::BOLD)
+            };
+            let rect = Rect::new(x, area.y, shown, 1);
+            frame.render_widget(Paragraph::new(Span::styled(text, style)), rect);
+            let hit = ButtonHit { area: rect, action: *action };
+            self.button_hits.push(hit);
+            if *action == HitAction::SplitMenu {
+                self.split_button_area = Some(rect);
+            }
+            x = x.saturating_add(width);
+        }
+    }
+
+    /// Draws the popup opened by the Split button.
+    fn draw_split_menu(&mut self, frame: &mut Frame) {
+        let entries = [
+            (tr("Split top and bottom"), HitAction::Action(Action::SplitStacked)),
+            (tr("Split side by side"), HitAction::Action(Action::SplitSideBySide)),
+            (tr("Merge panes"), HitAction::Action(Action::Unsplit)),
+        ];
+        let screen = frame.area();
+        let width = entries
+            .iter()
+            .map(|(label, _)| Span::raw(label.as_str()).width() as u16)
+            .max()
+            .unwrap_or(10)
+            .saturating_add(4)
+            .min(screen.width);
+        let height = (entries.len() as u16).saturating_add(2).min(screen.height);
+        let (ax, ay) = self
+            .split_button_area
+            .map(|rect| (rect.x, rect.y.saturating_add(1)))
+            .unwrap_or((screen.x, screen.y));
+        let x = ax.min(screen.x.saturating_add(screen.width.saturating_sub(width)));
+        let y = if ay.saturating_add(height) <= screen.y.saturating_add(screen.height) {
+            ay
+        } else {
+            screen.y
+        };
+        let menu = Rect::new(x, y, width, height);
+        frame.render_widget(Clear, menu);
+        let block = Block::bordered()
+            .style(Style::default().bg(Color::Black))
+            .border_style(Style::default().fg(Color::Cyan));
+        let inner = block.inner(menu);
+        frame.render_widget(block, menu);
+        for (index, (label, action)) in entries.iter().enumerate() {
+            let row = inner.y.saturating_add(index as u16);
+            if row >= inner.y.saturating_add(inner.height) {
+                break;
+            }
+            let rect = Rect::new(inner.x, row, inner.width, 1);
+            frame.render_widget(
+                Paragraph::new(Span::styled(
+                    label.as_str(),
+                    Style::default().fg(Color::White).bg(Color::Black),
+                )),
+                rect,
+            );
+            self.menu_hits.push(ButtonHit { area: rect, action: *action });
+        }
     }
 
     /// Draws one pane: its tab bar, then its terminal, sized to fit.
@@ -703,59 +1074,125 @@ impl App {
         }
     }
 
-    fn draw_footer(&self, frame: &mut Frame, area: ratatui::layout::Rect) {
-        let text = match &self.status {
-            Some(status) => status.clone(),
+    fn draw_footer(&mut self, frame: &mut Frame, area: ratatui::layout::Rect) {
+        let mut segments: Vec<(String, Option<Action>)> = Vec::new();
+        match &self.status {
+            Some(status) => segments.push((status.clone(), None)),
             None if self.focus == Focus::Sidebar => {
+                segments.push((tr("Arrows move · Enter open · h/l fold"), None));
                 let terminal = self.keys.label(Action::ToggleSidebar);
+                segments.push((
+                    tr_args("{key} terminal", &[("key", &terminal)]),
+                    Some(Action::ToggleSidebar),
+                ));
                 let quit = self.keys.label(Action::Quit);
-                tr_args("Arrows move · Enter open · h/l fold · {terminal} terminal · {quit} quit", &[
-                    ("terminal", &terminal),
-                    ("quit", &quit),
-                ])
+                segments.push((
+                    tr_args("{key} quit", &[("key", &quit)]),
+                    Some(Action::Quit),
+                ));
             }
             None if self.split.is_some() => {
-                let split = format!(
-                    "{}/{}",
-                    self.keys.label(Action::SplitSideBySide),
-                    self.keys.label(Action::SplitStacked)
-                );
+                let top_bottom = self.keys.label(Action::SplitStacked);
+                segments.push((
+                    tr_args("{key} top/bottom", &[("key", &top_bottom)]),
+                    Some(Action::SplitStacked),
+                ));
+                let side_by_side = self.keys.label(Action::SplitSideBySide);
+                segments.push((
+                    tr_args("{key} side by side", &[("key", &side_by_side)]),
+                    Some(Action::SplitSideBySide),
+                ));
                 let merge = self.keys.label(Action::Unsplit);
+                segments.push((
+                    tr_args("{key} merge", &[("key", &merge)]),
+                    Some(Action::Unsplit),
+                ));
                 let pane = format!(
                     "{}/{}",
                     self.keys.label(Action::FocusPanePrevious),
                     self.keys.label(Action::FocusPaneNext)
                 );
+                segments.push((
+                    tr_args("{key} pane", &[("key", &pane)]),
+                    Some(Action::FocusPaneNext),
+                ));
                 let quit = self.keys.label(Action::Quit);
-                tr_args("{split} orientation · {merge} merge · {pane} pane · {quit} quit", &[
-                    ("split", &split),
-                    ("merge", &merge),
-                    ("pane", &pane),
-                    ("quit", &quit),
-                ])
+                segments.push((
+                    tr_args("{key} quit", &[("key", &quit)]),
+                    Some(Action::Quit),
+                ));
             }
             None => {
                 let sidebar = self.keys.label(Action::ToggleSidebar);
+                segments.push((
+                    tr_args("{key} sidebar", &[("key", &sidebar)]),
+                    Some(Action::ToggleSidebar),
+                ));
                 let local = self.keys.label(Action::NewLocal);
-                let split = self.keys.label(Action::SplitSideBySide);
+                segments.push((
+                    tr_args("{key} local", &[("key", &local)]),
+                    Some(Action::NewLocal),
+                ));
+                let split = self.keys.label(Action::SplitStacked);
+                segments.push((
+                    tr_args("{key} split", &[("key", &split)]),
+                    Some(Action::SplitStacked),
+                ));
                 let next = self.keys.label(Action::NextTab);
+                segments.push((
+                    tr_args("{key} next", &[("key", &next)]),
+                    Some(Action::NextTab),
+                ));
                 let close = self.keys.label(Action::CloseTab);
+                segments.push((
+                    tr_args("{key} close", &[("key", &close)]),
+                    Some(Action::CloseTab),
+                ));
                 let quit = self.keys.label(Action::Quit);
-                tr_args("{sidebar} sidebar · {local} local · {split} split · {next} next · {close} close · {quit} quit", &[
-                    ("sidebar", &sidebar),
-                    ("local", &local),
-                    ("split", &split),
-                    ("next", &next),
-                    ("close", &close),
-                    ("quit", &quit),
-                ])
+                segments.push((
+                    tr_args("{key} quit", &[("key", &quit)]),
+                    Some(Action::Quit),
+                ));
             }
-        };
-        frame.render_widget(
-            Paragraph::new(text).style(Style::default().fg(Color::DarkGray)),
-            area,
-        );
+        }
+        let right = area.x.saturating_add(area.width);
+        let mut x = area.x;
+        let mut spans = Vec::new();
+        for (index, (text, action)) in segments.iter().enumerate() {
+            if index > 0 {
+                let separator = " · ";
+                let width = Span::raw(separator).width() as u16;
+                if x.saturating_add(width) > right {
+                    break;
+                }
+                spans.push(Span::styled(separator, Style::default().fg(Color::DarkGray)));
+                x = x.saturating_add(width);
+            }
+            if x >= right {
+                break;
+            }
+            let width = Span::raw(text.as_str()).width() as u16;
+            let shown = width.min(right - x);
+            if shown == 0 {
+                break;
+            }
+            let style = if action.is_some() {
+                Style::default().fg(Color::Cyan)
+            } else {
+                Style::default().fg(Color::DarkGray)
+            };
+            if let Some(action) = action {
+                self.footer_hits.push(FooterHit {
+                    area: Rect::new(x, area.y, shown, 1),
+                    action: *action,
+                });
+            }
+            spans.push(Span::styled(text.clone(), style));
+            x = x.saturating_add(width);
+        }
+        frame.render_widget(Paragraph::new(Line::from(spans)), area);
     }
+
 }
 
 fn contains(area: Rect, column: u16, row: u16) -> bool {
@@ -763,6 +1200,14 @@ fn contains(area: Rect, column: u16, row: u16) -> bool {
         && column < area.x.saturating_add(area.width)
         && row >= area.y
         && row < area.y.saturating_add(area.height)
+}
+
+fn near_vertical_line(area: Rect, column: u16, row: u16) -> bool {
+    contains(area, column, row)
+}
+
+fn near_divider(area: Rect, column: u16, row: u16) -> bool {
+    contains(area, column, row)
 }
 
 fn sidebar_width(width: u16) -> u16 {
@@ -858,21 +1303,36 @@ mod tests {
         let host = Host { name: name.into(), kind: LOCAL_KIND.into(), ..Host::default() };
         let session = session::PtySession::spawn(&host, "xterm-256color", 100, 10, 40, None)
             .expect("a local shell");
-        Tab { title: host.name.clone(), session, closed: false, local: true }
+        Tab {
+            title: host.name.clone(),
+            host,
+            session,
+            closed: false,
+            local: true,
+        }
     }
 
     #[test]
     fn the_sidebar_starts_at_the_top_and_the_tabs_sit_on_its_right() {
         let mut app = app();
         let content = screen(&mut app, 80, 20);
-        let first = content.lines().next().expect("a first line");
+        let lines: Vec<&str> = content.lines().collect();
         // The sidebar's frame: it leaves no empty row above.
+        let first = lines[0];
         assert!(first.starts_with('┌'), "the sidebar does not start at the top: {first:?}");
         assert!(first.contains("Connections"), "{first:?}");
-        // Its right side is taken by the tab bar, not by the sidebar.
-        let tabs = first.find(&tr("No open session")).expect("the empty tab bar");
+        // The buttons sit on its right, the tab bar just below them.
         let corner = first.find('┐').expect("the sidebar's right corner");
-        assert!(corner < tabs, "the tab bar is not on the right of the sidebar: {first:?}");
+        let connect = first[corner..]
+            .find(&tr("Connect"))
+            .map(|index| index + corner)
+            .expect("the Connect button");
+        assert!(corner < connect, "the buttons are not on the right of the sidebar: {first:?}");
+        let tabs = lines[1].find(&tr("No open session")).expect("the empty tab bar");
+        let screen_divider = lines[1][..tabs]
+            .rfind('│')
+            .expect("the sidebar's right border");
+        assert!(screen_divider < tabs, "the tab bar is not on the right of the sidebar: {:?}", lines[1]);
     }
 
     #[test]
@@ -882,20 +1342,21 @@ mod tests {
         app.panes[0].active = 1;
         let terminal = drawing(&mut app, 80, 12);
         let buffer = terminal.backend().buffer();
+        let row = 1;
         let column = |needle: &str| {
             let width = needle.chars().count() as u16;
             (0..80u16)
                 .find(|&x| {
                     let text: String =
-                        (x..x + width).map(|x| buffer[(x, 0)].symbol()).collect();
+                        (x..x + width).map(|x| buffer[(x, row)].symbol()).collect();
                     text == needle
                 })
                 .unwrap_or_else(|| panic!("{needle:?} is not in the tab bar"))
         };
         let shell = column("shell");
         let web = column("web");
-        assert_eq!(buffer[(web, 0)].bg, Color::Cyan, "the selected tab is not highlighted");
-        assert_eq!(buffer[(shell, 0)].bg, Color::Reset, "an unselected tab is highlighted");
+        assert_eq!(buffer[(web, row)].bg, Color::Cyan, "the selected tab is not highlighted");
+        assert_eq!(buffer[(shell, row)].bg, Color::Reset, "an unselected tab is highlighted");
     }
 
     #[test]
@@ -977,10 +1438,10 @@ mod tests {
         // The selected tab ("shell") moves into the right pane.
         app.split(Split::SideBySide);
         let content = screen(&mut app, 80, 12);
-        let first = content.lines().next().expect("a first line");
-        let web = first.find("web").expect("the left pane's tab");
-        let shell = first.find("shell").expect("the right pane's tab");
-        assert!(web < shell, "the panes are not side by side: {first:?}");
+        let row = content.lines().nth(1).expect("the tab row");
+        let web = row.find("web").expect("the left pane's tab");
+        let shell = row.find("shell").expect("the right pane's tab");
+        assert!(web < shell, "the panes are not side by side: {row:?}");
     }
 
     fn click(app: &mut App, column: u16, row: u16) {
@@ -1119,5 +1580,134 @@ mod tests {
         });
         assert_eq!(app.panes[0].tabs[0].session.screen().scrollback(), 0);
     }
+    fn mouse_event(kind: MouseEventKind, column: u16, row: u16) -> MouseEvent {
+        MouseEvent { kind, column, row, modifiers: KeyModifiers::NONE }
+    }
+
+    fn drag(app: &mut App, column: u16, row: u16) {
+        app.handle_mouse(mouse_event(MouseEventKind::Drag(MouseButton::Left), column, row));
+    }
+
+    fn release(app: &mut App, column: u16, row: u16) {
+        app.handle_mouse(mouse_event(MouseEventKind::Up(MouseButton::Left), column, row));
+    }
+
+    #[test]
+    fn the_default_split_is_top_and_bottom() {
+        let mut app = app();
+        app.panes[0].tabs = vec![local_tab("shell"), local_tab("web")];
+        app.handle_key(KeyEvent::new(KeyCode::F(7), KeyModifiers::NONE));
+        assert_eq!(app.split, Some(Split::Stacked));
+        let content = screen(&mut app, 80, 20);
+        let lines: Vec<&str> = content.lines().collect();
+        let web = lines.iter().position(|line| line.contains("web")).expect("the top tab");
+        let shell = lines.iter().position(|line| line.contains("shell")).expect("the bottom tab");
+        assert!(web < shell, "the panes are not one above the other");
+    }
+
+    #[test]
+    fn the_toolbar_split_menu_splits_and_merges_panes() {
+        let mut app = app();
+        app.panes[0].tabs = vec![local_tab("shell"), local_tab("web")];
+        drawing(&mut app, 100, 20);
+        let split_button = app
+            .button_hits
+            .iter()
+            .find(|hit| hit.action == HitAction::SplitMenu)
+            .copied()
+            .expect("the Split button");
+        click_center(&mut app, split_button.area);
+        assert!(app.split_menu);
+        drawing(&mut app, 100, 20);
+        let top_bottom = app
+            .menu_hits
+            .iter()
+            .find(|hit| hit.action == HitAction::Action(Action::SplitStacked))
+            .copied()
+            .expect("the top and bottom menu entry");
+        click_center(&mut app, top_bottom.area);
+        assert!(!app.split_menu);
+        assert_eq!(app.split, Some(Split::Stacked));
+
+        drawing(&mut app, 100, 20);
+        click_center(&mut app, split_button.area);
+        drawing(&mut app, 100, 20);
+        let merge = app
+            .menu_hits
+            .iter()
+            .find(|hit| hit.action == HitAction::Action(Action::Unsplit))
+            .copied()
+            .expect("the Merge menu entry");
+        click_center(&mut app, merge.area);
+        assert_eq!(app.split, None);
+    }
+
+    #[test]
+    fn footer_shortcuts_are_clickable() {
+        let mut app = app();
+        app.panes[0].tabs = vec![local_tab("shell"), local_tab("web")];
+        app.focus = Focus::Terminal;
+        drawing(&mut app, 120, 20);
+        let split = app
+            .footer_hits
+            .iter()
+            .find(|hit| hit.action == Action::SplitStacked)
+            .copied()
+            .expect("the split shortcut in the footer");
+        click_center(&mut app, split.area);
+        assert_eq!(app.split, Some(Split::Stacked));
+
+        drawing(&mut app, 120, 20);
+        let merge = app
+            .footer_hits
+            .iter()
+            .find(|hit| hit.action == Action::Unsplit)
+            .copied()
+            .expect("the merge shortcut in the footer");
+        click_center(&mut app, merge.area);
+        assert_eq!(app.split, None);
+    }
+
+    #[test]
+    fn dragging_the_divider_resizes_the_panes() {
+        let mut app = app();
+        app.panes[0].tabs = vec![local_tab("shell"), local_tab("web")];
+        app.handle_key(KeyEvent::new(KeyCode::F(7), KeyModifiers::NONE));
+        drawing(&mut app, 80, 24);
+        let before = app.pane_areas[0].expect("the first pane").height;
+        let divider = app.divider_area.expect("the divider");
+        let column = divider.x;
+        let row = divider.y;
+        click(&mut app, column, row);
+        drag(&mut app, column, row + 3);
+        release(&mut app, column, row + 3);
+        assert!(app.split_ratio > 0.5);
+        drawing(&mut app, 80, 24);
+        let after = app.pane_areas[0].expect("the first pane").height;
+        assert!(after > before, "the first pane did not grow: {before} -> {after}");
+    }
+
+    #[test]
+    fn dragging_a_tab_to_the_other_pane_moves_it() {
+        let mut app = app();
+        app.panes[0].tabs = vec![local_tab("shell"), local_tab("web")];
+        app.split(Split::SideBySide);
+        drawing(&mut app, 100, 20);
+        let tab = app
+            .tab_hits
+            .iter()
+            .find(|hit| hit.pane == 1 && hit.tab == 0)
+            .copied()
+            .expect("the second pane's tab");
+        let target = app.pane_areas[0].expect("the first pane");
+        click_center(&mut app, tab.area);
+        drag(&mut app, target.x + 2, target.y + 2);
+        release(&mut app, target.x + 2, target.y + 2);
+        assert_eq!(app.split, None);
+        let titles: Vec<&str> =
+            app.panes[0].tabs.iter().map(|tab| tab.title.as_str()).collect();
+        assert_eq!(titles, ["web", "shell"]);
+    }
+
 }
 

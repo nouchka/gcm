@@ -13,11 +13,14 @@ msgstr ""
 msgid "(closed)"
 msgstr "(geschlossen)"
 
-msgid "Local terminal"
-msgstr "Lokales Terminal"
+msgid "The session is still running"
+msgstr "Die Sitzung läuft noch"
 
 msgid "Could not open {name}: {error}"
 msgstr "{name} konnte nicht geöffnet werden: {error}"
+
+msgid "Local terminal"
+msgstr "Lokales Terminal"
 
 msgid "Open at least two sessions to split the view"
 msgstr "Öffnen Sie mindestens zwei Sitzungen, um die Ansicht zu teilen"
@@ -28,6 +31,24 @@ msgstr "Konfiguration neu geladen"
 msgid "Could not reload the configuration: {error}"
 msgstr "Konfiguration konnte nicht neu geladen werden: {error}"
 
+msgid "Connect"
+msgstr "Verbinden"
+
+msgid "Reconnect"
+msgstr "Neu verbinden"
+
+msgid "Split"
+msgstr "Teilen"
+
+msgid "Split top and bottom"
+msgstr "Oben und unten teilen"
+
+msgid "Split side by side"
+msgstr "Nebeneinander teilen"
+
+msgid "Merge panes"
+msgstr "Bereiche zusammenführen"
+
 msgid "No open session"
 msgstr "Keine offene Sitzung"
 
@@ -37,14 +58,41 @@ msgstr "Verbindungen"
 msgid "Select a connection and press Enter"
 msgstr "Verbindung auswählen und Enter drücken"
 
-msgid "Arrows move · Enter open · h/l fold · {terminal} terminal · {quit} quit"
-msgstr "Pfeile: bewegen · Enter: öffnen · h/l: falten · {terminal}: Terminal · {quit}: beenden"
+msgid "Arrows move · Enter open · h/l fold"
+msgstr "Pfeile: bewegen · Enter: öffnen · h/l: falten"
 
-msgid "{split} orientation · {merge} merge · {pane} pane · {quit} quit"
-msgstr "{split}: Ausrichtung · {merge}: zusammenführen · {pane}: Bereich · {quit}: beenden"
+msgid "{key} terminal"
+msgstr "{key}: Terminal"
 
-msgid "{sidebar} sidebar · {local} local · {split} split · {next} next · {close} close · {quit} quit"
-msgstr "{sidebar}: Seitenleiste · {local}: lokales Terminal · {split}: teilen · {next}: nächster Tab · {close}: schließen · {quit}: beenden"
+msgid "{key} quit"
+msgstr "{key}: beenden"
+
+msgid "{key} top/bottom"
+msgstr "{key}: oben/unten"
+
+msgid "{key} side by side"
+msgstr "{key}: nebeneinander"
+
+msgid "{key} merge"
+msgstr "{key}: zusammenführen"
+
+msgid "{key} pane"
+msgstr "{key}: Bereich"
+
+msgid "{key} sidebar"
+msgstr "{key}: Seitenleiste"
+
+msgid "{key} local"
+msgstr "{key}: lokales Terminal"
+
+msgid "{key} split"
+msgstr "{key}: teilen"
+
+msgid "{key} next"
+msgstr "{key}: nächster Tab"
+
+msgid "{key} close"
+msgstr "{key}: schließen"
 
 msgid "Text color"
 msgstr "Textfarbe"
@@ -238,9 +286,6 @@ msgstr "Noch keine Verbindungen"
 msgid "Use the + button to add a connection."
 msgstr "Mit der Schaltfläche + eine Verbindung hinzufügen."
 
-msgid "Connect"
-msgstr "Verbinden"
-
 msgid "Reconnect the selected tab (Ctrl+N)"
 msgstr "Ausgewählten Tab neu verbinden (Strg+N)"
 
@@ -258,15 +303,6 @@ msgstr "Einstellungen"
 
 msgid "Cluster: send input to several sessions"
 msgstr "Cluster: Eingabe an mehrere Sitzungen senden"
-
-msgid "Split side by side"
-msgstr "Nebeneinander teilen"
-
-msgid "Split top and bottom"
-msgstr "Oben und unten teilen"
-
-msgid "Merge panes"
-msgstr "Bereiche zusammenführen"
 
 msgid "Split the terminal area"
 msgstr "Terminalbereich teilen"
@@ -372,9 +408,6 @@ msgstr "Aktualisierungen"
 
 msgid "This tab has no connection to reopen"
 msgstr "Dieser Tab hat keine Verbindung zum Wiederöffnen"
-
-msgid "The session is still running"
-msgstr "Die Sitzung läuft noch"
 
 msgid "{title} (failed: {error})"
 msgstr "{title} (fehlgeschlagen: {error})"

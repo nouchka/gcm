@@ -13,11 +13,14 @@ msgstr ""
 msgid "(closed)"
 msgstr "(закрыта)"
 
-msgid "Local terminal"
-msgstr "Локальный терминал"
+msgid "The session is still running"
+msgstr "Сеанс всё ещё работает"
 
 msgid "Could not open {name}: {error}"
 msgstr "Не удалось открыть {name}: {error}"
+
+msgid "Local terminal"
+msgstr "Локальный терминал"
 
 msgid "Open at least two sessions to split the view"
 msgstr "Откройте не менее двух сеансов, чтобы разделить вид"
@@ -28,6 +31,24 @@ msgstr "Конфигурация перезагружена"
 msgid "Could not reload the configuration: {error}"
 msgstr "Не удалось перезагрузить конфигурацию: {error}"
 
+msgid "Connect"
+msgstr "Подключить"
+
+msgid "Reconnect"
+msgstr "Переподключить"
+
+msgid "Split"
+msgstr "Разделить"
+
+msgid "Split top and bottom"
+msgstr "Разделить сверху и снизу"
+
+msgid "Split side by side"
+msgstr "Разделить рядом"
+
+msgid "Merge panes"
+msgstr "Объединить панели"
+
 msgid "No open session"
 msgstr "Нет открытых сеансов"
 
@@ -37,14 +58,41 @@ msgstr "Подключения"
 msgid "Select a connection and press Enter"
 msgstr "Выберите подключение и нажмите Enter"
 
-msgid "Arrows move · Enter open · h/l fold · {terminal} terminal · {quit} quit"
-msgstr "Стрелки: выбор · Enter: открыть · h/l: свернуть · {terminal}: терминал · {quit}: выход"
+msgid "Arrows move · Enter open · h/l fold"
+msgstr "Стрелки: выбор · Enter: открыть · h/l: свернуть"
 
-msgid "{split} orientation · {merge} merge · {pane} pane · {quit} quit"
-msgstr "{split}: расположение · {merge}: объединить · {pane}: панель · {quit}: выход"
+msgid "{key} terminal"
+msgstr "{key}: терминал"
 
-msgid "{sidebar} sidebar · {local} local · {split} split · {next} next · {close} close · {quit} quit"
-msgstr "{sidebar}: боковая панель · {local}: локальный терминал · {split}: разделить · {next}: следующая вкладка · {close}: закрыть · {quit}: выход"
+msgid "{key} quit"
+msgstr "{key}: выход"
+
+msgid "{key} top/bottom"
+msgstr "{key}: сверху/снизу"
+
+msgid "{key} side by side"
+msgstr "{key}: рядом"
+
+msgid "{key} merge"
+msgstr "{key}: объединить"
+
+msgid "{key} pane"
+msgstr "{key}: панель"
+
+msgid "{key} sidebar"
+msgstr "{key}: боковая панель"
+
+msgid "{key} local"
+msgstr "{key}: локальный терминал"
+
+msgid "{key} split"
+msgstr "{key}: разделить"
+
+msgid "{key} next"
+msgstr "{key}: следующая вкладка"
+
+msgid "{key} close"
+msgstr "{key}: закрыть"
 
 msgid "Text color"
 msgstr "Цвет текста"
@@ -238,9 +286,6 @@ msgstr "Пока нет подключений"
 msgid "Use the + button to add a connection."
 msgstr "Нажмите кнопку +, чтобы добавить подключение."
 
-msgid "Connect"
-msgstr "Подключить"
-
 msgid "Reconnect the selected tab (Ctrl+N)"
 msgstr "Переподключить выбранную вкладку (Ctrl+N)"
 
@@ -258,15 +303,6 @@ msgstr "Настройки"
 
 msgid "Cluster: send input to several sessions"
 msgstr "Кластер: отправка ввода в несколько сеансов"
-
-msgid "Split side by side"
-msgstr "Разделить рядом"
-
-msgid "Split top and bottom"
-msgstr "Разделить сверху и снизу"
-
-msgid "Merge panes"
-msgstr "Объединить панели"
 
 msgid "Split the terminal area"
 msgstr "Разделить область терминалов"
@@ -372,9 +408,6 @@ msgstr "Обновления"
 
 msgid "This tab has no connection to reopen"
 msgstr "У этой вкладки нет подключения для повторного открытия"
-
-msgid "The session is still running"
-msgstr "Сеанс всё ещё работает"
 
 msgid "{title} (failed: {error})"
 msgstr "{title} (ошибка: {error})"

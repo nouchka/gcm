@@ -6,52 +6,116 @@ msgstr ""
 "Content-Transfer-Encoding: 8bit\n"
 "Language: \n"
 
-#: src/tui/mod.rs:128 src/ui/terminal_tab.rs:126
+#: src/tui/mod.rs:216 src/ui/terminal_tab.rs:126
 msgid "(closed)"
 msgstr ""
 
-#: src/tui/mod.rs:265 src/ui/mod.rs:325
-msgid "Local terminal"
+#: src/tui/mod.rs:575 src/ui/terminal_tab.rs:182
+msgid "The session is still running"
 msgstr ""
 
-#: src/tui/mod.rs:311
+#: src/tui/mod.rs:606 src/tui/mod.rs:669
 msgid "Could not open {name}: {error}"
 msgstr ""
 
-#: src/tui/mod.rs:352 src/ui/workspace.rs:122 src/ui/workspace.rs:182
+#: src/tui/mod.rs:616 src/tui/mod.rs:852 src/ui/mod.rs:325
+msgid "Local terminal"
+msgstr ""
+
+#: src/tui/mod.rs:710 src/ui/workspace.rs:122 src/ui/workspace.rs:182
 msgid "Open at least two sessions to split the view"
 msgstr ""
 
-#: src/tui/mod.rs:406
+#: src/tui/mod.rs:764
 msgid "Configuration reloaded"
 msgstr ""
 
-#: src/tui/mod.rs:410
+#: src/tui/mod.rs:768
 msgid "Could not reload the configuration: {error}"
 msgstr ""
 
-#: src/tui/mod.rs:465
+#: src/tui/mod.rs:850 src/ui/mod.rs:115
+msgid "Connect"
+msgstr ""
+
+#: src/tui/mod.rs:851
+msgid "Reconnect"
+msgstr ""
+
+#: src/tui/mod.rs:853
+msgid "Split"
+msgstr ""
+
+#: src/tui/mod.rs:889 src/ui/mod.rs:142
+msgid "Split top and bottom"
+msgstr ""
+
+#: src/tui/mod.rs:890 src/ui/mod.rs:141
+msgid "Split side by side"
+msgstr ""
+
+#: src/tui/mod.rs:891 src/ui/mod.rs:143
+msgid "Merge panes"
+msgstr ""
+
+#: src/tui/mod.rs:954
 msgid "No open session"
 msgstr ""
 
-#: src/tui/mod.rs:528
+#: src/tui/mod.rs:1045
 msgid "Connections"
 msgstr ""
 
-#: src/tui/mod.rs:537
+#: src/tui/mod.rs:1055
 msgid "Select a connection and press Enter"
 msgstr ""
 
-#: src/tui/mod.rs:565
-msgid "Arrows move · Enter open · h/l fold · {terminal} terminal · {quit} quit"
+#: src/tui/mod.rs:1082
+msgid "Arrows move · Enter open · h/l fold"
 msgstr ""
 
-#: src/tui/mod.rs:583
-msgid "{split} orientation · {merge} merge · {pane} pane · {quit} quit"
+#: src/tui/mod.rs:1085
+msgid "{key} terminal"
 msgstr ""
 
-#: src/tui/mod.rs:597
-msgid "{sidebar} sidebar · {local} local · {split} split · {next} next · {close} close · {quit} quit"
+#: src/tui/mod.rs:1090 src/tui/mod.rs:1121 src/tui/mod.rs:1153
+msgid "{key} quit"
+msgstr ""
+
+#: src/tui/mod.rs:1097
+msgid "{key} top/bottom"
+msgstr ""
+
+#: src/tui/mod.rs:1102
+msgid "{key} side by side"
+msgstr ""
+
+#: src/tui/mod.rs:1107
+msgid "{key} merge"
+msgstr ""
+
+#: src/tui/mod.rs:1116
+msgid "{key} pane"
+msgstr ""
+
+#: src/tui/mod.rs:1128
+msgid "{key} sidebar"
+msgstr ""
+
+#: src/tui/mod.rs:1133
+msgid "{key} local"
+msgstr ""
+
+#: src/tui/mod.rs:1138
+msgid "{key} split"
+msgstr ""
+
+#: src/tui/mod.rs:1143
+msgid "{key} next"
+msgstr ""
+
+#: src/tui/mod.rs:1148
+msgid "{key} close"
 msgstr ""
 
 #: src/ui/colors.rs:42
@@ -310,10 +374,6 @@ msgstr ""
 msgid "Use the + button to add a connection."
 msgstr ""
 
-#: src/ui/mod.rs:115
-msgid "Connect"
-msgstr ""
-
 #: src/ui/mod.rs:116
 msgid "Reconnect the selected tab (Ctrl+N)"
 msgstr ""
@@ -336,18 +396,6 @@ msgstr ""
 
 #: src/ui/mod.rs:131
 msgid "Cluster: send input to several sessions"
-msgstr ""
-
-#: src/ui/mod.rs:141
-msgid "Split side by side"
-msgstr ""
-
-#: src/ui/mod.rs:142
-msgid "Split top and bottom"
-msgstr ""
-
-#: src/ui/mod.rs:143
-msgid "Merge panes"
 msgstr ""
 
 #: src/ui/mod.rs:146
@@ -488,10 +536,6 @@ msgstr ""
 
 #: src/ui/terminal_tab.rs:180
 msgid "This tab has no connection to reopen"
-msgstr ""
-
-#: src/ui/terminal_tab.rs:182
-msgid "The session is still running"
 msgstr ""
 
 #: src/ui/terminal_tab.rs:246
