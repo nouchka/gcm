@@ -19,6 +19,7 @@ all: build translations
 # of the gettext it builds, which would then install into the package staging area.
 build:
 	env -u DESTDIR -u MAKEFLAGS -u MFLAGS -u MAKELEVEL GCM_LOCALEDIR=$(LOCALEDIR) $(CARGO) build --release
+	env -u DESTDIR -u MAKEFLAGS -u MFLAGS -u MAKELEVEL GCM_LOCALEDIR=$(LOCALEDIR) $(CARGO) build --release --no-default-features --features tui --bin gcm-tui
 
 # po/<lang>.po -> build/locale/<lang>/LC_MESSAGES/gcm.mo
 translations:
@@ -29,12 +30,14 @@ translations:
 
 check:
 	$(CARGO) test
+	$(CARGO) test --no-default-features --features tui
 	desktop-file-validate data/$(APP_ID).desktop
 	python3 tools/extract_messages.py build/gcm.pot
 	@for l in $(LANGS); do msgfmt --check -o /dev/null po/$$l.po || exit 1; done
 
 install: build translations
 	install -Dm755 target/release/gcm $(DESTDIR)$(PREFIX)/bin/gcm
+	install -Dm755 target/release/gcm-tui $(DESTDIR)$(PREFIX)/bin/gcm-tui
 	install -Dm644 data/$(APP_ID).desktop $(DESTDIR)$(PREFIX)/share/applications/$(APP_ID).desktop
 	install -Dm644 data/$(APP_ID).png $(DESTDIR)$(PREFIX)/share/icons/hicolor/128x128/apps/$(APP_ID).png
 	install -Dm644 LICENSE $(DESTDIR)$(PREFIX)/share/doc/gcm/LICENSE

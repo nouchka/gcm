@@ -49,6 +49,10 @@ It uses GTK 4, libadwaita and VTE (GTK 4 flavour).
 - Configuration in `~/.gcm/gcm.conf`, read and written in the original format.
   Existing files keep working, and the original Python code can read files
   written by this version.
+- A terminal application, `gcm-tui`, with the grouped list on the left, tabs
+  on top and the sessions embedded in the terminal. It shares the
+  configuration and the session logic with the GTK application and does not
+  need GTK.
 
 ## Command line
 
@@ -61,6 +65,37 @@ gcm -g prod -g staging     # several groups
 The group is found by its full path (case is ignored when only one group matches). When GCM
 is already running, the connections open in its window. An unknown group is reported on the
 standard error and in the window.
+
+## Terminal application
+
+`gcm-tui` is the same connection manager without GTK:
+
+```bash
+gcm-tui
+```
+
+The sidebar lists the groups and connections of `~/.gcm/gcm.conf`, the tabs on
+top hold the open sessions, and the active session runs in a real
+pseudo-terminal below them (ssh, telnet and local shells, with auto-login and
+the commands sent after login).
+
+- Up/Down move in the sidebar, Enter opens a connection or folds a group,
+  h/l fold and unfold a group.
+- F6 switches between the sidebar and the terminal.
+- Ctrl+T opens a local terminal, Ctrl+W closes the tab, Ctrl+Tab and
+  Ctrl+Shift+Tab cycle through the tabs, Alt+1..9 selects one.
+- Shift+PageUp/PageDown scroll the session; typing goes back to the bottom.
+- Ctrl+Q quits.
+
+The TUI only reads the configuration: add and edit connections with `gcm` or
+by hand. It does not support split panes or session logging yet.
+
+`make install` and the Debian package install both `gcm` and `gcm-tui`.
+To build only the terminal application, without GTK:
+
+```bash
+cargo build --release --no-default-features --features tui
+```
 
 ## Not yet ported
 
