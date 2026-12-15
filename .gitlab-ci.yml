@@ -9,7 +9,7 @@
 #                   deb-release  version X.Y.Z, taken from the tag name; the tag must be
 #                                on master (a flag on a master commit, no release commit)
 #                   release      GitLab release whose notes list the commit titles
-#                                since the previous tag
+#                                since the previous tag; skipped if it already exists
 #
 # Release: git tag -a v2.2.0 -m "<changelog>" && git push origin v2.2.0
 
@@ -99,21 +99,77 @@ deb-release:
     - if: $CI_COMMIT_TAG =~ /^v?[0-9]+\.[0-9]+\.[0-9]+$/
 
 # GitLab release for the tag, with the notes above and a link to the package.
+# Idempotent: rerunning the tag pipeline must not fail or overwrite an existing release.
 release:
   stage: .post
-  image: registry.gitlab.com/gitlab-org/release-cli:latest
+  image: rust:1-trixie
   needs: [deb-release]
   interruptible: false
   script:
-    - echo "Releasing ${CI_COMMIT_TAG}"
-  release:
-    tag_name: $CI_COMMIT_TAG
-    name: $CI_COMMIT_TAG
-    description: release-notes.md
-    assets:
-      links:
-        - name: Debian package (amd64)
-          url: $CI_PROJECT_URL/-/jobs/artifacts/$CI_COMMIT_TAG/browse/build?job=deb-release
-          link_type: package
+    - |
+      set -eu
+      if [ ! -f release-notes.md ]; then
+        echo "release-notes.md not found: deb-release artifacts are missing." >&2
+        exit 1
+      fi
+      python3 - <<'PY' > release-payload.json
+      import json, os, sys
+      tag = os.environ["CI_COMMIT_TAG"]
+      with open("release-notes.md", encoding="utf-8") as notes:
+          description = notes.read()
+      payload = {
+          "tag_name": tag,
+          "name": tag,
+          "description": description,
+          "assets": {
+              "links": [
+                  {
+                      "name": "Debian package (amd64)",
+                      "url": f'{os.environ["CI_PROJECT_URL"]}/-/jobs/artifacts/{tag}/browse/build?job=deb-release',
+                      "link_type": "package",
+                  }
+              ]
+          },
+      }
+      json.dump(payload, sys.stdout)
+      PY
+      release_url="$CI_API_V4_URL/projects/$CI_PROJECT_ID/releases/$CI_COMMIT_TAG"
+      http_code=$(curl --silent --show-error --output release-response.json \
+        --write-out '%{http_code}' --header "JOB-TOKEN: $CI_JOB_TOKEN" \
+        "$release_url") || {
+        echo "Failed to query release $CI_COMMIT_TAG (HTTP status ${http_code:-unknown})." >&2
+        cat release-response.json >&2 2>/dev/null || true
+        exit 1
+      }
+      case "$http_code" in
+        200)
+          echo "Release $CI_COMMIT_TAG already exists, nothing to update."
+          exit 0
+          ;;
+        404)
+          echo "Release $CI_COMMIT_TAG does not exist yet, creating it."
+          ;;
+        *)
+          echo "Unexpected HTTP $http_code while checking release $CI_COMMIT_TAG:" >&2
+          cat release-response.json >&2
+          exit 1
+          ;;
+      esac
+      http_code=$(curl --silent --show-error --output release-response.json \
+        --write-out '%{http_code}' --request POST \
+        --header "JOB-TOKEN: $CI_JOB_TOKEN" \
+        --header 'Content-Type: application/json' \
+        --data-binary @release-payload.json \
+        "$CI_API_V4_URL/projects/$CI_PROJECT_ID/releases") || {
+        echo "Failed to create release $CI_COMMIT_TAG (HTTP status ${http_code:-unknown})." >&2
+        cat release-response.json >&2 2>/dev/null || true
+        exit 1
+      }
+      if [ "$http_code" != "201" ]; then
+        echo "Unexpected HTTP $http_code while creating release $CI_COMMIT_TAG:" >&2
+        cat release-response.json >&2
+        exit 1
+      fi
+      echo "Release $CI_COMMIT_TAG created."
   rules:
     - if: $CI_COMMIT_TAG =~ /^v?[0-9]+\.[0-9]+\.[0-9]+$/
